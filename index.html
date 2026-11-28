@@ -404,11 +404,9 @@
       background-image: radial-gradient(#232832 1px, transparent 1px);
       background-size: 18px 18px;
       display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: auto;
       position: relative;
-      padding: 36px;
+      padding: 24px;
       touch-action: none;
     }
     .viewport.panning {
@@ -422,6 +420,7 @@
       box-shadow: 0 18px 48px rgba(0,0,0,0.65);
       cursor: crosshair;
       flex-shrink: 0;
+      margin: auto;
       touch-action: none;
     }
 
@@ -521,7 +520,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v1.9</span>
+        Comicwerx <span>v2.1</span>
       </div>
 
       <!-- FILE MENU -->
@@ -643,11 +642,16 @@
           </div>
 
           <div>
-            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+            <div class="row" style="justify-content:space-between;margin-bottom:4px;gap:4px;">
               <label style="margin:0;">Brush Palette (Saved Presets)</label>
-              <button type="button" id="btnSaveBrushPreset" style="flex:0;padding:2px 6px;font-size:10px;">+ Save Brush</button>
+              <div style="display:flex;gap:4px;flex:0;">
+                <button type="button" id="btnImportBrushes" style="padding:2px 6px;font-size:10px;white-space:nowrap;" title="Import Krita (.kpp/.gbr/.bundle), Photoshop (.abr), or Storyboard Pro (.tbr/.xml) brushes">Import Brushes</button>
+                <button type="button" id="btnSaveBrushPreset" style="padding:2px 6px;font-size:10px;white-space:nowrap;">+ Save Brush</button>
+              </div>
             </div>
+            <input type="file" id="fileImportBrushes" accept=".abr,.kpp,.gbr,.bundle,.tbr,.xml,.zip" multiple style="display:none" />
             <div class="palette-grid" id="brushPresetList"></div>
+            <div class="hint" id="brushImportStatus" style="display:none;margin-top:4px;color:#6ee7b7;"></div>
           </div>
 
           <div>
@@ -925,6 +929,8 @@
       brushSize: 3,
       brushSoftness: 0,
       brushOpacity: 100,
+      brushTipDataUrl: null,
+      brushSpacing: 0.12,
       savedBrushes: [],
       savedColors: [],
       hideNonPhotoBlue: false,
@@ -1165,7 +1171,474 @@
       render();
     }
 
-        const DEFAULT_BRUSHES = [
+            // Brush Tip Image Cache & Parsers for Krita (.kpp/.gbr/.bundle), Photoshop (.abr), and Storyboard Pro (.tbr/.xml)
+    const tipImageCache = new Map();
+
+    function getTipCanvas(tipDataUrl, color, tool) {
+      if (!tipDataUrl) return null;
+      const effectiveColor = tool === 'eraser' ? '#ffffff' : color;
+      const cacheKey = tipDataUrl.slice(0, 64) + '_' + effectiveColor + '_' + tipDataUrl.length;
+      if (tipImageCache.has(cacheKey)) return tipImageCache.get(cacheKey);
+
+      const img = new Image();
+      img.src = tipDataUrl;
+      const entry = { img, tinted: null, ready: false };
+      img.onload = () => {
+        const off = document.createElement('canvas');
+        off.width = img.width || 64;
+        off.height = img.height || 64;
+        const octx = off.getContext('2d');
+        octx.fillStyle = effectiveColor;
+        octx.fillRect(0, 0, off.width, off.height);
+        octx.globalCompositeOperation = 'destination-in';
+        octx.drawImage(img, 0, 0);
+        entry.tinted = off;
+        entry.ready = true;
+        render();
+      };
+      tipImageCache.set(cacheKey, entry);
+      return entry;
+    }
+
+    function rgbaToPngDataUrl(width, height, rgbaUint8) {
+      const c = document.createElement('canvas');
+      c.width = width;
+      c.height = height;
+      const cx = c.getContext('2d');
+      const imgData = cx.createImageData(width, height);
+      imgData.data.set(rgbaUint8);
+      cx.putImageData(imgData, 0, 0);
+      return c.toDataURL('image/png');
+    }
+
+    // Parse GIMP/Krita .gbr v1/v2 raster brush tip
+    function parseGbrBytes(u8, fallbackName) {
+      if (u8.length < 28) return null;
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const headerSize = dv.getUint32(0, false);
+      const version = dv.getUint32(4, false);
+      const width = dv.getUint32(8, false);
+      const height = dv.getUint32(12, false);
+      const bytesPerPixel = dv.getUint32(16, false);
+      const magic = String.fromCharCode(u8[20], u8[21], u8[22], u8[23]);
+      if (magic !== 'GIMP' || width <= 0 || height <= 0 || width > 2048 || height > 2048) return null;
+      const spacing = dv.getUint32(24, false) || 15;
+      let name = fallbackName || 'Krita Brush';
+      if (headerSize > 28 && headerSize <= u8.length) {
+        const rawName = new TextDecoder('utf-8', { fatal: false }).decode(u8.slice(28, headerSize)).replace(/\0+$/, '').trim();
+        if (rawName) name = rawName;
+      }
+      const pixelOffset = headerSize;
+      const pixelCount = width * height;
+      const rgba = new Uint8ClampedArray(pixelCount * 4);
+      if (bytesPerPixel === 1) {
+        for (let i = 0; i < pixelCount && pixelOffset + i < u8.length; i++) {
+          const alpha = u8[pixelOffset + i];
+          rgba[i * 4] = 0;
+          rgba[i * 4 + 1] = 0;
+          rgba[i * 4 + 2] = 0;
+          rgba[i * 4 + 3] = alpha;
+        }
+      } else if (bytesPerPixel === 4) {
+        for (let i = 0; i < pixelCount && pixelOffset + i * 4 + 3 < u8.length; i++) {
+          rgba[i * 4] = u8[pixelOffset + i * 4];
+          rgba[i * 4 + 1] = u8[pixelOffset + i * 4 + 1];
+          rgba[i * 4 + 2] = u8[pixelOffset + i * 4 + 2];
+          rgba[i * 4 + 3] = u8[pixelOffset + i * 4 + 3];
+        }
+      } else {
+        return null;
+      }
+      return {
+        name,
+        size: Math.max(2, Math.min(60, Math.round(Math.max(width, height) / 4))),
+        softness: 0,
+        opacity: 100,
+        spacing: Math.max(0.05, Math.min(1.0, spacing / 100)),
+        tipDataUrl: rgbaToPngDataUrl(width, height, rgba)
+      };
+    }
+
+    // Parse Krita .kpp (PNG file containing embedded BrushTip / preset XML chunks)
+    function parseKppBytes(u8, fileName) {
+      const baseName = fileName.replace(/\.kpp$/i, '');
+      const text = new TextDecoder('latin1').decode(u8);
+      let presetName = baseName;
+      let size = 14;
+      let softness = 0;
+      let opacity = 100;
+      let spacing = 0.12;
+
+      const nameMatch = text.match(/name="([^"]{1,64})"/i);
+      if (nameMatch && !nameMatch[1].includes('<')) presetName = nameMatch[1];
+
+      const diamMatch = text.match(/diameter[^>]*?([0-9]+(?:\.[0-9]+)?)/i) || text.match(/BrushTip[^>]*?size="([0-9.]+)"/i);
+      if (diamMatch) size = Math.max(2, Math.min(60, Math.round(parseFloat(diamMatch[1]))));
+
+      const fadeMatch = text.match(/fade[^>]*?([0-9]+(?:\.[0-9]+)?)/i) || text.match(/softness[^>]*?([0-9]+(?:\.[0-9]+)?)/i);
+      if (fadeMatch) {
+        const val = parseFloat(fadeMatch[1]);
+        softness = val <= 1 ? Math.round((1 - val) * 65) : Math.min(100, Math.round(val));
+      }
+
+      const opMatch = text.match(/Opacity[^>]*?value="([0-9.]+)"/i);
+      if (opMatch) {
+        const v = parseFloat(opMatch[1]);
+        opacity = v <= 1 ? Math.round(v * 100) : Math.min(100, Math.round(v));
+      }
+
+      const spMatch = text.match(/spacing="([0-9.]+)"/i);
+      if (spMatch) spacing = Math.max(0.05, Math.min(1.0, parseFloat(spMatch[1])));
+
+      // If KPP PNG has embedded GBR/alpha tip data or uses the PNG icon itself as tip
+      const gbrIdx = text.indexOf('GIMP');
+      if (gbrIdx >= 20) {
+        const gbrParsed = parseGbrBytes(u8.slice(gbrIdx - 20), presetName);
+        if (gbrParsed) {
+          gbrParsed.name = presetName;
+          gbrParsed.size = size;
+          gbrParsed.softness = softness;
+          gbrParsed.opacity = opacity;
+          return [gbrParsed];
+        }
+      }
+
+      return [{
+        name: presetName,
+        size,
+        softness,
+        opacity,
+        spacing,
+        tipDataUrl: null
+      }];
+    }
+
+    // Parse Photoshop .abr (v1/v2 and v6+ 8BIM samp section with raw & PackBits RLE brush tips)
+    function decodePackBits(src, offset, expectedBytes) {
+      const out = new Uint8Array(expectedBytes);
+      let inPos = offset;
+      let outPos = 0;
+      while (outPos < expectedBytes && inPos < src.length) {
+        const n = (src[inPos] << 24) >> 24; // signed int8
+        inPos++;
+        if (n >= 0) {
+          const count = n + 1;
+          for (let i = 0; i < count && outPos < expectedBytes && inPos < src.length; i++) {
+            out[outPos++] = src[inPos++];
+          }
+        } else if (n >= -127) {
+          const count = -n + 1;
+          const val = inPos < src.length ? src[inPos++] : 0;
+          for (let i = 0; i < count && outPos < expectedBytes; i++) {
+            out[outPos++] = val;
+          }
+        }
+      }
+      return out;
+    }
+
+    function parseAbrBytes(u8, fileName) {
+      const baseName = fileName.replace(/\.abr$/i, '');
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      if (u8.length < 12) return [];
+      const version = dv.getUint16(0, false);
+      const presets = [];
+
+      if (version === 1 || version === 2) {
+        const count = dv.getUint16(2, false);
+        let pos = 4;
+        for (let i = 0; i < count && pos + 6 <= u8.length; i++) {
+          const bType = dv.getUint16(pos, false);
+          const bSize = dv.getUint32(pos + 2, false);
+          pos += 6;
+          if (pos + bSize > u8.length) break;
+          if (bType === 2 && bSize > 26) {
+            const sub = new DataView(u8.buffer, u8.byteOffset + pos, bSize);
+            const spacing = sub.getUint16(4, false) || 20;
+            let hdrOff = 6;
+            let bName = `${baseName} #${i + 1}`;
+            if (version === 2 && hdrOff + 4 <= bSize) {
+              const nameLen = sub.getUint32(hdrOff, false);
+              hdrOff += 4;
+              if (nameLen > 0 && hdrOff + nameLen * 2 <= bSize) {
+                let s = '';
+                for (let c = 0; c < nameLen - 1; c++) {
+                  s += String.fromCharCode(sub.getUint16(hdrOff + c * 2, false));
+                }
+                if (s.trim()) bName = s.trim();
+                hdrOff += nameLen * 2;
+              }
+            }
+            if (hdrOff + 19 <= bSize) {
+              const top = sub.getInt32(hdrOff + 1, false);
+              const left = sub.getInt32(hdrOff + 5, false);
+              const bottom = sub.getInt32(hdrOff + 9, false);
+              const right = sub.getInt32(hdrOff + 13, false);
+              const depth = sub.getUint16(hdrOff + 17, false);
+              const comp = u8[pos + hdrOff + 19];
+              const w = right - left;
+              const h = bottom - top;
+              if (w > 0 && h > 0 && w <= 2048 && h <= 2048 && depth === 8) {
+                let alphaBytes = null;
+                const dataStart = pos + hdrOff + 20;
+                if (comp === 0) {
+                  alphaBytes = u8.slice(dataStart, dataStart + w * h);
+                } else if (comp === 1) {
+                  const rowTableBytes = h * 2;
+                  alphaBytes = decodePackBits(u8, dataStart + rowTableBytes, w * h);
+                }
+                if (alphaBytes && alphaBytes.length >= w * h) {
+                  const rgba = new Uint8ClampedArray(w * h * 4);
+                  for (let p = 0; p < w * h; p++) {
+                    rgba[p * 4 + 3] = alphaBytes[p];
+                  }
+                  presets.push({
+                    name: bName,
+                    size: Math.max(3, Math.min(60, Math.round(Math.max(w, h) / 4))),
+                    softness: 0,
+                    opacity: 100,
+                    spacing: Math.max(0.06, Math.min(1.0, spacing / 100)),
+                    tipDataUrl: rgbaToPngDataUrl(w, h, rgba)
+                  });
+                }
+              }
+            }
+          }
+          pos += bSize;
+        }
+      } else if (version >= 6) {
+        // Scan 8BIM samp section in ABR v6+
+        let pos = 4;
+        while (pos + 12 <= u8.length) {
+          const sig = String.fromCharCode(u8[pos], u8[pos + 1], u8[pos + 2], u8[pos + 3]);
+          const tag = String.fromCharCode(u8[pos + 4], u8[pos + 5], u8[pos + 6], u8[pos + 7]);
+          const secLen = dv.getUint32(pos + 8, false);
+          pos += 12;
+          if (sig === '8BIM' && tag === 'samp' && pos + secLen <= u8.length) {
+            let sPos = pos;
+            const sEnd = pos + secLen;
+            let idx = 1;
+            while (sPos + 4 <= sEnd) {
+              const itemLen = dv.getUint32(sPos, false);
+              sPos += 4;
+              if (itemLen <= 0 || sPos + itemLen > sEnd) break;
+              // Sample header in ABR v6/v10: 37-byte UUID string + bounds at offset +263 or +47
+              for (const hdrOffset of [263, 47, 37]) {
+                if (hdrOffset + 19 < itemLen) {
+                  const top = dv.getInt32(sPos + hdrOffset, false);
+                  const left = dv.getInt32(sPos + hdrOffset + 4, false);
+                  const bottom = dv.getInt32(sPos + hdrOffset + 8, false);
+                  const right = dv.getInt32(sPos + hdrOffset + 12, false);
+                  const depth = dv.getUint16(sPos + hdrOffset + 16, false);
+                  const comp = u8[sPos + hdrOffset + 18];
+                  const w = right - left;
+                  const h = bottom - top;
+                  if (w > 2 && h > 2 && w <= 2048 && h <= 2048 && depth === 8 && (comp === 0 || comp === 1)) {
+                    const dataStart = sPos + hdrOffset + 19;
+                    const alphaBytes = comp === 0
+                      ? u8.slice(dataStart, dataStart + w * h)
+                      : decodePackBits(u8, dataStart + h * 2, w * h);
+                    if (alphaBytes && alphaBytes.length >= w * h) {
+                      const rgba = new Uint8ClampedArray(w * h * 4);
+                      for (let p = 0; p < w * h; p++) {
+                        rgba[p * 4 + 3] = alphaBytes[p];
+                      }
+                      presets.push({
+                        name: `${baseName} #${idx++}`,
+                        size: Math.max(3, Math.min(60, Math.round(Math.max(w, h) / 5))),
+                        softness: 0,
+                        opacity: 100,
+                        spacing: 0.12,
+                        tipDataUrl: rgbaToPngDataUrl(w, h, rgba)
+                      });
+                      break;
+                    }
+                  }
+                }
+              }
+              const padded = (itemLen + 3) & ~3;
+              sPos += padded;
+            }
+          }
+          pos += (secLen + 1) & ~1;
+        }
+      }
+
+      if (!presets.length) {
+        presets.push({
+          name: `${baseName} (PSD)`,
+          size: 12,
+          softness: 15,
+          opacity: 95,
+          spacing: 0.12,
+          tipDataUrl: null
+        });
+      }
+      return presets;
+    }
+
+    // Parse Toon Boom Storyboard Pro (.tbr / .xml) brush presets
+    function parseStoryboardProBrushes(xmlText, fileName) {
+      const baseName = fileName.replace(/\.(tbr|xml)$/i, '');
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'text/xml');
+      const presets = [];
+
+      const brushNodes = doc.querySelectorAll('brush, preset, tool, PencilPreset, BrushPreset');
+      if (brushNodes.length > 0) {
+        brushNodes.forEach((node, idx) => {
+          const name = node.getAttribute('name') || node.querySelector('name')?.textContent?.trim() || `${baseName} #${idx + 1}`;
+          const maxSizeAttr = node.getAttribute('maxSize') || node.getAttribute('size') || node.getAttribute('width') ||
+                              node.querySelector('maxSize, size, thickness')?.textContent;
+          const hardnessAttr = node.getAttribute('hardness') || node.querySelector('hardness')?.textContent;
+          const opacityAttr = node.getAttribute('opacity') || node.getAttribute('alpha') || node.querySelector('opacity, alpha')?.textContent;
+
+          let size = maxSizeAttr ? Math.round(parseFloat(maxSizeAttr)) : 6;
+          if (isNaN(size) || size < 1) size = 6;
+          size = Math.max(1, Math.min(60, size));
+
+          let softness = 0;
+          if (hardnessAttr !== null && hardnessAttr !== undefined) {
+            const hVal = parseFloat(hardnessAttr);
+            if (!isNaN(hVal)) {
+              softness = hVal <= 1 ? Math.round((1 - hVal) * 100) : Math.max(0, Math.min(100, Math.round(100 - hVal)));
+            }
+          }
+
+          let opacity = 100;
+          if (opacityAttr !== null && opacityAttr !== undefined) {
+            const oVal = parseFloat(opacityAttr);
+            if (!isNaN(oVal)) {
+              opacity = oVal <= 1 ? Math.round(oVal * 100) : Math.max(5, Math.min(100, Math.round(oVal)));
+            }
+          }
+
+          presets.push({
+            name: name.slice(0, 28),
+            size,
+            softness,
+            opacity,
+            spacing: 0.1,
+            tipDataUrl: null
+          });
+        });
+      }
+
+      if (!presets.length) {
+        // Fallback regex scan for Toon Boom TBR attributes
+        const sizeMatch = xmlText.match(/(?:maxSize|thickness|size)="([0-9.]+)"/i);
+        const hardMatch = xmlText.match(/hardness="([0-9.]+)"/i);
+        const sz = sizeMatch ? Math.max(1, Math.min(60, Math.round(parseFloat(sizeMatch[1])))) : 5;
+        const soft = hardMatch ? Math.max(0, Math.min(100, Math.round(100 - parseFloat(hardMatch[1])))) : 10;
+        presets.push({
+          name: `${baseName} (SBP)`,
+          size: sz,
+          softness: soft,
+          opacity: 100,
+          spacing: 0.1,
+          tipDataUrl: null
+        });
+      }
+      return presets;
+    }
+
+    // Minimal Store/Deflate ZIP reader for Krita .bundle archives
+    async function extractZipEntries(u8) {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const entries = [];
+      let pos = 0;
+      while (pos + 30 <= u8.length) {
+        const sig = dv.getUint32(pos, true);
+        if (sig !== 0x04034b50) break;
+        const method = dv.getUint16(pos + 8, true);
+        const compSize = dv.getUint32(pos + 18, true);
+        const nameLen = dv.getUint16(pos + 26, true);
+        const extraLen = dv.getUint16(pos + 28, true);
+        const entryName = new TextDecoder('utf-8').decode(u8.slice(pos + 30, pos + 30 + nameLen));
+        const dataStart = pos + 30 + nameLen + extraLen;
+        const compData = u8.slice(dataStart, dataStart + compSize);
+        pos = dataStart + compSize;
+
+        if (method === 0) {
+          entries.push({ name: entryName, data: compData });
+        } else if (method === 8 && typeof DecompressionStream !== 'undefined') {
+          try {
+            const ds = new DecompressionStream('deflate-raw');
+            const writer = ds.writable.getWriter();
+            writer.write(compData);
+            writer.close();
+            const buf = await new Response(ds.readable).arrayBuffer();
+            entries.push({ name: entryName, data: new Uint8Array(buf) });
+          } catch (err) {}
+        }
+      }
+      return entries;
+    }
+
+    async function importBrushFiles(fileList) {
+      let importedCount = 0;
+      for (const file of fileList) {
+        const lower = file.name.toLowerCase();
+        const buf = await file.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        let newPresets = [];
+
+        if (lower.endsWith('.abr')) {
+          newPresets = parseAbrBytes(u8, file.name);
+        } else if (lower.endsWith('.kpp')) {
+          newPresets = parseKppBytes(u8, file.name);
+        } else if (lower.endsWith('.gbr')) {
+          const g = parseGbrBytes(u8, file.name.replace(/\.gbr$/i, ''));
+          if (g) newPresets = [g];
+        } else if (lower.endsWith('.bundle') || lower.endsWith('.zip')) {
+          const entries = await extractZipEntries(u8);
+          for (const ent of entries) {
+            if (ent.name.toLowerCase().endsWith('.kpp')) {
+              newPresets.push(...parseKppBytes(ent.data, ent.name.split('/').pop()));
+            } else if (ent.name.toLowerCase().endsWith('.gbr')) {
+              const g = parseGbrBytes(ent.data, ent.name.split('/').pop().replace(/\.gbr$/i, ''));
+              if (g) newPresets.push(g);
+            }
+          }
+        } else if (lower.endsWith('.tbr') || lower.endsWith('.xml')) {
+          const txt = new TextDecoder('utf-8').decode(u8);
+          newPresets = parseStoryboardProBrushes(txt, file.name);
+        }
+
+        newPresets.forEach(p => {
+          state.savedBrushes.push({
+            id: uid(),
+            name: p.name,
+            size: p.size,
+            softness: p.softness || 0,
+            opacity: p.opacity || 100,
+            spacing: p.spacing || 0.12,
+            tipDataUrl: p.tipDataUrl || null
+          });
+          importedCount++;
+        });
+      }
+
+      if (importedCount > 0) {
+        persistPalettes();
+        const last = state.savedBrushes[state.savedBrushes.length - 1];
+        state.brushSize = last.size;
+        state.brushSoftness = last.softness || 0;
+        state.brushOpacity = last.opacity || 100;
+        state.brushTipDataUrl = last.tipDataUrl || null;
+        state.brushSpacing = last.spacing || 0.12;
+        syncBrushSliders();
+        renderBrushPalette();
+        setInteractionMode('sketch');
+
+        const statusEl = document.getElementById('brushImportStatus');
+        statusEl.textContent = `Imported ${importedCount} brush${importedCount > 1 ? 'es' : ''} into your Brush Palette.`;
+        statusEl.style.display = 'block';
+        setTimeout(() => { statusEl.style.display = 'none'; }, 4000);
+      }
+    }
+
+    const DEFAULT_BRUSHES = [
       { id: 'b1', name: 'Fine 2px', size: 2, softness: 0, opacity: 100 },
       { id: 'b2', name: 'Rough 4px', size: 4, softness: 15, opacity: 90 },
       { id: 'b3', name: 'Ink 8px', size: 8, softness: 0, opacity: 100 },
@@ -1251,6 +1724,8 @@
           state.brushSize = bp.size;
           state.brushSoftness = bp.softness || 0;
           state.brushOpacity = bp.opacity || 100;
+          state.brushTipDataUrl = bp.tipDataUrl || null;
+          state.brushSpacing = bp.spacing || 0.12;
           syncBrushSliders();
           renderBrushPalette();
           setInteractionMode('sketch');
@@ -1313,10 +1788,15 @@
 
     function fitPageToWindow() {
       const m = getMetrics();
-      const padW = window.innerWidth <= 768 ? 28 : 72;
-      const padH = window.innerWidth <= 768 ? 96 : 72;
-      const fitZ = Math.min((viewport.clientWidth - padW) / m.fullW, (viewport.clientHeight - padH) / m.fullH);
-      setZoom(Math.max(0.15, fitZ));
+      const isNarrow = window.innerWidth <= 768;
+      const padW = isNarrow ? 28 : 48;
+      const padH = isNarrow ? 96 : 48;
+      const availW = Math.max(120, viewport.clientWidth - padW);
+      const availH = Math.max(120, viewport.clientHeight - padH);
+      const fitZ = Math.min(availW / m.fullW, availH / m.fullH);
+      setZoom(Math.max(0.12, fitZ));
+      viewport.scrollTop = 0;
+      viewport.scrollLeft = 0;
     }
 
     function updateCanvasSize() {
@@ -1605,6 +2085,32 @@
 
       if (st.tool === 'pencil' || st.tool === 'eraser') {
         if (!st.points || st.points.length === 0) return;
+        if (st.tipDataUrl) {
+          const tipEntry = getTipCanvas(st.tipDataUrl, strokeColor, st.tool);
+          if (tipEntry && tipEntry.ready && tipEntry.tinted) {
+            const step = Math.max(1.5, st.size * (st.spacing || 0.12));
+            const half = st.size / 2;
+            let carry = 0;
+            ctx.drawImage(tipEntry.tinted, st.points[0].x - half, st.points[0].y - half, st.size, st.size);
+            for (let i = 1; i < st.points.length; i++) {
+              const p0 = st.points[i - 1];
+              const p1 = st.points[i];
+              const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+              if (segLen <= 0) continue;
+              let dist = step - carry;
+              while (dist <= segLen) {
+                const t = dist / segLen;
+                const sx = p0.x + (p1.x - p0.x) * t;
+                const sy = p0.y + (p1.y - p0.y) * t;
+                ctx.drawImage(tipEntry.tinted, sx - half, sy - half, st.size, st.size);
+                dist += step;
+              }
+              carry = segLen - (dist - step);
+            }
+            ctx.restore();
+            return;
+          }
+        }
         ctx.beginPath();
         ctx.moveTo(st.points[0].x, st.points[0].y);
         for (let i = 1; i < st.points.length; i++) {
@@ -2249,6 +2755,8 @@
           size: state.brushSize,
           softness: state.brushSoftness,
           opacity: state.brushOpacity,
+          tipDataUrl: state.brushTipDataUrl,
+          spacing: state.brushSpacing,
           points: [{ x: pos.x, y: pos.y }],
           x1: pos.x,
           y1: pos.y,
@@ -2873,6 +3381,16 @@
       renderBrushPalette();
     };
 
+    document.getElementById('btnImportBrushes').onclick = () => {
+      document.getElementById('fileImportBrushes').click();
+    };
+    document.getElementById('fileImportBrushes').onchange = async e => {
+      if (e.target.files && e.target.files.length > 0) {
+        await importBrushFiles(e.target.files);
+        e.target.value = '';
+      }
+    };
+
     document.getElementById('btnSaveBrushPreset').onclick = () => {
       const softTag = state.brushSoftness > 0 ? ` Soft ${state.brushSoftness}%` : '';
       const defaultName = `${state.brushSize}px${softTag}`;
@@ -2883,7 +3401,9 @@
         name: label.trim() || defaultName,
         size: state.brushSize,
         softness: state.brushSoftness,
-        opacity: state.brushOpacity
+        opacity: state.brushOpacity,
+        tipDataUrl: state.brushTipDataUrl,
+        spacing: state.brushSpacing
       });
       persistPalettes();
       renderBrushPalette();
@@ -3110,9 +3630,8 @@
     applySidebarState();
     updateCanvasSize();
     initGrid('4');
-    if (isMobileScreen) {
-      fitPageToWindow();
-    }
+    fitPageToWindow();
+    requestAnimationFrame(() => fitPageToWindow());
   </script>
 </body>
 </html>
