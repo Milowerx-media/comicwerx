@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.3</span>
+        Comicwerx <span>v2.4</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1253,8 +1253,11 @@
       }));
       state.selectedPanelId = state.panels[0]?.id || null;
       state.selectedStrokeIndices = [];
+      state.bitmapSelection = null;
+      updateCanvasSize();
       syncUI();
       render();
+      requestAnimationFrame(() => render());
     }
 
                 // Per-Panel Offscreen Bitmap Layer Cache (for Bitmap Brush mode & raster selections)
@@ -2119,6 +2122,7 @@
       setZoom(Math.max(0.12, fitZ));
       viewport.scrollTop = 0;
       viewport.scrollLeft = 0;
+      render();
     }
 
     function updateCanvasSize() {
@@ -3907,7 +3911,12 @@
     }
 
     // Menu Bar Wiring
-    document.getElementById('menuNewPage').onclick = () => { closeAllMenus(); initGrid(document.getElementById('gridPreset').value); };
+    document.getElementById('menuNewPage').onclick = () => {
+      closeAllMenus();
+      state.balloons = [];
+      state.selectedBalloonId = null;
+      initGrid(document.getElementById('gridPreset').value);
+    };
     document.getElementById('menuPageSetup').onclick = () => { closeAllMenus(); openPageSetupModal(); };
     document.getElementById('menuOpenJson').onclick = () => { closeAllMenus(); document.getElementById('fileLoadJson').click(); };
     document.getElementById('menuSaveJson').onclick = () => { closeAllMenus(); downloadLayoutJson(); };
@@ -4319,7 +4328,11 @@
     updateCanvasSize();
     initGrid('4');
     fitPageToWindow();
-    requestAnimationFrame(() => fitPageToWindow());
+    render();
+    requestAnimationFrame(() => {
+      fitPageToWindow();
+      render();
+    });
   </script>
 </body>
 </html>

@@ -4,6 +4,7 @@ A lightweight, zero-dependency comic book rough layout, thumbnailing, and letter
 
 ## Features
 
+- Immediate Panel Rendering on New Page & Load: Panels render immediately when creating a new page or opening the app without requiring a click on the canvas first.
 - Storyboard Pro & Flash Style Select Art (`V` / `L`): Switch to **Select Art** (`V`) and use **Box Select** or freehand **Lasso Select** (`L`) to select individual vector strokes or lift bitmap paint regions—complete with 8-point scale handles, top rotation handle, Flip H/V, Copy/Paste, and Vector-to-Bitmap flattening.
 - Dual Vector & Bitmap Brush Engines: Toggle between **Vector Brush** (crisp, individually editable strokes) and **Bitmap Brush** (per-panel raster pixel painting layer with soft airbrush washes, textured brush stamps, and pixel eraser).
 - Tabbed Saved Brush Palettes on the Right (`SBP`, `PSD`, `Krita`, `Custom`): Imported brushes automatically route into their matching tab—Storyboard Pro (`.tbr`, `.xml`), PSD (`.abr`), or Krita (`.kpp`, `.gbr`, `.bundle`)—and custom presets save to the active tab.
