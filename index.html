@@ -1865,7 +1865,6 @@
         let newPresets = [];
 
         if (lower.endsWith('.abr')) {
-          if (lower.endsWith('.abr')) {
           newPresets = parseAbrBytes(u8, file.name).map(p => ({ ...p, source: 'psd' }));
         } else if (lower.endsWith('.kpp')) {
           newPresets = parseKppBytes(u8, file.name).map(p => ({ ...p, source: 'krita' }));
