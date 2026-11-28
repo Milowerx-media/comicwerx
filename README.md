@@ -4,12 +4,12 @@ A lightweight, zero-dependency comic book rough layout, thumbnailing, and letter
 
 ## Features
 
-- Collapsible Sidebars & Full-Canvas Mobile Mode: Click the header Hide buttons, top bar Tools / Balloons / Full Canvas toggles, floating canvas edge tabs, or press `[`, `]`, or `Tab` to collapse either or both sidebars. On phones, sidebars start collapsed by default with two-finger pinch-zoom/pan and a bottom quick-sketch bar.
-- Exact Custom Page Dimensions: Configure custom decimal widths and heights in Inches (in), Millimeters (mm), or Pixels (px), set custom DPI/PPI, and define exact Bleed, Safe Margin, and Panel Gutter measurements.
-- Copy, Paste & Duplicate Elements: Copy and paste drawings (even across different panels), word balloons, or entire panels using Ctrl/Cmd+C, Ctrl/Cmd+V, Ctrl/Cmd+D, the Edit menu, or right-click context menus.
-- Select, Move & Drag-Resize Drawings: Switch to Resize Art mode (or press Ctrl/Cmd+A inside a panel) to click or marquee-select sketch strokes and resize or reposition them with 8-point bounding box handles.
-- Drag-Resizable Word Balloons with Bendable Tails: Click any Speech Balloon, Thought Cloud, Shout Burst, or Caption Box and drag its 8 corner/edge handles directly on the canvas to resize. Aim tails with the blue tip handle and curve them along a quadratic Bezier spine using the amber midpoint diamond or Tail Bend slider.
-- Desktop Menu Bar & Shortcuts: Full File, Edit, and View menus with keyboard shortcuts.
+- Expanded Soft Brushes & Saved Brush Palette: Adjust Brush Size (`1–60 px`), Softness / Feather (`0–100%`), and Opacity (`5–100%`), and save custom brush presets (`+ Save Brush`) directly to your persistent Brush Palette.
+- Custom Saved Color Palette: Pick any color and click `+ Save Color` to store reusable color swatches in your persistent Color Palette alongside Non-Photo Blue (`#4da6ff`).
+- Shift-Constrained Straight Lines at Any Angle: Hold `Shift` while drawing with the Brush or Eraser to snap a straight line from your starting point to any angle.
+- Spacebar Stage Panning & Zoom Shortcuts: Hold `Space + Drag` anywhere on the stage or canvas to move the page around, press `1` / `2` to zoom out/in, and press `[` / `-` or `]` / `+` to shrink or grow the brush size.
+- Collapsible Sidebars & Full-Canvas Mobile Mode: Click the header Hide buttons, top bar Tools / Balloons / Full Canvas toggles, floating canvas edge tabs, or press `Alt+[` / `Alt+]` / `Tab` to collapse either or both sidebars.
+- Exact Custom Page Dimensions & Bendable Word Balloons: Configure decimal dimensions (`in`, `mm`, `px`), DPI/PPI, bleed/margin/gutter guides, copy/paste/resize drawings and balloons, and bend balloon tails along a quadratic Bezier spine.
 
 ## Deploying to GitHub Pages
 

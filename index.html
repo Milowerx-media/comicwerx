@@ -334,6 +334,63 @@
       cursor: pointer;
     }
     .swatch.active { border-color: #fff; transform: scale(1.1); }
+    .preset-chip {
+      padding: 3px 7px;
+      font-size: 11px;
+      border-radius: 4px;
+      background: #14171c;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .preset-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .preset-chip .del-chip {
+      font-size: 10px;
+      opacity: 0.75;
+      padding: 0 2px;
+    }
+    .preset-chip .del-chip:hover {
+      opacity: 1;
+      color: #fca5a5;
+    }
+    .palette-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .swatch-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+    .swatch-del {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #111827;
+      border: 1px solid var(--border);
+      color: #fca5a5;
+      font-size: 9px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .swatch-wrap:hover .swatch-del {
+      display: flex;
+    }
+
 
     .viewport-wrap {
       flex: 1;
@@ -464,7 +521,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v1.6</span>
+        Comicwerx <span>v1.9</span>
       </div>
 
       <!-- FILE MENU -->
@@ -504,12 +561,12 @@
       <div class="menu-item">
         <button class="menu-trigger" type="button">View</button>
         <div class="menu-dropdown">
-          <button class="menu-entry" id="menuToggleLeftBar"><span>Toggle Left Tools Sidebar</span><span class="menu-shortcut">[</span></button>
-          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Right Balloons Sidebar</span><span class="menu-shortcut">]</span></button>
+          <button class="menu-entry" id="menuToggleLeftBar"><span>Toggle Left Tools Sidebar</span><span class="menu-shortcut">Alt+[</span></button>
+          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Right Balloons Sidebar</span><span class="menu-shortcut">Alt+]</span></button>
           <button class="menu-entry" id="menuToggleAllBars"><span>Full Canvas Focus (Collapse Both)</span><span class="menu-shortcut">Tab</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry" id="menuZoomIn"><span>Zoom In</span><span class="menu-shortcut">Ctrl++</span></button>
-          <button class="menu-entry" id="menuZoomOut"><span>Zoom Out</span><span class="menu-shortcut">Ctrl+-</span></button>
+          <button class="menu-entry" id="menuZoomIn"><span>Zoom In</span><span class="menu-shortcut">2 / Ctrl++</span></button>
+          <button class="menu-entry" id="menuZoomOut"><span>Zoom Out</span><span class="menu-shortcut">1 / Ctrl+-</span></button>
           <button class="menu-entry" id="menuZoomFit"><span>Fit Page to Window</span><span class="menu-shortcut">Ctrl+0</span></button>
           <button class="menu-entry" id="menuZoom100"><span>Actual Size (100%)</span><span class="menu-shortcut">Ctrl+1</span></button>
           <div class="menu-sep"></div>
@@ -520,13 +577,13 @@
     </div>
 
     <div class="header-actions">
-      <button id="btnToggleLeftTop" title="Show/Hide Left Tools Panel ([)">Tools</button>
-      <button id="btnToggleRightTop" title="Show/Hide Right Balloons Panel (])">Balloons</button>
+      <button id="btnToggleLeftTop" title="Show/Hide Left Tools Panel (Alt+[)">Tools</button>
+      <button id="btnToggleRightTop" title="Show/Hide Right Balloons Panel (Alt+])">Balloons</button>
       <button id="btnFocusCanvas" title="Collapse/Expand Both Sidebars (Tab)">Full Canvas</button>
       <button id="btnPageSetup" class="hide-mobile" title="Configure exact page dimensions">
         Page: <strong id="pageSpecBadge">6.625 × 10.25 in @ 150 DPI</strong>
       </button>
-      <button id="btnZoomOut" title="Zoom Out (Ctrl+-)">-</button>
+      <button id="btnZoomOut" title="Zoom Out (1 or Ctrl+-)">-</button>
       <select id="zoomSelect" title="Select Zoom Level" style="width:72px;text-align:center;">
         <option value="fit">Fit</option>
         <option value="0.25">25%</option>
@@ -537,7 +594,7 @@
         <option value="2">200%</option>
         <option value="3">300%</option>
       </select>
-      <button id="btnZoomIn" title="Zoom In (Ctrl++)">+</button>
+      <button id="btnZoomIn" title="Zoom In (2 or Ctrl++)">+</button>
       <button id="btnFit" title="Fit Page to Screen (Ctrl+0)">Fit</button>
     </div>
 
@@ -577,26 +634,50 @@
         <div class="section-title">Drawing Tools (Clipped to Panel)</div>
         <div class="control-group">
           <div class="tool-grid">
-            <button class="tool-btn active" data-tool="pencil">Pencil</button>
+            <button class="tool-btn active" data-tool="pencil">Brush</button>
             <button class="tool-btn" data-tool="line">Line</button>
             <button class="tool-btn" data-tool="box">Box</button>
             <button class="tool-btn" data-tool="oval">Oval</button>
             <button class="tool-btn" data-tool="eraser">Eraser</button>
             <button id="btnClearPanelStrokes" class="danger">Clear Art</button>
           </div>
+
           <div>
-            <label>Color Swatch</label>
-            <div class="swatch-row">
-              <div class="swatch active" data-color="#4da6ff" style="background:#4da6ff" title="Non-Photo Blue"></div>
-              <div class="swatch" data-color="#ef4444" style="background:#ef4444" title="Layout Red"></div>
-              <div class="swatch" data-color="#374151" style="background:#374151" title="Graphite"></div>
-              <div class="swatch" data-color="#111827" style="background:#111827" title="Ink Black"></div>
-              <input type="color" id="customColor" value="#4da6ff" style="width:32px;height:24px;padding:0;border:none;" />
+            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+              <label style="margin:0;">Brush Palette (Saved Presets)</label>
+              <button type="button" id="btnSaveBrushPreset" style="flex:0;padding:2px 6px;font-size:10px;">+ Save Brush</button>
             </div>
+            <div class="palette-grid" id="brushPresetList"></div>
           </div>
+
           <div>
             <label>Brush Size: <span id="brushSizeVal">3</span> px</label>
-            <input type="range" id="brushSize" min="1" max="24" value="3" />
+            <input type="range" id="brushSize" min="1" max="60" value="3" />
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Softness (Feather): <span id="brushSoftnessVal">0</span>%</label>
+              <input type="range" id="brushSoftness" min="0" max="100" value="0" />
+            </div>
+            <div>
+              <label>Opacity: <span id="brushOpacityVal">100</span>%</label>
+              <input type="range" id="brushOpacity" min="5" max="100" value="100" />
+            </div>
+          </div>
+
+          <div>
+            <div class="row" style="justify-content:space-between;margin-bottom:4px;">
+              <label style="margin:0;">Color Palette (Saved Swatches)</label>
+              <div style="display:flex;align-items:center;gap:4px;flex:0;">
+                <input type="color" id="customColor" value="#4da6ff" style="width:28px;height:22px;padding:0;border:none;cursor:pointer;" title="Pick Color" />
+                <button type="button" id="btnSaveColorSwatch" style="padding:2px 6px;font-size:10px;white-space:nowrap;">+ Save Color</button>
+              </div>
+            </div>
+            <div class="palette-grid" id="colorPaletteList"></div>
+          </div>
+          <div class="hint">
+            Hold <strong>Shift</strong> while drawing to snap a straight line at any angle. Hold <strong>Space + Drag</strong> to move the stage.
           </div>
         </div>
       </div>
@@ -842,6 +923,10 @@
       tool: 'pencil',
       color: '#4da6ff',
       brushSize: 3,
+      brushSoftness: 0,
+      brushOpacity: 100,
+      savedBrushes: [],
+      savedColors: [],
       hideNonPhotoBlue: false,
       showGuides: true,
       panels: [],
@@ -1078,6 +1163,146 @@
       state.selectedStrokeIndices = [];
       syncUI();
       render();
+    }
+
+        const DEFAULT_BRUSHES = [
+      { id: 'b1', name: 'Fine 2px', size: 2, softness: 0, opacity: 100 },
+      { id: 'b2', name: 'Rough 4px', size: 4, softness: 15, opacity: 90 },
+      { id: 'b3', name: 'Ink 8px', size: 8, softness: 0, opacity: 100 },
+      { id: 'b4', name: 'Soft Shade 22px', size: 22, softness: 85, opacity: 35 }
+    ];
+
+    const DEFAULT_COLORS = [
+      { hex: '#4da6ff', name: 'Non-Photo Blue', locked: true },
+      { hex: '#ef4444', name: 'Layout Red', locked: false },
+      { hex: '#374151', name: 'Graphite', locked: false },
+      { hex: '#111827', name: 'Ink Black', locked: false },
+      { hex: '#f59e0b', name: 'Warm Highlight', locked: false }
+    ];
+
+    function loadPalettes() {
+      try {
+        const b = JSON.parse(localStorage.getItem('comicwerx_brushes') || 'null');
+        state.savedBrushes = Array.isArray(b) && b.length ? b : DEFAULT_BRUSHES;
+      } catch (e) {
+        state.savedBrushes = DEFAULT_BRUSHES;
+      }
+      try {
+        const c = JSON.parse(localStorage.getItem('comicwerx_colors') || 'null');
+        state.savedColors = Array.isArray(c) && c.length ? c : DEFAULT_COLORS;
+      } catch (e) {
+        state.savedColors = DEFAULT_COLORS;
+      }
+    }
+
+    function persistPalettes() {
+      try {
+        localStorage.setItem('comicwerx_brushes', JSON.stringify(state.savedBrushes));
+        localStorage.setItem('comicwerx_colors', JSON.stringify(state.savedColors));
+      } catch (e) {}
+    }
+
+    function syncBrushSliders() {
+      const sSlider = document.getElementById('brushSize');
+      const sVal = document.getElementById('brushSizeVal');
+      const softSlider = document.getElementById('brushSoftness');
+      const softVal = document.getElementById('brushSoftnessVal');
+      const opSlider = document.getElementById('brushOpacity');
+      const opVal = document.getElementById('brushOpacityVal');
+
+      if (sSlider) sSlider.value = String(state.brushSize);
+      if (sVal) sVal.textContent = String(state.brushSize);
+      if (softSlider) softSlider.value = String(state.brushSoftness);
+      if (softVal) softVal.textContent = String(state.brushSoftness);
+      if (opSlider) opSlider.value = String(state.brushOpacity);
+      if (opVal) opVal.textContent = String(state.brushOpacity);
+    }
+
+    function renderBrushPalette() {
+      const container = document.getElementById('brushPresetList');
+      if (!container) return;
+      container.innerHTML = '';
+      state.savedBrushes.forEach((bp, idx) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        const isCurrent = bp.size === state.brushSize && (bp.softness || 0) === state.brushSoftness && (bp.opacity || 100) === state.brushOpacity;
+        chip.className = 'preset-chip' + (isCurrent ? ' active' : '');
+        chip.title = `${bp.name} (${bp.size}px, Soft ${bp.softness || 0}%, Opacity ${bp.opacity || 100}%)`;
+
+        const lbl = document.createElement('span');
+        lbl.textContent = bp.name;
+        chip.appendChild(lbl);
+
+        if (state.savedBrushes.length > 1) {
+          const del = document.createElement('span');
+          del.className = 'del-chip';
+          del.textContent = '×';
+          del.title = 'Remove brush preset';
+          del.onclick = ev => {
+            ev.stopPropagation();
+            state.savedBrushes.splice(idx, 1);
+            persistPalettes();
+            renderBrushPalette();
+          };
+          chip.appendChild(del);
+        }
+
+        chip.onclick = () => {
+          state.brushSize = bp.size;
+          state.brushSoftness = bp.softness || 0;
+          state.brushOpacity = bp.opacity || 100;
+          syncBrushSliders();
+          renderBrushPalette();
+          setInteractionMode('sketch');
+        };
+        container.appendChild(chip);
+      });
+    }
+
+    function renderColorPalette() {
+      const container = document.getElementById('colorPaletteList');
+      if (!container) return;
+      container.innerHTML = '';
+      state.savedColors.forEach((sw, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'swatch-wrap';
+
+        const dot = document.createElement('div');
+        dot.className = 'swatch' + (sw.hex.toLowerCase() === state.color.toLowerCase() ? ' active' : '');
+        dot.style.background = sw.hex;
+        dot.title = sw.name ? `${sw.name} (${sw.hex})` : sw.hex;
+        dot.onclick = () => {
+          state.color = sw.hex;
+          document.getElementById('customColor').value = sw.hex;
+          renderColorPalette();
+          setInteractionMode('sketch');
+        };
+        wrap.appendChild(dot);
+
+        if (!sw.locked && state.savedColors.length > 1) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'swatch-del';
+          del.textContent = '×';
+          del.title = 'Remove swatch';
+          del.onclick = ev => {
+            ev.stopPropagation();
+            state.savedColors.splice(idx, 1);
+            persistPalettes();
+            renderColorPalette();
+          };
+          wrap.appendChild(del);
+        }
+
+        container.appendChild(wrap);
+      });
+    }
+
+    function adjustBrushSize(delta) {
+      const next = Math.max(1, Math.min(60, state.brushSize + delta));
+      state.brushSize = next;
+      syncBrushSliders();
+      renderBrushPalette();
     }
 
     function setZoom(newZoom) {
@@ -1362,10 +1587,21 @@
     function drawStroke(st) {
       if (state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
       ctx.save();
-      ctx.strokeStyle = st.tool === 'eraser' ? '#ffffff' : st.color;
+      const strokeColor = st.tool === 'eraser' ? '#ffffff' : st.color;
+      const opacity = (st.opacity !== undefined ? st.opacity : 100) / 100;
+      const softness = st.softness || 0;
+
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = strokeColor;
       ctx.lineWidth = st.size;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+
+      if (softness > 0) {
+        const blurPx = (st.size * (softness / 100)) * 0.9 + (softness / 20);
+        ctx.shadowColor = strokeColor;
+        ctx.shadowBlur = blurPx;
+      }
 
       if (st.tool === 'pencil' || st.tool === 'eraser') {
         if (!st.points || st.points.length === 0) return;
@@ -1621,15 +1857,28 @@
         e.preventDefault();
         spaceDown = true;
         viewport.classList.add('panning');
-      } else if (e.key === '[') {
+        canvas.style.cursor = 'grab';
+      } else if (e.altKey && e.key === '[') {
         e.preventDefault();
         toggleLeftSidebar();
-      } else if (e.key === ']') {
+      } else if (e.altKey && e.key === ']') {
         e.preventDefault();
         toggleRightSidebar();
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '[' || e.key === '-' || e.key === '_')) {
+        e.preventDefault();
+        adjustBrushSize(-1);
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && (e.key === ']' || e.key === '=' || e.key === '+')) {
+        e.preventDefault();
+        adjustBrushSize(1);
       } else if (e.key === 'Tab') {
         e.preventDefault();
         toggleBothSidebars();
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '1') {
+        e.preventDefault();
+        setZoom(state.zoom - 0.15);
+      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '2') {
+        e.preventDefault();
+        setZoom(state.zoom + 0.15);
       } else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
         e.preventDefault();
         setZoom(state.zoom + 0.15);
@@ -1677,6 +1926,7 @@
         spaceDown = false;
         isPanning = false;
         viewport.classList.remove('panning');
+        canvas.style.cursor = state.mode === 'sketch' ? 'crosshair' : 'default';
       }
     });
 
@@ -1797,7 +2047,19 @@
 
     function handleCanvasStart(e) {
       if (e.touches && e.touches.length > 1) return;
-      if (e.button !== undefined && (e.button !== 0 || spaceDown)) return;
+      if (spaceDown) {
+        e.preventDefault();
+        isPanning = true;
+        canvas.style.cursor = 'grabbing';
+        panStart = {
+          x: e.clientX,
+          y: e.clientY,
+          sl: viewport.scrollLeft,
+          st: viewport.scrollTop
+        };
+        return;
+      }
+      if (e.button !== undefined && e.button !== 0) return;
       if (e.cancelable) e.preventDefault();
       closeAllMenus();
 
@@ -1985,6 +2247,8 @@
           tool: state.tool,
           color: state.color,
           size: state.brushSize,
+          softness: state.brushSoftness,
+          opacity: state.brushOpacity,
           points: [{ x: pos.x, y: pos.y }],
           x1: pos.x,
           y1: pos.y,
@@ -2131,7 +2395,17 @@
 
       if (activeStroke) {
         if (activeStroke.tool === 'pencil' || activeStroke.tool === 'eraser') {
-          activeStroke.points.push({ x: pos.x, y: pos.y });
+          if (e.shiftKey) {
+            // Holding Shift draws a straight line from the stroke's starting point to any angle
+            activeStroke.points = [
+              { x: activeStroke.x1, y: activeStroke.y1 },
+              { x: pos.x, y: pos.y }
+            ];
+            activeStroke.x2 = pos.x;
+            activeStroke.y2 = pos.y;
+          } else {
+            activeStroke.points.push({ x: pos.x, y: pos.y });
+          }
         } else {
           activeStroke.x2 = pos.x;
           activeStroke.y2 = pos.y;
@@ -2579,19 +2853,49 @@
       };
     });
 
-    document.querySelectorAll('.swatch').forEach(sw => {
-      sw.onclick = () => {
-        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
-        sw.classList.add('active');
-        state.color = sw.dataset.color;
-        document.getElementById('customColor').value = state.color;
-      };
-    });
-
-    document.getElementById('customColor').oninput = e => { state.color = e.target.value; };
+    document.getElementById('customColor').oninput = e => {
+      state.color = e.target.value;
+      renderColorPalette();
+    };
     document.getElementById('brushSize').oninput = e => {
       state.brushSize = Number(e.target.value);
       document.getElementById('brushSizeVal').textContent = state.brushSize;
+      renderBrushPalette();
+    };
+    document.getElementById('brushSoftness').oninput = e => {
+      state.brushSoftness = Number(e.target.value);
+      document.getElementById('brushSoftnessVal').textContent = state.brushSoftness;
+      renderBrushPalette();
+    };
+    document.getElementById('brushOpacity').oninput = e => {
+      state.brushOpacity = Number(e.target.value);
+      document.getElementById('brushOpacityVal').textContent = state.brushOpacity;
+      renderBrushPalette();
+    };
+
+    document.getElementById('btnSaveBrushPreset').onclick = () => {
+      const softTag = state.brushSoftness > 0 ? ` Soft ${state.brushSoftness}%` : '';
+      const defaultName = `${state.brushSize}px${softTag}`;
+      const label = prompt('Name for this brush preset:', defaultName);
+      if (label === null) return;
+      state.savedBrushes.push({
+        id: uid(),
+        name: label.trim() || defaultName,
+        size: state.brushSize,
+        softness: state.brushSoftness,
+        opacity: state.brushOpacity
+      });
+      persistPalettes();
+      renderBrushPalette();
+    };
+
+    document.getElementById('btnSaveColorSwatch').onclick = () => {
+      const hex = state.color.toLowerCase();
+      if (!state.savedColors.some(c => c.hex.toLowerCase() === hex)) {
+        state.savedColors.push({ hex: state.color, name: state.color.toUpperCase(), locked: false });
+        persistPalettes();
+      }
+      renderColorPalette();
     };
 
     document.getElementById('btnClearPanelStrokes').onclick = () => {
@@ -2799,6 +3103,10 @@
     };
 
     // Boot
+    loadPalettes();
+    syncBrushSliders();
+    renderBrushPalette();
+    renderColorPalette();
     applySidebarState();
     updateCanvasSize();
     initGrid('4');
