@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Comicwerx — Comic Book Rough Layout & Thumbnailing</title>
   <style>
     :root {
@@ -25,20 +25,23 @@
       background: var(--bg-app);
       color: var(--text-main);
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       user-select: none;
+      -webkit-user-select: none;
     }
     header {
-      height: 44px;
+      min-height: 44px;
       background: var(--bg-panel);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 12px;
-      gap: 10px;
+      padding: 4px 10px;
+      gap: 8px;
+      flex-wrap: wrap;
       position: relative;
       z-index: 30;
     }
@@ -50,11 +53,11 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       font-weight: 700;
       font-size: 14px;
       letter-spacing: 0.3px;
-      margin-right: 10px;
+      margin-right: 6px;
     }
     .brand span {
       background: var(--accent);
@@ -70,7 +73,7 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-main);
-      padding: 4px 9px;
+      padding: 4px 8px;
       border-radius: 4px;
       font-size: 12px;
       font-weight: 500;
@@ -137,7 +140,8 @@
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
     button, select, input {
       font-family: inherit;
@@ -153,7 +157,8 @@
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      justify-content: center;
+      gap: 4px;
       transition: background 0.12s, border-color 0.12s;
     }
     button:hover { background: var(--bg-hover); }
@@ -167,6 +172,7 @@
       flex: 1;
       display: flex;
       overflow: hidden;
+      position: relative;
     }
     aside {
       width: 274px;
@@ -177,12 +183,93 @@
       overflow-y: auto;
       padding: 12px;
       gap: 14px;
+      flex-shrink: 0;
+      transition: width 0.16s ease, padding 0.16s ease, opacity 0.16s ease;
     }
     aside.right {
       width: 288px;
       border-right: none;
       border-left: 1px solid var(--border);
     }
+    aside.collapsed {
+      width: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      border-left: none !important;
+      border-right: none !important;
+      overflow: hidden !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sidebar-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: -4px;
+    }
+    .sidebar-header-bar span {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-main);
+    }
+    .collapse-btn {
+      padding: 2px 7px;
+      font-size: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    /* Floating Sidebar Edge Tabs on Viewport */
+    .edge-tab {
+      position: absolute;
+      top: 12px;
+      z-index: 25;
+      background: rgba(27, 30, 36, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+    }
+    .edge-tab.left-tab { left: 10px; }
+    .edge-tab.right-tab { right: 10px; }
+
+    /* Floating Quick Sketch Pill when sidebars are collapsed */
+    .floating-sketch-bar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      background: rgba(27, 30, 36, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      max-width: 95vw;
+      overflow-x: auto;
+    }
+    .floating-sketch-bar.visible {
+      display: flex;
+    }
+    .floating-sketch-bar button {
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     .section-title {
       font-size: 11px;
       font-weight: 700;
@@ -248,6 +335,12 @@
     }
     .swatch.active { border-color: #fff; transform: scale(1.1); }
 
+    .viewport-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      overflow: hidden;
+    }
     .viewport {
       flex: 1;
       background: #0d0f12;
@@ -259,6 +352,7 @@
       overflow: auto;
       position: relative;
       padding: 36px;
+      touch-action: none;
     }
     .viewport.panning {
       cursor: grab !important;
@@ -271,6 +365,31 @@
       box-shadow: 0 18px 48px rgba(0,0,0,0.65);
       cursor: crosshair;
       flex-shrink: 0;
+      touch-action: none;
+    }
+
+    @media (max-width: 768px) {
+      aside {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        width: 268px;
+        box-shadow: 8px 0 28px rgba(0,0,0,0.7);
+      }
+      aside.right {
+        left: auto;
+        right: 0;
+        width: 276px;
+        box-shadow: -8px 0 28px rgba(0,0,0,0.7);
+      }
+      .viewport {
+        padding: 46px 14px 56px 14px;
+      }
+      .hide-mobile {
+        display: none !important;
+      }
     }
 
     .context-menu {
@@ -345,7 +464,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v1.5</span>
+        Comicwerx <span>v1.6</span>
       </div>
 
       <!-- FILE MENU -->
@@ -385,6 +504,10 @@
       <div class="menu-item">
         <button class="menu-trigger" type="button">View</button>
         <div class="menu-dropdown">
+          <button class="menu-entry" id="menuToggleLeftBar"><span>Toggle Left Tools Sidebar</span><span class="menu-shortcut">[</span></button>
+          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Right Balloons Sidebar</span><span class="menu-shortcut">]</span></button>
+          <button class="menu-entry" id="menuToggleAllBars"><span>Full Canvas Focus (Collapse Both)</span><span class="menu-shortcut">Tab</span></button>
+          <div class="menu-sep"></div>
           <button class="menu-entry" id="menuZoomIn"><span>Zoom In</span><span class="menu-shortcut">Ctrl++</span></button>
           <button class="menu-entry" id="menuZoomOut"><span>Zoom Out</span><span class="menu-shortcut">Ctrl+-</span></button>
           <button class="menu-entry" id="menuZoomFit"><span>Fit Page to Window</span><span class="menu-shortcut">Ctrl+0</span></button>
@@ -397,11 +520,14 @@
     </div>
 
     <div class="header-actions">
-      <button id="btnPageSetup" title="Configure exact page dimensions">
+      <button id="btnToggleLeftTop" title="Show/Hide Left Tools Panel ([)">Tools</button>
+      <button id="btnToggleRightTop" title="Show/Hide Right Balloons Panel (])">Balloons</button>
+      <button id="btnFocusCanvas" title="Collapse/Expand Both Sidebars (Tab)">Full Canvas</button>
+      <button id="btnPageSetup" class="hide-mobile" title="Configure exact page dimensions">
         Page: <strong id="pageSpecBadge">6.625 × 10.25 in @ 150 DPI</strong>
       </button>
       <button id="btnZoomOut" title="Zoom Out (Ctrl+-)">-</button>
-      <select id="zoomSelect" title="Select Zoom Level" style="width:76px;text-align:center;">
+      <select id="zoomSelect" title="Select Zoom Level" style="width:72px;text-align:center;">
         <option value="fit">Fit</option>
         <option value="0.25">25%</option>
         <option value="0.5">50%</option>
@@ -416,34 +542,39 @@
     </div>
 
     <div class="header-actions">
-      <label style="display:flex;align-items:center;gap:4px;margin:0;cursor:pointer;">
+      <label class="hide-mobile" style="display:flex;align-items:center;gap:4px;margin:0;cursor:pointer;">
         <input type="checkbox" id="chkHideBlue" /> Hide Blue
       </label>
       <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
-      <button id="btnSaveJson" title="Save layout locally as JSON">Save JSON</button>
+      <button id="btnSaveJson" class="hide-mobile" title="Save layout locally as JSON">Save JSON</button>
       <button class="primary" id="btnExportPng">Export PNG</button>
     </div>
   </header>
 
   <div class="workspace">
     <!-- LEFT SIDEBAR: DRAWING & PANELS -->
-    <aside>
+    <aside id="leftSidebar">
+      <div class="sidebar-header-bar">
+        <span>Tools &amp; Panels</span>
+        <button type="button" class="collapse-btn" id="btnCollapseLeft" title="Collapse Left Sidebar">◀ Hide</button>
+      </div>
+
       <div>
         <div class="section-title">Interaction Mode</div>
         <div class="control-group">
           <div class="row">
-            <button id="modeSketch" class="active">Sketch Tool</button>
-            <button id="modeTransformArt" title="Click or drag a box around strokes to move, resize, copy & paste">Select / Resize Art</button>
+            <button id="modeSketch" class="active">Sketch</button>
+            <button id="modeTransformArt" title="Click or drag a box around strokes to move, resize, copy & paste">Resize Art</button>
             <button id="modeSelect" title="Move or resize panel frames">Panels</button>
           </div>
           <div class="hint" id="modeHint">
-            Sketch inside any panel. Use <strong>Ctrl/Cmd+C</strong> and <strong>Ctrl/Cmd+V</strong> to copy &amp; paste drawings, balloons, or panels.
+            Sketch inside any panel. Use two fingers on touchscreens to pinch-zoom or pan.
           </div>
         </div>
       </div>
 
       <div>
-        <div class="section-title">Drawing Tools (Clipped to Active Panel)</div>
+        <div class="section-title">Drawing Tools (Clipped to Panel)</div>
         <div class="control-group">
           <div class="tool-grid">
             <button class="tool-btn active" data-tool="pencil">Pencil</button>
@@ -523,12 +654,32 @@
     </aside>
 
     <!-- CENTER STAGE -->
-    <main class="viewport" id="viewport">
-      <canvas id="stage"></canvas>
-    </main>
+    <div class="viewport-wrap">
+      <button type="button" class="edge-tab left-tab" id="edgeExpandLeft" style="display:none;">▶ Tools</button>
+      <button type="button" class="edge-tab right-tab" id="edgeExpandRight" style="display:none;">Balloons ◀</button>
+
+      <!-- Floating Quick Bar for Full-Canvas / Mobile Sketching -->
+      <div class="floating-sketch-bar" id="floatingSketchBar">
+        <button type="button" class="float-tool active" data-ftool="pencil">Pencil</button>
+        <button type="button" class="float-tool" data-ftool="eraser">Eraser</button>
+        <button type="button" id="floatColorBlue" style="background:#4da6ff;color:#000;font-weight:700;border-color:#fff;">Blue</button>
+        <button type="button" id="floatColorInk" style="background:#111827;color:#fff;">Ink</button>
+        <button type="button" id="floatAddBalloon">+ Speech</button>
+        <button type="button" id="floatUndo">Undo</button>
+      </div>
+
+      <main class="viewport" id="viewport">
+        <canvas id="stage"></canvas>
+      </main>
+    </div>
 
     <!-- RIGHT SIDEBAR: WORD BALLOONS -->
-    <aside class="right">
+    <aside class="right" id="rightSidebar">
+      <div class="sidebar-header-bar">
+        <span>Word Balloons</span>
+        <button type="button" class="collapse-btn" id="btnCollapseRight" title="Collapse Right Sidebar">Hide ▶</button>
+      </div>
+
       <div>
         <div class="section-title">Dial-In Word Balloons</div>
         <div class="control-group">
@@ -539,7 +690,7 @@
             <button id="addCaption">+ Caption</button>
           </div>
           <div class="hint">
-            Click any balloon and drag its <strong>corner or edge handles</strong> to resize directly on the canvas. Drag the blue tip to aim or amber diamond to bow tails.
+            Tap or click any balloon and drag its <strong>corner or edge handles</strong> to resize. Drag the blue tip to aim or amber diamond to bow tails.
           </div>
         </div>
       </div>
@@ -672,6 +823,8 @@
   </div>
 
   <script>
+    const isMobileScreen = window.innerWidth <= 768;
+
     const state = {
       page: {
         unit: 'in',
@@ -683,6 +836,8 @@
         gutter: 0.1875
       },
       zoom: 0.72,
+      leftCollapsed: isMobileScreen,
+      rightCollapsed: isMobileScreen,
       mode: 'sketch',
       tool: 'pencil',
       color: '#4da6ff',
@@ -702,6 +857,96 @@
     const canvas = document.getElementById('stage');
     const ctx = canvas.getContext('2d');
     const viewport = document.getElementById('viewport');
+
+    // Sidebar Collapsing Logic
+    function applySidebarState() {
+      const leftEl = document.getElementById('leftSidebar');
+      const rightEl = document.getElementById('rightSidebar');
+      const leftTab = document.getElementById('edgeExpandLeft');
+      const rightTab = document.getElementById('edgeExpandRight');
+      const btnLeftTop = document.getElementById('btnToggleLeftTop');
+      const btnRightTop = document.getElementById('btnToggleRightTop');
+      const btnFocus = document.getElementById('btnFocusCanvas');
+      const floatBar = document.getElementById('floatingSketchBar');
+
+      leftEl.classList.toggle('collapsed', state.leftCollapsed);
+      rightEl.classList.toggle('collapsed', state.rightCollapsed);
+
+      leftTab.style.display = state.leftCollapsed ? 'inline-flex' : 'none';
+      rightTab.style.display = state.rightCollapsed ? 'inline-flex' : 'none';
+
+      btnLeftTop.classList.toggle('active', !state.leftCollapsed);
+      btnRightTop.classList.toggle('active', !state.rightCollapsed);
+
+      const bothCollapsed = state.leftCollapsed && state.rightCollapsed;
+      btnFocus.classList.toggle('active', bothCollapsed);
+      btnFocus.textContent = bothCollapsed ? 'Show Panels' : 'Full Canvas';
+      floatBar.classList.toggle('visible', state.leftCollapsed);
+    }
+
+    function toggleLeftSidebar(forceState) {
+      state.leftCollapsed = typeof forceState === 'boolean' ? forceState : !state.leftCollapsed;
+      if (window.innerWidth <= 768 && !state.leftCollapsed) {
+        state.rightCollapsed = true;
+      }
+      applySidebarState();
+    }
+
+    function toggleRightSidebar(forceState) {
+      state.rightCollapsed = typeof forceState === 'boolean' ? forceState : !state.rightCollapsed;
+      if (window.innerWidth <= 768 && !state.rightCollapsed) {
+        state.leftCollapsed = true;
+      }
+      applySidebarState();
+    }
+
+    function toggleBothSidebars() {
+      const targetCollapse = !(state.leftCollapsed && state.rightCollapsed);
+      state.leftCollapsed = targetCollapse;
+      state.rightCollapsed = targetCollapse;
+      applySidebarState();
+      if (targetCollapse) {
+        setTimeout(fitPageToWindow, 180);
+      }
+    }
+
+    document.getElementById('btnCollapseLeft').onclick = () => toggleLeftSidebar(true);
+    document.getElementById('btnCollapseRight').onclick = () => toggleRightSidebar(true);
+    document.getElementById('edgeExpandLeft').onclick = () => toggleLeftSidebar(false);
+    document.getElementById('edgeExpandRight').onclick = () => toggleRightSidebar(false);
+    document.getElementById('btnToggleLeftTop').onclick = () => toggleLeftSidebar();
+    document.getElementById('btnToggleRightTop').onclick = () => toggleRightSidebar();
+    document.getElementById('btnFocusCanvas').onclick = () => toggleBothSidebars();
+
+    // Floating quick bar controls
+    document.querySelectorAll('.float-tool').forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll('.float-tool').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tool = btn.dataset.ftool;
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === state.tool));
+        setInteractionMode('sketch');
+      };
+    });
+    document.getElementById('floatColorBlue').onclick = () => {
+      state.color = '#4da6ff';
+      document.getElementById('customColor').value = '#4da6ff';
+      document.getElementById('floatColorBlue').style.borderColor = '#fff';
+      document.getElementById('floatColorInk').style.borderColor = 'var(--border)';
+      setInteractionMode('sketch');
+    };
+    document.getElementById('floatColorInk').onclick = () => {
+      state.color = '#111827';
+      document.getElementById('customColor').value = '#111827';
+      document.getElementById('floatColorInk').style.borderColor = '#fff';
+      document.getElementById('floatColorBlue').style.borderColor = 'var(--border)';
+      setInteractionMode('sketch');
+    };
+    document.getElementById('floatAddBalloon').onclick = () => {
+      addBalloon('speech');
+      toggleRightSidebar(false);
+    };
+    document.getElementById('floatUndo').onclick = () => undo();
 
     function toPx(val, unit, dpi) {
       if (unit === 'px') return val;
@@ -843,7 +1088,9 @@
 
     function fitPageToWindow() {
       const m = getMetrics();
-      const fitZ = Math.min((viewport.clientWidth - 72) / m.fullW, (viewport.clientHeight - 72) / m.fullH);
+      const padW = window.innerWidth <= 768 ? 28 : 72;
+      const padH = window.innerWidth <= 768 ? 96 : 72;
+      const fitZ = Math.min((viewport.clientWidth - padW) / m.fullW, (viewport.clientHeight - padH) / m.fullH);
       setZoom(Math.max(0.15, fitZ));
     }
 
@@ -936,7 +1183,7 @@
       };
     }
 
-    function hitTestBoxHandle(box, pos, radius = 9) {
+    function hitTestBoxHandle(box, pos, radius = 12) {
       const handles = getBoxHandles(box);
       for (const [key, h] of Object.entries(handles)) {
         if (Math.hypot(pos.x - h.x, pos.y - h.y) <= radius) return key;
@@ -957,8 +1204,8 @@
         ctx.fillStyle = '#ffffff';
         ctx.strokeStyle = strokeColor;
         ctx.lineWidth = 1.8;
-        ctx.fillRect(h.x - 4, h.y - 4, 8, 8);
-        ctx.strokeRect(h.x - 4, h.y - 4, 8, 8);
+        ctx.fillRect(h.x - 5, h.y - 5, 10, 10);
+        ctx.strokeRect(h.x - 5, h.y - 5, 10, 10);
       });
       ctx.restore();
     }
@@ -1089,10 +1336,10 @@
 
         if (b.type !== 'caption') {
           ctx.beginPath();
-          ctx.moveTo(midX, midY - 7);
-          ctx.lineTo(midX + 7, midY);
-          ctx.lineTo(midX, midY + 7);
-          ctx.lineTo(midX - 7, midY);
+          ctx.moveTo(midX, midY - 8);
+          ctx.lineTo(midX + 8, midY);
+          ctx.lineTo(midX, midY + 8);
+          ctx.lineTo(midX - 8, midY);
           ctx.closePath();
           ctx.fillStyle = '#f59e0b';
           ctx.fill();
@@ -1101,7 +1348,7 @@
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(tipX, tipY, 7, 0, Math.PI * 2);
+          ctx.arc(tipX, tipY, 8, 0, Math.PI * 2);
           ctx.fillStyle = '#3b82f6';
           ctx.fill();
           ctx.strokeStyle = '#fff';
@@ -1185,7 +1432,7 @@
 
           if (isSel && state.mode === 'select') {
             ctx.fillStyle = '#3b82f6';
-            ctx.fillRect(p.x + p.w - 6, p.y + p.h - 6, 12, 12);
+            ctx.fillRect(p.x + p.w - 8, p.y + p.h - 8, 16, 16);
           }
         }
       });
@@ -1374,6 +1621,15 @@
         e.preventDefault();
         spaceDown = true;
         viewport.classList.add('panning');
+      } else if (e.key === '[') {
+        e.preventDefault();
+        toggleLeftSidebar();
+      } else if (e.key === ']') {
+        e.preventDefault();
+        toggleRightSidebar();
+      } else if (e.key === 'Tab') {
+        e.preventDefault();
+        toggleBothSidebars();
       } else if ((e.ctrlKey || e.metaKey) && (e.key === '=' || e.key === '+')) {
         e.preventDefault();
         setZoom(state.zoom + 0.15);
@@ -1456,15 +1712,67 @@
       isPanning = false;
     });
 
-    // Canvas Interaction
+    // Touch Two-Finger Pan & Pinch Zoom Support for Mobile
+    let touchState = null;
+
+    viewport.addEventListener('touchstart', e => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        activeStroke = null;
+        dragging = null;
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        touchState = {
+          dist: Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY),
+          midX: (t1.clientX + t2.clientX) / 2,
+          midY: (t1.clientY + t2.clientY) / 2,
+          startZoom: state.zoom,
+          sl: viewport.scrollLeft,
+          st: viewport.scrollTop
+        };
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchmove', e => {
+      if (e.touches.length === 2 && touchState) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const newDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+        const newMidX = (t1.clientX + t2.clientX) / 2;
+        const newMidY = (t1.clientY + t2.clientY) / 2;
+
+        if (touchState.dist > 10) {
+          setZoom(touchState.startZoom * (newDist / touchState.dist));
+        }
+        viewport.scrollLeft = touchState.sl - (newMidX - touchState.midX);
+        viewport.scrollTop = touchState.st - (newMidY - touchState.midY);
+      }
+    }, { passive: false });
+
+    viewport.addEventListener('touchend', e => {
+      if (e.touches.length < 2) {
+        touchState = null;
+      }
+    });
+
+    // Canvas Pointer / Touch / Mouse Interaction
     let dragging = null;
     let activeStroke = null;
 
+    function getClientPoint(e) {
+      if (e.touches && e.touches.length > 0) {
+        return { clientX: e.touches[0].clientX, clientY: e.touches[0].clientY };
+      }
+      return { clientX: e.clientX, clientY: e.clientY };
+    }
+
     function getMousePos(e) {
+      const pt = getClientPoint(e);
       const rect = canvas.getBoundingClientRect();
       return {
-        x: (e.clientX - rect.left) / state.zoom,
-        y: (e.clientY - rect.top) / state.zoom
+        x: (pt.clientX - rect.left) / state.zoom,
+        y: (pt.clientY - rect.top) / state.zoom
       };
     }
 
@@ -1487,15 +1795,26 @@
       };
     }
 
-    canvas.addEventListener('mousedown', e => {
-      if (e.button !== 0 || spaceDown) return;
+    function handleCanvasStart(e) {
+      if (e.touches && e.touches.length > 1) return;
+      if (e.button !== undefined && (e.button !== 0 || spaceDown)) return;
+      if (e.cancelable) e.preventDefault();
       closeAllMenus();
+
+      // Auto-hide slide-over mobile drawers when tapping canvas to sketch
+      if (window.innerWidth <= 768 && (!state.leftCollapsed || !state.rightCollapsed)) {
+        state.leftCollapsed = true;
+        state.rightCollapsed = true;
+        applySidebarState();
+      }
+
       const pos = getMousePos(e);
+      const hitPad = e.touches ? 15 : 10;
 
       // 1. Selected balloon handles
       const selB = state.balloons.find(b => b.id === state.selectedBalloonId);
       if (selB) {
-        const bHandle = hitTestBoxHandle({ x: selB.x, y: selB.y, w: selB.w, h: selB.h }, pos, 9);
+        const bHandle = hitTestBoxHandle({ x: selB.x, y: selB.y, w: selB.w, h: selB.h }, pos, hitPad);
         if (bHandle) {
           pushHistory();
           dragging = {
@@ -1508,12 +1827,12 @@
         }
         if (selB.type !== 'caption') {
           const g = getTailGeometry(selB);
-          if (Math.hypot(pos.x - g.tipX, pos.y - g.tipY) <= 12) {
+          if (Math.hypot(pos.x - g.tipX, pos.y - g.tipY) <= hitPad + 3) {
             pushHistory();
             dragging = { type: 'tailTip', balloon: selB };
             return;
           }
-          if (Math.hypot(pos.x - g.midX, pos.y - g.midY) <= 12) {
+          if (Math.hypot(pos.x - g.midX, pos.y - g.midY) <= hitPad + 3) {
             pushHistory();
             dragging = { type: 'tailMid', balloon: selB };
             return;
@@ -1547,7 +1866,7 @@
       if (selP && state.selectedStrokeIndices.length > 0) {
         const artBox = getSelectionBounds(selP, state.selectedStrokeIndices);
         if (artBox) {
-          const aHandle = hitTestBoxHandle(artBox, pos, 9);
+          const aHandle = hitTestBoxHandle(artBox, pos, hitPad);
           if (aHandle) {
             pushHistory();
             const origStrokes = state.selectedStrokeIndices.map(idx => JSON.parse(JSON.stringify(selP.strokes[idx])));
@@ -1578,7 +1897,7 @@
       }
 
       // 4. Panel resize handle
-      if (selP && state.mode === 'select' && Math.abs(pos.x - (selP.x + selP.w)) <= 12 && Math.abs(pos.y - (selP.y + selP.h)) <= 12) {
+      if (selP && state.mode === 'select' && Math.abs(pos.x - (selP.x + selP.w)) <= hitPad + 3 && Math.abs(pos.y - (selP.y + selP.h)) <= hitPad + 3) {
         pushHistory();
         dragging = { type: 'panelResize', panel: selP };
         return;
@@ -1615,7 +1934,7 @@
             const st = hitPanel.strokes[i];
             if (state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') continue;
             const sb = getStrokeBounds(st);
-            if (sb && pos.x >= sb.x - 4 && pos.x <= sb.x + sb.w + 4 && pos.y >= sb.y - 4 && pos.y <= sb.y + sb.h + 4) {
+            if (sb && pos.x >= sb.x - 6 && pos.x <= sb.x + sb.w + 6 && pos.y >= sb.y - 6 && pos.y <= sb.y + sb.h + 6) {
               hitIdx = i;
               break;
             }
@@ -1679,10 +1998,12 @@
         syncUI();
         render();
       }
-    });
+    }
 
-    window.addEventListener('mousemove', e => {
+    function handleCanvasMove(e) {
+      if (e.touches && e.touches.length > 1) return;
       if (!dragging && !activeStroke) {
+        if (e.touches) return;
         const pos = getMousePos(e);
         const selB = state.balloons.find(b => b.id === state.selectedBalloonId);
         if (selB) {
@@ -1711,6 +2032,7 @@
         return;
       }
 
+      if (e.cancelable) e.preventDefault();
       const pos = getMousePos(e);
 
       if (dragging) {
@@ -1816,9 +2138,9 @@
         }
         render();
       }
-    });
+    }
 
-    window.addEventListener('mouseup', () => {
+    function handleCanvasEnd() {
       if (dragging && dragging.type === 'artMarquee' && marqueeBox) {
         const p = dragging.panel;
         const found = [];
@@ -1845,7 +2167,15 @@
         render();
       }
       dragging = null;
-    });
+    }
+
+    canvas.addEventListener('mousedown', handleCanvasStart);
+    window.addEventListener('mousemove', handleCanvasMove);
+    window.addEventListener('mouseup', handleCanvasEnd);
+
+    canvas.addEventListener('touchstart', handleCanvasStart, { passive: false });
+    window.addEventListener('touchmove', handleCanvasMove, { passive: false });
+    window.addEventListener('touchend', handleCanvasEnd);
 
     // Right-Click Context Menu
     const contextMenu = document.getElementById('contextMenu');
@@ -1876,7 +2206,7 @@
         render();
         items = [
           { header: 'Word Balloon Actions' },
-          { label: 'Edit Dialogue Text', action: () => { document.getElementById('balloonText').focus(); document.getElementById('balloonText').select(); } },
+          { label: 'Edit Dialogue Text', action: () => { toggleRightSidebar(false); document.getElementById('balloonText').focus(); document.getElementById('balloonText').select(); } },
           { label: 'Copy Balloon (Ctrl+C)', action: () => copySelectedElement() },
           { label: 'Duplicate Balloon (Ctrl+D)', action: () => duplicateSelectedElement() },
           { sep: true },
@@ -2004,7 +2334,7 @@
 
       const hint = document.getElementById('modeHint');
       if (mode === 'sketch') {
-        hint.innerHTML = 'Sketch inside any panel. Use <strong>Ctrl/Cmd+C</strong> and <strong>Ctrl/Cmd+V</strong> to copy &amp; paste drawings, balloons, or panels.';
+        hint.innerHTML = 'Sketch inside any panel. Use two fingers on touchscreens to pinch-zoom or pan.';
       } else if (mode === 'transformArt') {
         hint.innerHTML = 'Click a stroke or drag a box around strokes to move, resize, copy (<strong>Ctrl+C</strong>), or paste (<strong>Ctrl+V</strong>).';
       } else {
@@ -2207,6 +2537,9 @@
     };
     document.getElementById('menuDeleteSelected').onclick = () => { closeAllMenus(); deleteSelectedItem(); };
 
+    document.getElementById('menuToggleLeftBar').onclick = () => { closeAllMenus(); toggleLeftSidebar(); };
+    document.getElementById('menuToggleRightBar').onclick = () => { closeAllMenus(); toggleRightSidebar(); };
+    document.getElementById('menuToggleAllBars').onclick = () => { closeAllMenus(); toggleBothSidebars(); };
     document.getElementById('menuZoomIn').onclick = () => { closeAllMenus(); setZoom(state.zoom + 0.15); };
     document.getElementById('menuZoomOut').onclick = () => { closeAllMenus(); setZoom(state.zoom - 0.15); };
     document.getElementById('menuZoomFit').onclick = () => { closeAllMenus(); fitPageToWindow(); };
@@ -2466,8 +2799,12 @@
     };
 
     // Boot
+    applySidebarState();
     updateCanvasSize();
     initGrid('4');
+    if (isMobileScreen) {
+      fitPageToWindow();
+    }
   </script>
 </body>
 </html>
