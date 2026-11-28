@@ -4,13 +4,12 @@ A lightweight, zero-dependency comic book rough layout, thumbnailing, and letter
 
 ## Features
 
-- Import Krita, Photoshop & Storyboard Pro Brushes: Click `Import Brushes` in the Brush Palette to import Krita brushes (`.kpp`, `.gbr`, `.bundle`), Adobe Photoshop brushes (`.abr` v1/v2 and v6+ raster tips), and Toon Boom Storyboard Pro brushes (`.tbr`, `.xml`) directly into your saved Brush Palette.
-- Expanded Soft Brushes & Saved Brush Palette: Adjust Brush Size (`1–60 px`), Softness / Feather (`0–100%`), and Opacity (`5–100%`), and save custom brush presets (`+ Save Brush`) directly to your persistent Brush Palette.
-- Custom Saved Color Palette: Pick any color and click `+ Save Color` to store reusable color swatches in your persistent Color Palette alongside Non-Photo Blue (`#4da6ff`).
-- Shift-Constrained Straight Lines at Any Angle: Hold `Shift` while drawing with the Brush or Eraser to snap a straight line from your starting point to any angle.
-- Default Full-Page Fit View & Spacebar Stage Panning: Opens automatically fitted to show the entire comic page from top bleed to bottom bleed on desktop, tablet, and phone screens; hold `Space + Drag` anywhere on the stage or canvas to move the page around, Hold `Space + Drag` anywhere on the stage or canvas to move the page around, press `1` / `2` to zoom out/in, and press `[` / `-` or `]` / `+` to shrink or grow the brush size.
+- Storyboard Pro & Flash Style Select Art (`V` / `L`): Switch to **Select Art** (`V`) and use **Box Select** or freehand **Lasso Select** (`L`) to select individual vector strokes or lift bitmap paint regions—complete with 8-point scale handles, top rotation handle, Flip H/V, Copy/Paste, and Vector-to-Bitmap flattening.
+- Dual Vector & Bitmap Brush Engines: Toggle between **Vector Brush** (crisp, individually editable strokes) and **Bitmap Brush** (per-panel raster pixel painting layer with soft airbrush washes, textured brush stamps, and pixel eraser).
+- Tabbed Saved Brush Palettes on the Right (`SBP`, `PSD`, `Krita`, `Custom`): Imported brushes automatically route into their matching tab—Storyboard Pro (`.tbr`, `.xml`), PSD (`.abr`), or Krita (`.kpp`, `.gbr`, `.bundle`)—and custom presets save to the active tab.
+- Custom Saved Color Palette: Pick any color and click `+ Save Color` to store reusable color swatches alongside Non-Photo Blue (`#4da6ff`).
+- Shift-Constrained Straight Lines & Spacebar Stage Panning: Hold `Shift` while drawing to snap a straight line at any angle, hold `Space + Drag` to pan the stage, press `1` / `2` to zoom out/in, and press `[` / `-` or `]` / `+` to shrink or grow the brush size.
 - Collapsible Sidebars & Full-Canvas Mobile Mode: Click the header Hide buttons, top bar Tools / Balloons / Full Canvas toggles, floating canvas edge tabs, or press `Alt+[` / `Alt+]` / `Tab` to collapse either or both sidebars.
-- Exact Custom Page Dimensions & Bendable Word Balloons: Configure decimal dimensions (`in`, `mm`, `px`), DPI/PPI, bleed/margin/gutter guides, copy/paste/resize drawings and balloons, and bend balloon tails along a quadratic Bezier spine.
 
 ## Deploying to GitHub Pages
 
