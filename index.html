@@ -944,7 +944,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.26</span>
+        Comicwerx <span>v2.27</span>
       </div>
 
       <!-- FILE MENU -->
@@ -4011,9 +4011,22 @@
     let marqueeBox = null;
 
     function render(forExport = false) {
-      if (!forExport && (!Array.isArray(state.panels) || state.panels.length === 0) && typeof initGrid === 'function') {
-        initGrid('4');
-        return;
+      if (!Array.isArray(state.panels) || state.panels.length === 0) {
+        const __m0 = getMetrics();
+        const __x0 = __m0.bleedPx + __m0.marginPx;
+        const __y0 = __m0.bleedPx + __m0.marginPx;
+        const __w0 = Math.max(80, __m0.trimW - __m0.marginPx * 2);
+        const __h0 = Math.max(80, __m0.trimH - __m0.marginPx * 2);
+        const __g0 = __m0.gutterPx;
+        const __pw0 = Math.max(30, Math.round((__w0 - __g0) / 2));
+        const __ph0 = Math.max(30, Math.round((__h0 - __g0) / 2));
+        state.panels = [
+          { id: 'p1', x: __x0, y: __y0, w: __pw0, h: __ph0, notes: '', strokes: [] },
+          { id: 'p2', x: __x0 + __pw0 + __g0, y: __y0, w: __pw0, h: __ph0, notes: '', strokes: [] },
+          { id: 'p3', x: __x0, y: __y0 + __ph0 + __g0, w: __pw0, h: __ph0, notes: '', strokes: [] },
+          { id: 'p4', x: __x0 + __pw0 + __g0, y: __y0 + __ph0 + __g0, w: __pw0, h: __ph0, notes: '', strokes: [] }
+        ];
+        if (!state.selectedPanelId) state.selectedPanelId = 'p1';
       }
       const m = getMetrics();
       if (canvas.width !== m.fullW || canvas.height !== m.fullH) {
@@ -7053,6 +7066,9 @@
           state.marginStrokes = Array.isArray(data.marginStrokes) ? data.marginStrokes : [];
         }
 
+        if (!Array.isArray(state.panels) || state.panels.length === 0) {
+          return false;
+        }
         state.selectedPanelId = state.panels[0]?.id || null;
         state.selectedBalloonId = null;
         state.selectedStrokeIndices = [];
