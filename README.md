@@ -2,23 +2,8 @@
 
 A lightweight, zero-dependency comic book rough layout, thumbnailing, and lettering placement web application built with vanilla HTML5 Canvas, CSS, and JavaScript.
 
-## Features
-
-- Responsive & Unfrozen Canvas Interaction: Clean event handling, safe error recovery, and immediate panel rendering on page creation or load.
-- Dual Vector & Bitmap Brush Engines: Toggle between **Vector Brush** (individually selectable and editable strokes) and **Bitmap Brush** (per-panel raster pixel painting layer with soft airbrush washes, brush stamps, and pixel eraser).
-- Select Art, Flip H/V & To Bitmap: Select strokes or art in a panel, flip horizontally or vertically, bake vector strokes into the bitmap layer, or copy/paste/duplicate elements.
-- Tabbed Saved Brush Palettes on the Right (`SBP`, `PSD`, `Krita`, `Custom`): Imported brushes automatically route into their matching tab—Storyboard Pro (`.tbr`, `.xml`), PSD (`.abr`), or Krita (`.kpp`, `.gbr`, `.bundle`)—and custom presets save to the active tab.
-- Custom Saved Color Palette: Pick any color and click `+ Save Color` to store reusable color swatches alongside Non-Photo Blue (`#4da6ff`).
-- Shift-Constrained Straight Lines & Spacebar Stage Panning: Hold `Shift` while drawing to snap a straight line at any angle, hold `Space + Drag` to pan the stage, press `1` / `2` to zoom out/in, and press `[` / `-` or `]` / `+` to shrink or grow the brush size.
-- Collapsible Sidebars & Full-Canvas Mobile Mode: Click the header Hide buttons, top bar Tools / Balloons / Full Canvas toggles, floating canvas edge tabs, or press `Alt+[` / `Alt+]` / `Tab` to collapse either or both sidebars.
-
 ## Deploying to GitHub Pages
 
-1. Upload these repository files to the root of your GitHub repository.
-2. Open Settings -> Pages in your GitHub repository.
-3. Under Build and deployment, set Source to Deploy from a branch, select main and / (root), and click Save.
-4. Your live app will be published at https://YOUR_USERNAME.github.io/comicwerx/.
-
-## License
-
-MIT License — see LICENSE for details.
+1. Unzip the release archive and upload `index.html` to the root of your GitHub repository.
+2. Open Settings -> Pages in your GitHub repository and deploy from `main` / `(root)`.
+3. Open your live GitHub Pages URL with `?v=210` (or hard-refresh) to load the latest build.

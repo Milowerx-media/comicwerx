@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.9</span>
+        Comicwerx <span>v2.10</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1756,69 +1756,130 @@
     // Parse Toon Boom Storyboard Pro (.tbr / .xml) brush presets
     function parseStoryboardProBrushes(xmlText, fileName) {
       const baseName = fileName.replace(/\.(tbr|xml)$/i, '');
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(xmlText, 'text/xml');
       const presets = [];
+      const seenNames = new Set();
 
-      const brushNodes = doc.querySelectorAll('brush, preset, tool, PencilPreset, BrushPreset');
-      if (brushNodes.length > 0) {
-        brushNodes.forEach((node, idx) => {
-          const name = node.getAttribute('name') || node.querySelector('name')?.textContent?.trim() || `${baseName} #${idx + 1}`;
-          const maxSizeAttr = node.getAttribute('maxSize') || node.getAttribute('size') || node.getAttribute('width') ||
-                              node.querySelector('maxSize, size, thickness')?.textContent;
-          const hardnessAttr = node.getAttribute('hardness') || node.querySelector('hardness')?.textContent;
-          const opacityAttr = node.getAttribute('opacity') || node.getAttribute('alpha') || node.querySelector('opacity, alpha')?.textContent;
+      function pushUniquePreset(rawName, rawSize, rawSoftness, rawOpacity, rawSpacing) {
+        const cleanName = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 32);
+        if (!cleanName) return;
+        const key = cleanName.toLowerCase();
+        if (seenNames.has(key)) return;
+        seenNames.add(key);
 
-          let size = maxSizeAttr ? Math.round(parseFloat(maxSizeAttr)) : 6;
-          if (isNaN(size) || size < 1) size = 6;
-          size = Math.max(1, Math.min(60, size));
+        let sz = parseFloat(rawSize);
+        if (isNaN(sz) || sz <= 0) sz = 6;
+        sz = Math.max(1, Math.min(60, Math.round(sz)));
 
-          let softness = 0;
-          if (hardnessAttr !== null && hardnessAttr !== undefined) {
-            const hVal = parseFloat(hardnessAttr);
-            if (!isNaN(hVal)) {
-              softness = hVal <= 1 ? Math.round((1 - hVal) * 100) : Math.max(0, Math.min(100, Math.round(100 - hVal)));
-            }
+        let soft = 0;
+        if (rawSoftness !== undefined && rawSoftness !== null && rawSoftness !== '') {
+          const hVal = parseFloat(rawSoftness);
+          if (!isNaN(hVal)) {
+            soft = hVal <= 1 ? Math.round((1 - hVal) * 100) : Math.max(0, Math.min(100, Math.round(100 - hVal)));
           }
+        }
 
-          let opacity = 100;
-          if (opacityAttr !== null && opacityAttr !== undefined) {
-            const oVal = parseFloat(opacityAttr);
-            if (!isNaN(oVal)) {
-              opacity = oVal <= 1 ? Math.round(oVal * 100) : Math.max(5, Math.min(100, Math.round(oVal)));
-            }
+        let op = 100;
+        if (rawOpacity !== undefined && rawOpacity !== null && rawOpacity !== '') {
+          const oVal = parseFloat(rawOpacity);
+          if (!isNaN(oVal)) {
+            op = oVal <= 1 ? Math.round(oVal * 100) : Math.max(5, Math.min(100, Math.round(oVal)));
           }
+        }
 
-          presets.push({
-            name: name.slice(0, 28),
-            size,
-            softness,
-            opacity,
-            spacing: 0.1,
-            tipDataUrl: null
-          });
-        });
-      }
+        let sp = parseFloat(rawSpacing);
+        if (isNaN(sp) || sp <= 0) sp = 0.1;
+        sp = Math.max(0.05, Math.min(1.0, sp));
 
-      if (!presets.length) {
-        // Fallback regex scan for Toon Boom TBR attributes
-        const sizeMatch = xmlText.match(/(?:maxSize|thickness|size)="([0-9.]+)"/i);
-        const hardMatch = xmlText.match(/hardness="([0-9.]+)"/i);
-        const sz = sizeMatch ? Math.max(1, Math.min(60, Math.round(parseFloat(sizeMatch[1])))) : 5;
-        const soft = hardMatch ? Math.max(0, Math.min(100, Math.round(100 - parseFloat(hardMatch[1])))) : 10;
         presets.push({
-          name: `${baseName} (SBP)`,
+          name: cleanName,
           size: sz,
           softness: soft,
-          opacity: 100,
-          spacing: 0.1,
+          opacity: op,
+          spacing: sp,
           tipDataUrl: null
         });
       }
+
+      // 1. Try XML DOM query for any tag or attribute that looks like a brush/preset/pencil/pen/marker
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(xmlText, 'text/xml');
+        const allElems = Array.from(doc.querySelectorAll('*'));
+
+        allElems.forEach((node) => {
+          const tag = (node.tagName || '').toLowerCase();
+          const attrName = node.getAttribute('name') || node.getAttribute('Name') ||
+                           node.getAttribute('presetName') || node.getAttribute('title') ||
+                           node.getAttribute('id') || '';
+          const childName = node.querySelector('name, Name, presetName, title')?.textContent?.trim() || '';
+          const candidateName = (attrName || childName).trim();
+
+          const hasBrushSignal =
+            /brush|preset|pencil|pen|marker|airbrush|eraser|tool|tip|stroke|nib/i.test(tag) ||
+            (candidateName && (
+              node.hasAttribute('maxSize') || node.hasAttribute('size') || node.hasAttribute('width') ||
+              node.hasAttribute('thickness') || node.hasAttribute('hardness') || node.hasAttribute('opacity') ||
+              node.hasAttribute('alpha') || node.hasAttribute('spacing') ||
+              node.querySelector('maxSize, size, width, thickness, hardness, opacity, alpha, spacing')
+            ));
+
+          if (!hasBrushSignal || !candidateName) return;
+          // Skip obvious non-brush metadata/root tags unless they explicitly have brush attributes
+          if (/^(storyboard|project|scene|panel|layer|timeline|palette|header|document|file|root|version)$/i.test(tag) &&
+              !node.hasAttribute('maxSize') && !node.hasAttribute('hardness') && !node.hasAttribute('thickness')) {
+            return;
+          }
+
+          const maxSizeAttr = node.getAttribute('maxSize') || node.getAttribute('size') ||
+                              node.getAttribute('width') || node.getAttribute('thickness') ||
+                              node.getAttribute('radius') ||
+                              node.querySelector('maxSize, size, width, thickness, radius')?.textContent;
+          const hardnessAttr = node.getAttribute('hardness') || node.querySelector('hardness')?.textContent;
+          const opacityAttr = node.getAttribute('opacity') || node.getAttribute('alpha') ||
+                              node.querySelector('opacity, alpha')?.textContent;
+          const spacingAttr = node.getAttribute('spacing') || node.querySelector('spacing')?.textContent;
+
+          pushUniquePreset(candidateName, maxSizeAttr, hardnessAttr, opacityAttr, spacingAttr);
+        });
+      } catch (e) {}
+
+      // 2. Regex sweep across XML attributes/tags for multiple brush entries if DOM missed any
+      if (presets.length <= 1) {
+        const attrRegex = /<(?:[a-zA-Z0-9_:-]*(?:brush|preset|pencil|pen|marker|tool|tip)[a-zA-Z0-9_:-]*)\b[^>]*\b(?:name|title|id)="([^"]{1,64})"[^>]*>/gi;
+        let m;
+        while ((m = attrRegex.exec(xmlText)) !== null) {
+          const tagStr = m[0];
+          const pName = m[1];
+          const szMatch = tagStr.match(/(?:maxSize|thickness|width|size)="([0-9.]+)"/i);
+          const hdMatch = tagStr.match(/hardness="([0-9.]+)"/i);
+          const opMatch = tagStr.match(/(?:opacity|alpha)="([0-9.]+)"/i);
+          const spMatch = tagStr.match(/spacing="([0-9.]+)"/i);
+          pushUniquePreset(
+            pName,
+            szMatch ? szMatch[1] : 6,
+            hdMatch ? hdMatch[1] : 0,
+            opMatch ? opMatch[1] : 100,
+            spMatch ? spMatch[1] : 0.1
+          );
+        }
+      }
+
+      // 3. Fallback single entry if no named presets found inside file
+      if (!presets.length) {
+        const sizeMatch = xmlText.match(/(?:maxSize|thickness|size)="([0-9.]+)"/i);
+        const hardMatch = xmlText.match(/hardness="([0-9.]+)"/i);
+        pushUniquePreset(
+          `${baseName} (SBP)`,
+          sizeMatch ? sizeMatch[1] : 5,
+          hardMatch ? hardMatch[1] : 10,
+          100,
+          0.1
+        );
+      }
+
       return presets;
     }
 
-    // Minimal Store/Deflate ZIP reader for Krita .bundle archives
     async function extractZipEntries(u8) {
       const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
       const entries = [];
