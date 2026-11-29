@@ -24,10 +24,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg-app);
       color: var(--text-main);
+      width: 100vw;
       height: 100vh;
       height: 100dvh;
-      display: flex;
-      flex-direction: column;
+      display: flex !important;
+      flex-direction: column !important;
       overflow: hidden;
       user-select: none;
       -webkit-user-select: none;
@@ -168,67 +169,46 @@
     button.danger { color: #fca5a5; border-color: #7f1d1d; }
     button.danger:hover { background: #7f1d1d; color: #fff; }
 
-    .icon-dock {
-      width: 174px;
-      background: #1b1e24;
-      border-right: 1px solid var(--border);
+    .single-toolbar {
+      height: 36px;
+      background: #171a20;
+      border-bottom: 1px solid var(--border);
       display: flex;
-      flex-direction: column;
-      padding: 8px 6px;
-      gap: 8px;
-      overflow-y: auto;
+      align-items: center;
+      padding: 0 10px;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      white-space: nowrap;
       flex-shrink: 0;
       z-index: 28;
     }
-    .icon-dock-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 4px;
+    .single-toolbar button {
+      padding: 3px 7px;
+      font-size: 11px;
+      flex-shrink: 0;
     }
-    .dock-tool-btn {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 3px;
-      padding: 6px 2px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #facc15;
-      font-size: 10px;
-      font-weight: 500;
-      line-height: 1.1;
-      cursor: pointer;
-    }
-    .dock-tool-btn:hover {
-      background: var(--bg-hover);
-      border-color: var(--border);
-    }
-    .dock-tool-btn.active {
-      background: rgba(59, 130, 246, 0.22);
-      border: 1.5px solid #60a5fa;
-      color: #60a5fa;
-    }
-    .dock-tool-btn svg {
-      width: 22px;
-      height: 22px;
-      display: block;
-    }
-    .dock-mini-controls {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 10px;
-    }
-    .dock-mini-controls input[type="range"] {
-      width: 100%;
+    .single-toolbar input[type="range"] {
+      width: 68px;
       accent-color: var(--accent);
       cursor: pointer;
+      flex-shrink: 0;
+    }
+    .single-toolbar input[type="color"] {
+      width: 22px;
+      height: 20px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tb-divider {
+      width: 1px;
+      height: 18px;
+      background: var(--border);
+      flex-shrink: 0;
     }
 
     .workspace {
@@ -306,15 +286,21 @@
 
     /* Multi-Page Comic Timeline Strip */
     .page-timeline-bar {
-      height: 56px;
-      background: var(--bg-panel);
+      width: 100%;
+      min-height: 54px;
+      height: 54px;
+      background: #1b1e24;
       border-top: 1px solid var(--border);
-      display: flex;
+      display: flex !important;
+      flex-direction: row;
       align-items: center;
-      padding: 4px 10px;
-      gap: 8px;
+      justify-content: space-between;
+      padding: 4px 12px;
+      gap: 10px;
       flex-shrink: 0;
-      z-index: 26;
+      order: 99;
+      position: relative;
+      z-index: 35;
     }
     .timeline-controls {
       display: flex;
@@ -957,171 +943,120 @@
 <body>
   <header>
     <div class="menubar" id="menubar">
-      <div class="brand">Comicwerx <span>v2.23</span></div>
+      <div class="brand">
+        Comicwerx <span>v2.25</span>
+      </div>
+
+      <!-- FILE MENU -->
       <div class="menu-item">
         <button class="menu-trigger" type="button">File</button>
         <div class="menu-dropdown">
-          <button class="menu-entry" id="menuNewPage"><span>New Page</span><span class="menu-shortcut">Ctrl+N</span></button>
-          <button class="menu-entry" id="menuPageSetup"><span>Page Setup &amp; Bleed...</span></button>
+          <button class="menu-entry" id="menuNewPage"><span>New Page (Reset Grid)</span><span class="menu-shortcut">Ctrl+N</span></button>
+          <button class="menu-entry" id="menuPageSetup"><span>Page Dimensions &amp; Bleed...</span></button>
           <div class="menu-sep"></div>
           <button class="menu-entry" id="menuOpenJson"><span>Open Layout (.json)...</span><span class="menu-shortcut">Ctrl+O</span></button>
           <button class="menu-entry" id="menuSaveJson"><span>Save Layout (.json)</span><span class="menu-shortcut">Ctrl+S</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry" id="menuExportPng"><span>Export PNG</span><span class="menu-shortcut">Ctrl+E</span></button>
-          <button class="menu-entry" id="menuExportCleanPng"><span>Export Clean PNG</span></button>
+          <button class="menu-entry" id="menuExportPng"><span>Export Page PNG</span><span class="menu-shortcut">Ctrl+E</span></button>
+          <button class="menu-entry" id="menuExportCleanPng"><span>Export Clean PNG (Hide Blue)</span></button>
         </div>
       </div>
+
+      <!-- EDIT MENU -->
       <div class="menu-item">
         <button class="menu-trigger" type="button">Edit</button>
         <div class="menu-dropdown">
           <button class="menu-entry" id="menuUndo"><span>Undo</span><span class="menu-shortcut">Ctrl+Z</span></button>
           <button class="menu-entry" id="menuRedo"><span>Redo</span><span class="menu-shortcut">Ctrl+Shift+Z</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry" id="menuCopy"><span>Copy</span><span class="menu-shortcut">Ctrl+C</span></button>
-          <button class="menu-entry" id="menuPaste"><span>Paste</span><span class="menu-shortcut">Ctrl+V</span></button>
-          <button class="menu-entry" id="menuDuplicate"><span>Duplicate</span><span class="menu-shortcut">Ctrl+D</span></button>
+          <button class="menu-entry" id="menuCopy"><span>Copy Selected Element</span><span class="menu-shortcut">Ctrl+C</span></button>
+          <button class="menu-entry" id="menuPaste"><span>Paste into Active Panel</span><span class="menu-shortcut">Ctrl+V</span></button>
+          <button class="menu-entry" id="menuDuplicate"><span>Duplicate Selected</span><span class="menu-shortcut">Ctrl+D</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry" id="menuSelectAllArt"><span>Select All Art</span><span class="menu-shortcut">Ctrl+A</span></button>
-          <button class="menu-entry" id="menuClearPanelArt"><span>Clear Panel Art</span></button>
+          <button class="menu-entry" id="menuSelectAllArt"><span>Select All Art in Panel</span><span class="menu-shortcut">Ctrl+A</span></button>
+          <button class="menu-entry" id="menuClearPanelArt"><span>Clear Active Panel Art</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry danger" id="menuDeleteSelected"><span>Delete Selected</span><span class="menu-shortcut">Del</span></button>
+          <button class="menu-entry danger" id="menuDeleteSelected"><span>Delete Selected Item</span><span class="menu-shortcut">Del</span></button>
         </div>
       </div>
+
+      <!-- VIEW MENU -->
       <div class="menu-item">
         <button class="menu-trigger" type="button">View</button>
         <div class="menu-dropdown">
-          <button class="menu-entry" id="menuToggleLeftBar"><span>Toggle Inspector</span><span class="menu-shortcut">Alt+[</span></button>
-          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Palettes &amp; Balloons</span><span class="menu-shortcut">Alt+]</span></button>
-          <button class="menu-entry" id="menuToggleAllBars"><span>Focus Canvas</span><span class="menu-shortcut">Tab</span></button>
+          <button class="menu-entry" id="menuToggleLeftBar"><span>Toggle Left Tools Sidebar</span><span class="menu-shortcut">Alt+[</span></button>
+          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Right Palettes &amp; Balloons Sidebar</span><span class="menu-shortcut">Alt+]</span></button>
+          <button class="menu-entry" id="menuToggleAllBars"><span>Full Canvas Focus (Collapse Both)</span><span class="menu-shortcut">Tab</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry" id="menuZoomIn"><span>Zoom In</span><span class="menu-shortcut">2</span></button>
-          <button class="menu-entry" id="menuZoomOut"><span>Zoom Out</span><span class="menu-shortcut">1</span></button>
-          <button class="menu-entry" id="menuZoomFit"><span>Fit to Window</span><span class="menu-shortcut">Ctrl+0</span></button>
-          <button class="menu-entry" id="menuZoom100"><span>100%</span><span class="menu-shortcut">Ctrl+1</span></button>
+          <button class="menu-entry" id="menuZoomIn"><span>Zoom In</span><span class="menu-shortcut">2 / Ctrl++</span></button>
+          <button class="menu-entry" id="menuZoomOut"><span>Zoom Out</span><span class="menu-shortcut">1 / Ctrl+-</span></button>
+          <button class="menu-entry" id="menuZoomFit"><span>Fit Page to Window</span><span class="menu-shortcut">Ctrl+0</span></button>
+          <button class="menu-entry" id="menuZoom100"><span>Actual Size (100%)</span><span class="menu-shortcut">Ctrl+1</span></button>
           <div class="menu-sep"></div>
-          <button class="menu-entry" id="menuToggleGuides"><span>Toggle Guides</span></button>
-          <button class="menu-entry" id="menuToggleBlue"><span>Toggle Non-Photo Blue</span></button>
+          <button class="menu-entry" id="menuToggleGuides"><span>Toggle Trim &amp; Safe Guides</span></button>
+          <button class="menu-entry" id="menuToggleBlue"><span>Toggle Non-Photo Blue Lines</span></button>
         </div>
       </div>
     </div>
 
     <div class="header-actions">
-      <button id="btnToggleLeftTop" title="Toggle Panel Inspector">Panels</button>
-      <button id="btnToggleRightTop" title="Toggle Palettes &amp; Balloons">Balloons</button>
-      <button id="btnFocusCanvas" title="Focus Canvas">Focus</button>
-      <button id="btnPageSetup" class="hide-mobile" title="Page Dimensions">
-        <strong id="pageSpecBadge">6.625 × 10.25 in @ 150 DPI</strong>
+      <button id="btnToggleLeftTop" title="Show/Hide Left Tools Panel (Alt+[)">Tools</button>
+      <button id="btnToggleRightTop" title="Show/Hide Right Balloons Panel (Alt+])">Balloons</button>
+      <button id="btnFocusCanvas" title="Collapse/Expand Both Sidebars (Tab)">Full Canvas</button>
+      <button id="btnPageSetup" class="hide-mobile" title="Configure exact page dimensions">
+        Page: <strong id="pageSpecBadge">6.625 × 10.25 in @ 150 DPI</strong>
       </button>
-      <button id="btnZoomOut" title="Zoom Out">-</button>
-      <select id="zoomSelect" style="width:68px;text-align:center;">
+      <button id="btnZoomOut" title="Zoom Out (1 or Ctrl+-)">-</button>
+      <select id="zoomSelect" title="Select Zoom Level" style="width:72px;text-align:center;">
         <option value="fit">Fit</option>
+        <option value="0.25">25%</option>
         <option value="0.5">50%</option>
         <option value="0.75" selected>75%</option>
         <option value="1">100%</option>
         <option value="1.5">150%</option>
         <option value="2">200%</option>
+        <option value="3">300%</option>
       </select>
-      <button id="btnZoomIn" title="Zoom In">+</button>
-      <button id="btnFit" title="Fit">Fit</button>
+      <button id="btnZoomIn" title="Zoom In (2 or Ctrl++)">+</button>
+      <button id="btnFit" title="Fit Page to Screen (Ctrl+0)">Fit</button>
     </div>
 
     <div class="header-actions">
       <label class="hide-mobile" style="display:flex;align-items:center;gap:4px;margin:0;cursor:pointer;">
         <input type="checkbox" id="chkHideBlue" /> Hide Blue
       </label>
-      <span id="autosaveBadge" class="hide-mobile" style="font-size:10px;color:#6ee7b7;padding:0 4px;">Autosaved</span>
-      <button id="btnUndo" title="Undo">Undo</button>
-      <button id="btnSaveJson" class="hide-mobile" title="Save JSON">Save</button>
+      <span id="autosaveBadge" class="hide-mobile" style="font-size:10px;color:#6ee7b7;padding:0 4px;white-space:nowrap;" title="Automatically saved in browser storage (localStorage)">Autosaved</span>
+      <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
+      <button id="btnSaveJson" class="hide-mobile" title="Save layout locally as JSON">Save JSON</button>
       <button class="primary" id="btnExportPng">Export PNG</button>
     </div>
   </header>
 
-  <div class="workspace">  <div class="workspace">
-    <!-- VISUAL TOOL DOCK (3-COLUMN ICON GRID) -->
-    <nav class="icon-dock" id="visualIconDock" aria-label="Primary Tool Dock">
-      <div class="icon-dock-grid">
-        <button type="button" class="dock-tool-btn active" data-docktool="pencil" title="Pencil">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4z" fill="#facc15" stroke="#fde047" stroke-width="1.3"/><path d="M14 5l3 3 2-2-3-3-2 2z" fill="#f87171"/></svg>
-          <span>Pencil</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="ink" title="Ink Pen">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l5 7-2 5H9L7 10l5-7z" fill="#60a5fa" stroke="#93c5fd" stroke-width="1.3"/><path d="M10 15h4l-2 6-2-6z" fill="#f9fafb"/></svg>
-          <span>Ink</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="brush" title="Brush">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M19 4l1 1-7 8-3-3 9-6z" fill="#ef4444"/><path d="M10 11l3 3c-2 4-6 6-9 5 1-3 3-6 5-8z" fill="#a855f7"/></svg>
-          <span>Brush</span>
-        </button>
+  <!-- SINGLE-ROW TOOL BAR -->
+  <div class="single-toolbar" id="singleRowToolbar" role="toolbar" aria-label="Comicwerx Single-Row Toolbar">
+    <button type="button" class="sr-tool-btn active" data-srtool="pencil" title="Pencil">Pencil</button>
+    <button type="button" class="sr-tool-btn" data-srtool="ink" title="Ink Pen">Ink</button>
+    <button type="button" class="sr-tool-btn" data-srtool="airbrush" title="Soft Airbrush">Airbrush</button>
+    <button type="button" class="sr-tool-btn" data-srtool="texture" title="Texture">Texture</button>
+    <button type="button" class="sr-tool-btn" data-srtool="stamp" title="Stamp">Stamp</button>
+    <button type="button" class="sr-tool-btn" data-srtool="line" title="Line">Line</button>
+    <button type="button" class="sr-tool-btn" data-srtool="eraser" title="Eraser">Eraser</button>
+    <span class="tb-divider"></span>
+    <button type="button" id="srModeArt" title="Select &amp; Warp Art">Select</button>
+    <button type="button" id="srModePanels" title="Move / Resize Panels">Panels</button>
+    <button type="button" id="srAddBalloon" title="Add Speech Balloon">+ Speech</button>
+    <span class="tb-divider"></span>
+    <span style="font-size:10px;color:var(--text-muted);">Size:<strong id="srSizeVal" style="color:var(--text-main);margin-left:2px;">3</strong></span>
+    <input type="range" id="srSizeSlider" min="1" max="80" value="3" title="Brush Size" />
+    <span style="font-size:10px;color:var(--text-muted);">Hard:<strong id="srHardVal" style="color:var(--text-main);margin-left:2px;">75</strong>%</span>
+    <input type="range" id="srHardSlider" min="0" max="100" value="75" title="Brush Hardness" />
+    <input type="color" id="srColorPicker" value="#4da6ff" title="Active Color" />
+    <span class="tb-divider"></span>
+    <button type="button" id="srUndo" title="Undo">Undo</button>
+    <button type="button" id="srRedo" title="Redo">Redo</button>
+  </div>
 
-        <button type="button" class="dock-tool-btn" data-docktool="texture" title="Texture / Charcoal">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="5" width="6" height="13" rx="1.5" transform="rotate(20 9 11)" fill="#fb923c"/><circle cx="16" cy="17" r="1.5" fill="#fb923c"/><circle cx="19" cy="14" r="1.2" fill="#fde047"/></svg>
-          <span>Texture</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="airbrush" title="Soft Airbrush">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="9" y="7" width="8" height="5" rx="1" fill="#9ca3af"/><path d="M13 7V4h3v3" stroke="#38bdf8" stroke-width="1.5"/><path d="M7 10H4m3 2l-2 2" stroke="#38bdf8" stroke-width="1.5" stroke-linecap="round"/></svg>
-          <span>Airbrush</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="eraser" title="Eraser">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M6 15l7-7 5 5-5 5H8l-2-3z" fill="#f472b6"/><path d="M13 8l5 5 2-2-5-5-2 2z" fill="#60a5fa"/></svg>
-          <span>Eraser</span>
-        </button>
-
-        <button type="button" class="dock-tool-btn" data-docktool="fill" title="Fill / Marker">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M8 6l9 5-6 8-7-4 4-9z" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.2"/><path d="M18 13c1.5 2 1.5 4 0 5s-3-1-2-3l2-2z" fill="#3b82f6"/></svg>
-          <span>Fill</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="stamp" title="Stamp">
-          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="7" r="3" fill="#ef4444"/><rect x="9" y="10" width="6" height="5" rx="1" fill="#facc15"/><rect x="5" y="15" width="14" height="3" rx="1" fill="#d97706"/></svg>
-          <span>Stamp</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="dropper" title="Color Picker">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M15 5l4 4-8 8H7v-4l8-8z" fill="#34d399"/><circle cx="18" cy="6" r="2.5" fill="#ef4444"/></svg>
-          <span>Dropper</span>
-        </button>
-
-        <button type="button" class="dock-tool-btn" data-docktool="cutter" title="Cutter / Clear Art">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M6 16l8-8 3 3-8 8H6v-3z" fill="#d1d5db"/><rect x="14" y="5" width="5" height="4" rx="1" transform="rotate(45 16 7)" fill="#facc15"/></svg>
-          <span>Cutter</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="text" title="Speech Balloon / Text">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="4" width="16" height="16" rx="3" fill="#1e293b" stroke="#60a5fa" stroke-width="1.5"/><text x="12" y="16" text-anchor="middle" fill="#60a5fa" font-size="12" font-weight="bold">A</text></svg>
-          <span>Text</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="select" title="Select Art">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M6 4l12 9-5 1 3 6-2.5 1-3-6-4.5 3V4z" fill="#e5e7eb" stroke="#111827" stroke-width="1"/></svg>
-          <span>Select</span>
-        </button>
-
-        <button type="button" class="dock-tool-btn" data-docktool="lasso" title="6-Pt Warp Cage">
-          <svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="11" rx="7" ry="5" stroke="#d97706" stroke-width="2"/><path d="M14 16c2 1 3 3 2 5" stroke="#d97706" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <span>Lasso</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="camera" title="Panels Mode">
-          <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="12" height="10" rx="2" fill="#9ca3af"/><circle cx="7" cy="5" r="2" fill="#d1d5db"/><circle cx="12" cy="5" r="2" fill="#d1d5db"/><path d="M16 10l4-2v8l-4-2v-4z" fill="#6b7280"/></svg>
-          <span>Camera</span>
-        </button>
-        <button type="button" class="dock-tool-btn" data-docktool="line" title="Line">
-          <svg viewBox="0 0 24 24" fill="none"><line x1="6" y1="18" x2="18" y2="6" stroke="#facc15" stroke-width="2.5"/><circle cx="6" cy="18" r="2.5" fill="#facc15"/><circle cx="18" cy="6" r="2.5" fill="#facc15"/></svg>
-          <span>Line</span>
-        </button>
-
-        <button type="button" class="dock-tool-btn" data-docktool="move" title="Move / Pan Stage">
-          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 12h18M12 3l-2 2m2-2l2 2M12 21l-2-2m2 2l2-2M3 12l2-2m-2 2l2 2M21 12l-2-2m2 2l-2 2" stroke="#60a5fa" stroke-width="1.6" stroke-linecap="round"/></svg>
-          <span>Move</span>
-        </button>
-      </div>
-
-      <div class="dock-mini-controls">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <span>Size: <strong id="dockSizeVal">3</strong>px</span>
-          <input type="color" id="dockColorPicker" value="#4da6ff" style="width:22px;height:18px;padding:0;border:none;cursor:pointer;" title="Color" />
-        </div>
-        <input type="range" id="dockSizeSlider" min="1" max="80" value="3" />
-        <div>Hardness: <strong id="dockHardVal">75</strong>%</div>
-        <input type="range" id="dockHardSlider" min="0" max="100" value="75" />
-      </div>
-    </nav>
-
+  <div class="workspace">
     <!-- LEFT SIDEBAR: DRAWING & PANELS -->
     <aside id="leftSidebar">
       <div class="sidebar-header-bar">
@@ -4788,7 +4723,6 @@
           taper: state.brushTaper,
           tipDataUrl: state.brushTipDataUrl,
           stampImageDataUrl: state.stampImageDataUrl,
-          stampImageDataUrl: state.stampImageDataUrl,
           spacing: state.brushSpacing,
           points: [{ x: pos.x, y: pos.y, pressure: initPressure1 }],
           x1: pos.x,
@@ -6923,139 +6857,101 @@
       }
     });
 
-    // Streamlined 3-Column Icon Dock Wiring
-    function syncIconDockState() {
-      const szLbl = document.getElementById('dockSizeVal');
-      const szSl = document.getElementById('dockSizeSlider');
-      const hdLbl = document.getElementById('dockHardVal');
-      const hdSl = document.getElementById('dockHardSlider');
-      const colPk = document.getElementById('dockColorPicker');
+    // Single-Row Toolbar Wiring
+    function syncSingleRowToolbar() {
+      const szLbl = document.getElementById('srSizeVal');
+      const szSl = document.getElementById('srSizeSlider');
+      const hdLbl = document.getElementById('srHardVal');
+      const hdSl = document.getElementById('srHardSlider');
+      const colPk = document.getElementById('srColorPicker');
       if (szLbl) szLbl.textContent = String(state.brushSize);
       if (szSl) szSl.value = String(state.brushSize);
       if (hdLbl) hdLbl.textContent = String(state.brushHardness);
       if (hdSl) hdSl.value = String(state.brushHardness);
       if (colPk) colPk.value = state.color;
 
-      document.querySelectorAll('.dock-tool-btn').forEach(btn => {
-        const dt = btn.dataset.docktool;
-        let isAct = false;
-        if (dt === 'pencil' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'pencil') isAct = true;
-        else if (dt === 'ink' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'gpen') isAct = true;
-        else if (dt === 'brush' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'flat') isAct = true;
-        else if (dt === 'texture' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'charcoal') isAct = true;
-        else if (dt === 'airbrush' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'soft') isAct = true;
-        else if (dt === 'eraser' && state.mode === 'sketch' && state.tool === 'eraser') isAct = true;
-        else if (dt === 'fill' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'marker') isAct = true;
-        else if (dt === 'stamp' && state.mode === 'sketch' && state.tool === 'stamp') isAct = true;
-        else if (dt === 'select' && state.mode === 'transformArt' && !state.warpCage) isAct = true;
-        else if (dt === 'lasso' && state.mode === 'transformArt' && !!state.warpCage) isAct = true;
-        else if (dt === 'camera' && state.mode === 'select') isAct = true;
-        else if (dt === 'line' && state.mode === 'sketch' && state.tool === 'line') isAct = true;
-        else if (dt === 'move' && spaceDown) isAct = true;
-        btn.classList.toggle('active', isAct);
+      document.querySelectorAll('.sr-tool-btn').forEach(btn => {
+        const st = btn.dataset.srtool;
+        let act = false;
+        if (st === 'pencil' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'pencil') act = true;
+        else if (st === 'ink' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'gpen') act = true;
+        else if (st === 'airbrush' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'soft') act = true;
+        else if (st === 'texture' && state.mode === 'sketch' && state.tool === 'pencil' && state.brushType === 'charcoal') act = true;
+        else if (st === 'stamp' && state.mode === 'sketch' && state.tool === 'stamp') act = true;
+        else if (st === 'line' && state.mode === 'sketch' && state.tool === 'line') act = true;
+        else if (st === 'eraser' && state.mode === 'sketch' && state.tool === 'eraser') act = true;
+        btn.classList.toggle('active', act);
       });
+
+      const mArt = document.getElementById('srModeArt');
+      const mPan = document.getElementById('srModePanels');
+      if (mArt) mArt.classList.toggle('active', state.mode === 'transformArt');
+      if (mPan) mPan.classList.toggle('active', state.mode === 'select');
     }
 
-    document.querySelectorAll('.dock-tool-btn').forEach(btn => {
+    document.querySelectorAll('.sr-tool-btn').forEach(btn => {
       btn.onclick = () => {
-        const dt = btn.dataset.docktool;
-        if (dt === 'pencil') {
-          state.tool = 'pencil'; state.brushType = 'pencil';
-          if (BRUSH_MEDIUM_DEFAULTS.pencil) Object.assign(state, { brushHardness: BRUSH_MEDIUM_DEFAULTS.pencil.hardness, brushSoftness: 100 - BRUSH_MEDIUM_DEFAULTS.pencil.hardness, brushFlow: BRUSH_MEDIUM_DEFAULTS.pencil.flow, brushGrain: BRUSH_MEDIUM_DEFAULTS.pencil.grain, brushTaper: BRUSH_MEDIUM_DEFAULTS.pencil.taper, brushSpacing: BRUSH_MEDIUM_DEFAULTS.pencil.spacing });
-          setInteractionMode('sketch');
-        } else if (dt === 'ink') {
-          state.tool = 'pencil'; state.brushType = 'gpen'; state.color = '#111827';
-          if (BRUSH_MEDIUM_DEFAULTS.gpen) Object.assign(state, { brushHardness: BRUSH_MEDIUM_DEFAULTS.gpen.hardness, brushSoftness: 100 - BRUSH_MEDIUM_DEFAULTS.gpen.hardness, brushFlow: BRUSH_MEDIUM_DEFAULTS.gpen.flow, brushGrain: BRUSH_MEDIUM_DEFAULTS.gpen.grain, brushTaper: BRUSH_MEDIUM_DEFAULTS.gpen.taper, brushSpacing: BRUSH_MEDIUM_DEFAULTS.gpen.spacing });
-          setInteractionMode('sketch');
-        } else if (dt === 'brush') {
-          state.tool = 'pencil'; state.brushType = 'flat';
-          if (BRUSH_MEDIUM_DEFAULTS.flat) Object.assign(state, { brushHardness: BRUSH_MEDIUM_DEFAULTS.flat.hardness, brushSoftness: 100 - BRUSH_MEDIUM_DEFAULTS.flat.hardness, brushFlow: BRUSH_MEDIUM_DEFAULTS.flat.flow, brushGrain: BRUSH_MEDIUM_DEFAULTS.flat.grain, brushTaper: BRUSH_MEDIUM_DEFAULTS.flat.taper, brushSpacing: BRUSH_MEDIUM_DEFAULTS.flat.spacing });
-          setInteractionMode('sketch');
-        } else if (dt === 'texture') {
-          state.tool = 'pencil'; state.brushType = 'charcoal';
-          if (BRUSH_MEDIUM_DEFAULTS.charcoal) Object.assign(state, { brushHardness: BRUSH_MEDIUM_DEFAULTS.charcoal.hardness, brushSoftness: 100 - BRUSH_MEDIUM_DEFAULTS.charcoal.hardness, brushFlow: BRUSH_MEDIUM_DEFAULTS.charcoal.flow, brushGrain: BRUSH_MEDIUM_DEFAULTS.charcoal.grain, brushTaper: BRUSH_MEDIUM_DEFAULTS.charcoal.taper, brushSpacing: BRUSH_MEDIUM_DEFAULTS.charcoal.spacing });
-          setInteractionMode('sketch');
-        } else if (dt === 'airbrush') {
-          state.tool = 'pencil'; state.brushType = 'soft';
-          if (BRUSH_MEDIUM_DEFAULTS.soft) Object.assign(state, { brushHardness: BRUSH_MEDIUM_DEFAULTS.soft.hardness, brushSoftness: 100 - BRUSH_MEDIUM_DEFAULTS.soft.hardness, brushFlow: BRUSH_MEDIUM_DEFAULTS.soft.flow, brushGrain: BRUSH_MEDIUM_DEFAULTS.soft.grain, brushTaper: BRUSH_MEDIUM_DEFAULTS.soft.taper, brushSpacing: BRUSH_MEDIUM_DEFAULTS.soft.spacing });
-          setInteractionMode('sketch');
-        } else if (dt === 'eraser') {
-          state.tool = 'eraser';
-          setInteractionMode('sketch');
-        } else if (dt === 'fill') {
-          state.tool = 'pencil'; state.brushType = 'marker';
-          if (BRUSH_MEDIUM_DEFAULTS.marker) Object.assign(state, { brushHardness: BRUSH_MEDIUM_DEFAULTS.marker.hardness, brushSoftness: 100 - BRUSH_MEDIUM_DEFAULTS.marker.hardness, brushFlow: BRUSH_MEDIUM_DEFAULTS.marker.flow, brushGrain: BRUSH_MEDIUM_DEFAULTS.marker.grain, brushTaper: BRUSH_MEDIUM_DEFAULTS.marker.taper, brushSpacing: BRUSH_MEDIUM_DEFAULTS.marker.spacing });
-          setInteractionMode('sketch');
-        } else if (dt === 'stamp') {
-          state.tool = 'stamp';
-          setInteractionMode('sketch');
-        } else if (dt === 'dropper') {
-          const cp = document.getElementById('customColor');
-          if (cp) cp.click();
-        } else if (dt === 'cutter') {
-          const p = state.panels.find(item => item.id === state.selectedPanelId);
-          if (p) { pushHistory(); p.strokes = []; state.selectedStrokeIndices = []; render(); }
-        } else if (dt === 'text') {
-          addBalloon('speech');
-        } else if (dt === 'select') {
-          state.warpCage = null;
-          setInteractionMode('transformArt');
-        } else if (dt === 'lasso') {
-          setInteractionMode('transformArt');
-          const p = state.panels.find(item => item.id === state.selectedPanelId);
-          if (p && state.selectedStrokeIndices.length > 0 && !state.warpCage) {
-            state.warpCage = createSixPointCageForSelection(p, state.selectedStrokeIndices);
+        const st = btn.dataset.srtool;
+        const applyMed = key => {
+          const d = BRUSH_MEDIUM_DEFAULTS && BRUSH_MEDIUM_DEFAULTS[key];
+          if (d) {
+            state.brushHardness = d.hardness;
+            state.brushSoftness = 100 - d.hardness;
+            state.brushFlow = d.flow;
+            state.brushGrain = d.grain;
+            state.brushTaper = d.taper;
+            state.brushSpacing = d.spacing;
           }
-          render();
-        } else if (dt === 'camera') {
-          setInteractionMode('select');
-        } else if (dt === 'line') {
-          state.tool = 'line';
-          setInteractionMode('sketch');
-        } else if (dt === 'move') {
-          spaceDown = !spaceDown;
-          viewport.classList.toggle('panning', spaceDown);
-          canvas.style.cursor = spaceDown ? 'grab' : 'crosshair';
-        }
-        if (typeof syncBrushSliders === 'function') syncBrushSliders();
-        syncIconDockState();
+        };
+        if (st === 'pencil') { state.tool = 'pencil'; state.brushType = 'pencil'; applyMed('pencil'); }
+        else if (st === 'ink') { state.tool = 'pencil'; state.brushType = 'gpen'; applyMed('gpen'); }
+        else if (st === 'airbrush') { state.tool = 'pencil'; state.brushType = 'soft'; applyMed('soft'); }
+        else if (st === 'texture') { state.tool = 'pencil'; state.brushType = 'charcoal'; applyMed('charcoal'); }
+        else if (st === 'stamp') { state.tool = 'stamp'; }
+        else if (st === 'line') { state.tool = 'line'; }
+        else if (st === 'eraser') { state.tool = 'eraser'; }
+        setInteractionMode('sketch');
+        syncBrushSliders();
+        syncSingleRowToolbar();
       };
     });
 
-    const dockSizeSl = document.getElementById('dockSizeSlider');
-    if (dockSizeSl) {
-      dockSizeSl.oninput = e => {
-        state.brushSize = Number(e.target.value);
-        if (typeof syncBrushSliders === 'function') syncBrushSliders();
-        syncIconDockState();
-      };
-    }
-    const dockHardSl = document.getElementById('dockHardSlider');
-    if (dockHardSl) {
-      dockHardSl.oninput = e => {
-        state.brushHardness = Number(e.target.value);
-        state.brushSoftness = 100 - state.brushHardness;
-        if (typeof syncBrushSliders === 'function') syncBrushSliders();
-        syncIconDockState();
-      };
-    }
-    const dockColPk = document.getElementById('dockColorPicker');
-    if (dockColPk) {
-      dockColPk.oninput = e => {
-        state.color = e.target.value;
-        sbpHsv = hexToHsv(state.color);
-        const cc = document.getElementById('customColor');
-        if (cc) cc.value = state.color;
-        if (typeof renderColorPalette === 'function') renderColorPalette();
-        if (typeof syncSbpColorPanel === 'function') syncSbpColorPanel();
-        syncIconDockState();
-      };
-    }
+    document.getElementById('srModeArt').onclick = () => { setInteractionMode('transformArt'); syncSingleRowToolbar(); };
+    document.getElementById('srModePanels').onclick = () => { setInteractionMode('select'); syncSingleRowToolbar(); };
+    document.getElementById('srAddBalloon').onclick = () => addBalloon('speech');
+    document.getElementById('srUndo').onclick = () => undo();
+    document.getElementById('srRedo').onclick = () => redo();
 
-    const __origRenderForDock = render;
+    document.getElementById('srSizeSlider').oninput = e => {
+      state.brushSize = Number(e.target.value);
+      syncBrushSliders();
+      syncSingleRowToolbar();
+    };
+    document.getElementById('srHardSlider').oninput = e => {
+      state.brushHardness = Number(e.target.value);
+      state.brushSoftness = 100 - state.brushHardness;
+      syncBrushSliders();
+      syncSingleRowToolbar();
+    };
+    document.getElementById('srColorPicker').oninput = e => {
+      state.color = e.target.value;
+      sbpHsv = hexToHsv(state.color);
+      const cc = document.getElementById('customColor');
+      if (cc) cc.value = state.color;
+      renderColorPalette();
+      syncSbpColorPanel();
+      syncSingleRowToolbar();
+    };
+
+    const __origSyncBrushSlidersSR = syncBrushSliders;
+    syncBrushSliders = function() {
+      __origSyncBrushSlidersSR();
+      syncSingleRowToolbar();
+    };
+    const __origRenderSR = render;
     render = function(forExport = false) {
-      __origRenderForDock(forExport);
-      if (!forExport && typeof syncIconDockState === 'function') syncIconDockState();
+      __origRenderSR(forExport);
+      if (!forExport) syncSingleRowToolbar();
     };
 
     // Boot
@@ -7068,7 +6964,7 @@
     applySidebarState();
     updateCanvasSize();
     const restoredAutosave = restoreProjectAutosave();
-    if (!restoredAutosave) {
+    if (!restoredAutosave || !Array.isArray(state.panels) || state.panels.length === 0) {
       initGrid('4');
     } else {
       syncMarginCheckboxes();
