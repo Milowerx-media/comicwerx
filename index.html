@@ -386,57 +386,60 @@
     }
     .sbp-preset-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 4px;
-      max-height: 228px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 3px;
+      max-height: 240px;
       overflow-y: auto;
+      overflow-x: hidden;
       padding: 4px;
-      background: #12151a;
+      background: #14171c;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 5px;
     }
     .sbp-preset-cell {
       position: relative;
-      background: #1d2129;
-      border: 1px solid #353c4a;
-      border-radius: 4px;
-      padding: 6px 3px 4px 3px;
+      min-width: 0;
+      width: 100%;
+      background: #262a34;
+      border: 1px solid #3c4352;
+      border-radius: 3px;
+      padding: 5px 2px 3px 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      min-height: 46px;
+      gap: 3px;
+      min-height: 44px;
       cursor: pointer;
-      color: var(--text-main);
-      transition: border-color 0.1s, background 0.1s;
+      color: #f3f4f6;
     }
     .sbp-preset-cell:hover {
-      background: #272c37;
+      background: #323846;
       border-color: #60a5fa;
     }
     .sbp-preset-cell.active {
-      background: rgba(59, 130, 246, 0.22);
+      background: #1e3a8a;
       border: 2px solid #3b82f6;
-      padding: 5px 2px 3px 2px;
+      padding: 4px 1px 2px 1px;
     }
     .sbp-dot-wrap {
-      width: 24px;
+      width: 100%;
       height: 20px;
       display: flex;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
     }
     .sbp-dot {
       border-radius: 50%;
-      background: #e5e7eb;
+      background: #f9fafb;
       flex-shrink: 0;
     }
     .sbp-size-label {
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
       line-height: 1.05;
-      color: var(--text-main);
+      color: #e5e7eb;
       max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -668,7 +671,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.11</span>
+        Comicwerx <span>v2.12</span>
       </div>
 
       <!-- FILE MENU -->
@@ -2226,7 +2229,8 @@
 
         const lbl = document.createElement('span');
         lbl.className = 'sbp-size-label';
-        lbl.textContent = bp.name || String(bp.size);
+        const numericMatch = String(bp.name || '').match(/^([0-9]+(?:\.[0-9]+)?)$/);
+        lbl.textContent = numericMatch ? numericMatch[1] : String(bp.size);
         cell.appendChild(lbl);
 
         cell.onclick = () => {
