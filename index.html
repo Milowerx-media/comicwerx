@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.6</span>
+        Comicwerx <span>v2.7</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1858,7 +1858,6 @@
         let newPresets = [];
 
         if (lower.endsWith('.abr')) {
-          if (lower.endsWith('.abr')) {
           newPresets = parseAbrBytes(u8, file.name).map(p => ({ ...p, source: 'psd' }));
         } else if (lower.endsWith('.kpp')) {
           newPresets = parseKppBytes(u8, file.name).map(p => ({ ...p, source: 'krita' }));
