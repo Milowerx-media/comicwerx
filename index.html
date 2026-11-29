@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.5</span>
+        Comicwerx <span>v2.6</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1256,7 +1256,6 @@
       updateCanvasSize();
       syncUI();
       render();
-      requestAnimationFrame(() => render());
     }
 
     const panelBitmapCanvases = new Map();
@@ -2383,34 +2382,43 @@
       ctx.restore();
     }
 
-    function drawStroke(st) {
-      if (state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
-      ctx.save();
+    function drawStroke(st, targetCtx = ctx, offsetX = 0, offsetY = 0, isBitmapLayer = false) {
+      if (!isBitmapLayer && state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
+      targetCtx.save();
+      if (offsetX !== 0 || offsetY !== 0) {
+        targetCtx.translate(offsetX, offsetY);
+      }
       const strokeColor = st.tool === 'eraser' ? '#ffffff' : st.color;
       const opacity = (st.opacity !== undefined ? st.opacity : 100) / 100;
       const softness = st.softness || 0;
 
-      ctx.globalAlpha = opacity;
-      ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = st.size;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
+      if (isBitmapLayer && st.tool === 'eraser') {
+        targetCtx.globalCompositeOperation = 'destination-out';
+      }
+      targetCtx.globalAlpha = opacity;
+      targetCtx.strokeStyle = strokeColor;
+      targetCtx.lineWidth = st.size;
+      targetCtx.lineCap = 'round';
+      targetCtx.lineJoin = 'round';
 
       if (softness > 0) {
         const blurPx = (st.size * (softness / 100)) * 0.9 + (softness / 20);
-        ctx.shadowColor = strokeColor;
-        ctx.shadowBlur = blurPx;
+        targetCtx.shadowColor = strokeColor;
+        targetCtx.shadowBlur = blurPx;
       }
 
       if (st.tool === 'pencil' || st.tool === 'eraser') {
-        if (!st.points || st.points.length === 0) return;
-        if (st.tipDataUrl) {
+        if (!st.points || st.points.length === 0) {
+          targetCtx.restore();
+          return;
+        }
+        if (st.tipDataUrl && !(isBitmapLayer && st.tool === 'eraser')) {
           const tipEntry = getTipCanvas(st.tipDataUrl, strokeColor, st.tool);
           if (tipEntry && tipEntry.ready && tipEntry.tinted) {
             const step = Math.max(1.5, st.size * (st.spacing || 0.12));
             const half = st.size / 2;
             let carry = 0;
-            ctx.drawImage(tipEntry.tinted, st.points[0].x - half, st.points[0].y - half, st.size, st.size);
+            targetCtx.drawImage(tipEntry.tinted, st.points[0].x - half, st.points[0].y - half, st.size, st.size);
             for (let i = 1; i < st.points.length; i++) {
               const p0 = st.points[i - 1];
               const p1 = st.points[i];
@@ -2421,38 +2429,38 @@
                 const t = dist / segLen;
                 const sx = p0.x + (p1.x - p0.x) * t;
                 const sy = p0.y + (p1.y - p0.y) * t;
-                ctx.drawImage(tipEntry.tinted, sx - half, sy - half, st.size, st.size);
+                targetCtx.drawImage(tipEntry.tinted, sx - half, sy - half, st.size, st.size);
                 dist += step;
               }
               carry = segLen - (dist - step);
             }
-            ctx.restore();
+            targetCtx.restore();
             return;
           }
         }
-        ctx.beginPath();
-        ctx.moveTo(st.points[0].x, st.points[0].y);
+        targetCtx.beginPath();
+        targetCtx.moveTo(st.points[0].x, st.points[0].y);
         for (let i = 1; i < st.points.length; i++) {
-          ctx.lineTo(st.points[i].x, st.points[i].y);
+          targetCtx.lineTo(st.points[i].x, st.points[i].y);
         }
-        ctx.stroke();
+        targetCtx.stroke();
       } else if (st.tool === 'line') {
-        ctx.beginPath();
-        ctx.moveTo(st.x1, st.y1);
-        ctx.lineTo(st.x2, st.y2);
-        ctx.stroke();
+        targetCtx.beginPath();
+        targetCtx.moveTo(st.x1, st.y1);
+        targetCtx.lineTo(st.x2, st.y2);
+        targetCtx.stroke();
       } else if (st.tool === 'box') {
-        ctx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
+        targetCtx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
       } else if (st.tool === 'oval') {
         const cx = (st.x1 + st.x2) / 2;
         const cy = (st.y1 + st.y2) / 2;
         const rx = Math.abs(st.x2 - st.x1) / 2;
         const ry = Math.abs(st.y2 - st.y1) / 2;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        targetCtx.beginPath();
+        targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        targetCtx.stroke();
       }
-      ctx.restore();
+      targetCtx.restore();
     }
 
     let marqueeBox = null;
@@ -4037,6 +4045,13 @@
       reader.readAsText(file);
     };
 
+    window.addEventListener('error', err => {
+      console.warn('Comicwerx error caught:', err.message || err);
+      dragging = null;
+      activeStroke = null;
+      isPanning = false;
+    });
+
     // Boot
     loadPalettes();
     syncBrushSliders();
@@ -4046,7 +4061,7 @@
     updateCanvasSize();
     initGrid('4');
     fitPageToWindow();
-    requestAnimationFrame(() => fitPageToWindow());
+    render();
   </script>
 </body>
 </html>

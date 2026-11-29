@@ -4,9 +4,9 @@ A lightweight, zero-dependency comic book rough layout, thumbnailing, and letter
 
 ## Features
 
-- Immediate Panel Rendering on New Page & Load: Panels render immediately when creating a new page or opening the app without requiring a click on the canvas first.
-- Storyboard Pro & Flash Style Select Art (`V` / `L`): Switch to **Select Art** (`V`) and use **Box Select** or freehand **Lasso Select** (`L`) to select individual vector strokes or lift bitmap paint regions—complete with 8-point scale handles, top rotation handle, Flip H/V, Copy/Paste, and Vector-to-Bitmap flattening.
-- Dual Vector & Bitmap Brush Engines: Toggle between **Vector Brush** (crisp, individually editable strokes) and **Bitmap Brush** (per-panel raster pixel painting layer with soft airbrush washes, textured brush stamps, and pixel eraser).
+- Responsive & Unfrozen Canvas Interaction: Clean event handling, safe error recovery, and immediate panel rendering on page creation or load.
+- Dual Vector & Bitmap Brush Engines: Toggle between **Vector Brush** (individually selectable and editable strokes) and **Bitmap Brush** (per-panel raster pixel painting layer with soft airbrush washes, brush stamps, and pixel eraser).
+- Select Art, Flip H/V & To Bitmap: Select strokes or art in a panel, flip horizontally or vertically, bake vector strokes into the bitmap layer, or copy/paste/duplicate elements.
 - Tabbed Saved Brush Palettes on the Right (`SBP`, `PSD`, `Krita`, `Custom`): Imported brushes automatically route into their matching tab—Storyboard Pro (`.tbr`, `.xml`), PSD (`.abr`), or Krita (`.kpp`, `.gbr`, `.bundle`)—and custom presets save to the active tab.
 - Custom Saved Color Palette: Pick any color and click `+ Save Color` to store reusable color swatches alongside Non-Photo Blue (`#4da6ff`).
 - Shift-Constrained Straight Lines & Spacebar Stage Panning: Hold `Shift` while drawing to snap a straight line at any angle, hold `Space + Drag` to pan the stage, press `1` / `2` to zoom out/in, and press `[` / `-` or `]` / `+` to shrink or grow the brush size.
