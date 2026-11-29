@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.7</span>
+        Comicwerx <span>v2.8</span>
       </div>
 
       <!-- FILE MENU -->
@@ -2495,9 +2495,9 @@
           }
         }
 
-        p.strokes.forEach(drawStroke);
+        p.strokes.forEach(st => drawStroke(st, ctx, 0, 0, false));
         if (activeStroke && activeStroke.panelId === p.id) {
-          drawStroke(activeStroke);
+          drawStroke(activeStroke, ctx, 0, 0, false);
         }
         ctx.restore();
 
