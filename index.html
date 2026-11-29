@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.4</span>
+        Comicwerx <span>v2.5</span>
       </div>
 
       <!-- FILE MENU -->
@@ -679,15 +679,15 @@
         <div class="control-group">
           <div class="row">
             <button id="modeSketch" class="active">Draw</button>
-            <button id="modeTransformArt" title="Storyboard Pro / Flash style Select Tool (V): click strokes, drag marquee box, or lasso bitmap/vector art">Select Art</button>
+            <button id="modeTransformArt" title="Select Art (V): click strokes, drag box, or lasso vector/bitmap art">Select Art</button>
             <button id="modeSelect" title="Move or resize panel frames">Panels</button>
           </div>
           <div id="selectSubtools" class="subtool-row" style="display:none;">
-            <button type="button" id="selTypeMarquee" class="active" title="Drag a rectangular selection box">Box Select</button>
-            <button type="button" id="selTypeLasso" title="Draw a freehand lasso around vector strokes or bitmap paint">Lasso Select</button>
+            <button type="button" id="selTypeMarquee" class="active">Box Select</button>
+            <button type="button" id="selTypeLasso">Lasso Select</button>
           </div>
           <div class="hint" id="modeHint">
-            Draw inside any panel. Press <strong>V</strong> for Select Art (Lasso/Box) or <strong>B</strong> for Brush.
+            Sketch inside any panel. Use two fingers on touchscreens to pinch-zoom or pan.
           </div>
         </div>
       </div>
@@ -696,8 +696,8 @@
         <div class="section-title">Brush Engine &amp; Drawing Tools</div>
         <div class="control-group">
           <div class="engine-toggle" id="brushEngineToggle">
-            <button type="button" id="engineVector" class="active vec" title="Resolution-independent crisp vector strokes (like Storyboard Pro Vector / Flash)">Vector Brush</button>
-            <button type="button" id="engineBitmap" class="" title="Raster pixel painting layer with soft airbrush, grain, and bitmap eraser">Bitmap Brush</button>
+            <button type="button" id="engineVector" class="active vec" title="Vector strokes (individually selectable & editable)">Vector Brush</button>
+            <button type="button" id="engineBitmap" class="" title="Raster pixel layer (soft airbrush, grain & pixel eraser)">Bitmap Brush</button>
           </div>
           <div class="tool-grid">
             <button class="tool-btn active" data-tool="pencil">Brush</button>
@@ -735,22 +735,22 @@
             <div class="palette-grid" id="colorPaletteList"></div>
           </div>
           <div class="hint">
-            <strong>Vector</strong> keeps strokes individually editable. <strong>Bitmap</strong> paints pixel washes &amp; textured stamps cuttable with Lasso/Box Select.
+            Hold <strong>Shift</strong> while drawing to snap a straight line at any angle. Hold <strong>Space + Drag</strong> to move the stage.
           </div>
         </div>
       </div>
 
       <div id="artSelectionInspector" style="display:none;">
         <div class="section-title">
-          <span>Selected Art</span>
+          <span>Selected Drawing</span>
           <button id="btnDeleteArtSelection" class="danger" style="padding:2px 6px;">Delete</button>
         </div>
         <div class="control-group">
-          <div class="hint" id="artSelCountLabel">Selection active</div>
+          <div class="hint" id="artSelCountLabel">1 stroke selected</div>
           <div class="row">
-            <button id="btnFlipArtH" title="Flip Horizontal">Flip H</button>
-            <button id="btnFlipArtV" title="Flip Vertical">Flip V</button>
-            <button id="btnFlattenToBitmap" title="Bake selected vector strokes into the panel bitmap layer">To Bitmap</button>
+            <button id="btnFlipArtH">Flip H</button>
+            <button id="btnFlipArtV">Flip V</button>
+            <button id="btnFlattenToBitmap">To Bitmap</button>
           </div>
           <div class="row">
             <button id="btnCopyArtSelection">Copy</button>
@@ -1005,8 +1005,9 @@
       leftCollapsed: isMobileScreen,
       rightCollapsed: false,
       mode: 'sketch',
-      selectSubtool: 'marquee', // 'marquee' | 'lasso'
-      brushEngine: 'vector',    // 'vector' | 'bitmap'
+      selectSubtool: 'marquee',
+      brushEngine: 'vector',
+      bitmapSelection: null,
       tool: 'pencil',
       color: '#4da6ff',
       brushSize: 3,
@@ -1022,8 +1023,6 @@
       panels: [],
       selectedPanelId: null,
       selectedStrokeIndices: [],
-      artRotation: 0,
-      bitmapSelection: null, // { panelId, x, y, w, h, rotation, dataUrl }
       balloons: [],
       selectedBalloonId: null,
       clipboard: null,
@@ -1260,7 +1259,6 @@
       requestAnimationFrame(() => render());
     }
 
-                // Per-Panel Offscreen Bitmap Layer Cache (for Bitmap Brush mode & raster selections)
     const panelBitmapCanvases = new Map();
     const bitmapSelectionImgCache = new Map();
 
@@ -1376,7 +1374,6 @@
       const rh = Math.min(entry.canvas.height - ry, Math.ceil(boundsBox.h));
       if (rw <= 1 || rh <= 1) return false;
 
-      // Extract clipped pixels into a new selection canvas
       const selCanvas = document.createElement('canvas');
       selCanvas.width = rw;
       selCanvas.height = rh;
@@ -1388,7 +1385,6 @@
       sctx.drawImage(entry.canvas, 0, 0);
       sctx.restore();
 
-      // Check if any non-transparent pixels exist in selection
       const imgData = sctx.getImageData(0, 0, rw, rh).data;
       let minX = rw, minY = rh, maxX = -1, maxY = -1;
       for (let py = 0; py < rh; py++) {
@@ -1403,7 +1399,6 @@
       }
       if (maxX < minX || maxY < minY) return false;
 
-      // Trim tight bounding box around lifted pixels
       const trimW = maxX - minX + 1;
       const trimH = maxY - minY + 1;
       const tightCanvas = document.createElement('canvas');
@@ -1411,7 +1406,6 @@
       tightCanvas.height = trimH;
       tightCanvas.getContext('2d').drawImage(selCanvas, minX, minY, trimW, trimH, 0, 0, trimW, trimH);
 
-      // Erase lifted region from panel bitmap
       entry.ctx.save();
       clipFn(entry.ctx);
       entry.ctx.clip();
@@ -1452,7 +1446,7 @@
       if (lBtn) lBtn.classList.toggle('active', sub === 'lasso');
     }
 
-    // Brush Tip Image Cache & Parsers for Krita (.kpp/.gbr/.bundle), Photoshop (.abr), and Storyboard Pro (.tbr/.xml)
+            // Brush Tip Image Cache & Parsers for Krita (.kpp/.gbr/.bundle), Photoshop (.abr), and Storyboard Pro (.tbr/.xml)
     const tipImageCache = new Map();
 
     function getTipCanvas(tipDataUrl, color, tool) {
@@ -1865,6 +1859,7 @@
         let newPresets = [];
 
         if (lower.endsWith('.abr')) {
+          if (lower.endsWith('.abr')) {
           newPresets = parseAbrBytes(u8, file.name).map(p => ({ ...p, source: 'psd' }));
         } else if (lower.endsWith('.kpp')) {
           newPresets = parseKppBytes(u8, file.name).map(p => ({ ...p, source: 'krita' }));
@@ -2121,7 +2116,6 @@
       setZoom(Math.max(0.12, fitZ));
       viewport.scrollTop = 0;
       viewport.scrollLeft = 0;
-      render();
     }
 
     function updateCanvasSize() {
@@ -2221,41 +2215,13 @@
       return null;
     }
 
-    function getRotationHandlePos(box) {
-      return { x: box.x + box.w / 2, y: box.y - 22 };
-    }
-
-    function hitTestRotationHandle(box, pos, radius = 12) {
-      const rh = getRotationHandlePos(box);
-      return Math.hypot(pos.x - rh.x, pos.y - rh.y) <= radius;
-    }
-
-    function drawSelectionHandles(box, strokeColor = '#3b82f6', showRotate = false) {
+    function drawSelectionHandles(box, strokeColor = '#3b82f6') {
       ctx.save();
       ctx.strokeStyle = strokeColor;
       ctx.lineWidth = 1.5;
       ctx.setLineDash([4, 3]);
       ctx.strokeRect(box.x, box.y, box.w, box.h);
       ctx.setLineDash([]);
-
-      if (showRotate) {
-        const rh = getRotationHandlePos(box);
-        const topMidX = box.x + box.w / 2;
-        ctx.beginPath();
-        ctx.moveTo(topMidX, box.y);
-        ctx.lineTo(rh.x, rh.y);
-        ctx.strokeStyle = strokeColor;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(rh.x, rh.y, 6, 0, Math.PI * 2);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fill();
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      }
 
       const handles = getBoxHandles(box);
       Object.values(handles).forEach(h => {
@@ -2417,46 +2383,34 @@
       ctx.restore();
     }
 
-    function drawStroke(st, targetCtx = ctx, offsetX = 0, offsetY = 0, isBitmapLayer = false) {
-      if (!isBitmapLayer && state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
-      targetCtx.save();
-      if (offsetX !== 0 || offsetY !== 0) {
-        targetCtx.translate(offsetX, offsetY);
-      }
+    function drawStroke(st) {
+      if (state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
+      ctx.save();
       const strokeColor = st.tool === 'eraser' ? '#ffffff' : st.color;
       const opacity = (st.opacity !== undefined ? st.opacity : 100) / 100;
       const softness = st.softness || 0;
 
-      if (isBitmapLayer && st.tool === 'eraser') {
-        targetCtx.globalCompositeOperation = 'destination-out';
-        targetCtx.globalAlpha = opacity;
-      } else {
-        targetCtx.globalAlpha = opacity;
-      }
-
-      targetCtx.strokeStyle = strokeColor;
-      targetCtx.lineWidth = st.size;
-      targetCtx.lineCap = 'round';
-      targetCtx.lineJoin = 'round';
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = st.size;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
 
       if (softness > 0) {
         const blurPx = (st.size * (softness / 100)) * 0.9 + (softness / 20);
-        targetCtx.shadowColor = strokeColor;
-        targetCtx.shadowBlur = blurPx;
+        ctx.shadowColor = strokeColor;
+        ctx.shadowBlur = blurPx;
       }
 
       if (st.tool === 'pencil' || st.tool === 'eraser') {
-        if (!st.points || st.points.length === 0) {
-          targetCtx.restore();
-          return;
-        }
-        if (st.tipDataUrl && !(isBitmapLayer && st.tool === 'eraser')) {
+        if (!st.points || st.points.length === 0) return;
+        if (st.tipDataUrl) {
           const tipEntry = getTipCanvas(st.tipDataUrl, strokeColor, st.tool);
           if (tipEntry && tipEntry.ready && tipEntry.tinted) {
             const step = Math.max(1.5, st.size * (st.spacing || 0.12));
             const half = st.size / 2;
             let carry = 0;
-            targetCtx.drawImage(tipEntry.tinted, st.points[0].x - half, st.points[0].y - half, st.size, st.size);
+            ctx.drawImage(tipEntry.tinted, st.points[0].x - half, st.points[0].y - half, st.size, st.size);
             for (let i = 1; i < st.points.length; i++) {
               const p0 = st.points[i - 1];
               const p1 = st.points[i];
@@ -2467,38 +2421,38 @@
                 const t = dist / segLen;
                 const sx = p0.x + (p1.x - p0.x) * t;
                 const sy = p0.y + (p1.y - p0.y) * t;
-                targetCtx.drawImage(tipEntry.tinted, sx - half, sy - half, st.size, st.size);
+                ctx.drawImage(tipEntry.tinted, sx - half, sy - half, st.size, st.size);
                 dist += step;
               }
               carry = segLen - (dist - step);
             }
-            targetCtx.restore();
+            ctx.restore();
             return;
           }
         }
-        targetCtx.beginPath();
-        targetCtx.moveTo(st.points[0].x, st.points[0].y);
+        ctx.beginPath();
+        ctx.moveTo(st.points[0].x, st.points[0].y);
         for (let i = 1; i < st.points.length; i++) {
-          targetCtx.lineTo(st.points[i].x, st.points[i].y);
+          ctx.lineTo(st.points[i].x, st.points[i].y);
         }
-        targetCtx.stroke();
+        ctx.stroke();
       } else if (st.tool === 'line') {
-        targetCtx.beginPath();
-        targetCtx.moveTo(st.x1, st.y1);
-        targetCtx.lineTo(st.x2, st.y2);
-        targetCtx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(st.x1, st.y1);
+        ctx.lineTo(st.x2, st.y2);
+        ctx.stroke();
       } else if (st.tool === 'box') {
-        targetCtx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
+        ctx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
       } else if (st.tool === 'oval') {
         const cx = (st.x1 + st.x2) / 2;
         const cy = (st.y1 + st.y2) / 2;
         const rx = Math.abs(st.x2 - st.x1) / 2;
         const ry = Math.abs(st.y2 - st.y1) / 2;
-        targetCtx.beginPath();
-        targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        targetCtx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
       }
-      targetCtx.restore();
+      ctx.restore();
     }
 
     let marqueeBox = null;
@@ -2517,23 +2471,16 @@
         ctx.fill();
         ctx.clip();
 
-        // 1. Render panel's Bitmap pixel layer underneath vector strokes
         if (p.bitmapDataUrl || panelBitmapCanvases.has(p.id)) {
           const bmpEntry = getPanelBitmapCanvas(p);
-          if (bmpEntry) {
-            ctx.drawImage(bmpEntry.canvas, p.x, p.y);
-          }
+          if (bmpEntry) ctx.drawImage(bmpEntry.canvas, p.x, p.y);
         }
-
-        // 2. Render floating bitmap selection if active in this panel
         if (state.bitmapSelection && state.bitmapSelection.panelId === p.id) {
           const bs = state.bitmapSelection;
           const bImg = getBitmapSelectionImg(bs.dataUrl);
           if (bImg && bImg.complete) {
             ctx.save();
-            const cx = bs.x + bs.w / 2;
-            const cy = bs.y + bs.h / 2;
-            ctx.translate(cx, cy);
+            ctx.translate(bs.x + bs.w / 2, bs.y + bs.h / 2);
             if (bs.rotation) ctx.rotate(bs.rotation);
             ctx.scale(bs.flipX ? -1 : 1, bs.flipY ? -1 : 1);
             ctx.drawImage(bImg, -bs.w / 2, -bs.h / 2, bs.w, bs.h);
@@ -2541,10 +2488,9 @@
           }
         }
 
-        // 3. Render Vector strokes
-        p.strokes.forEach(st => drawStroke(st, ctx, 0, 0, false));
+        p.strokes.forEach(drawStroke);
         if (activeStroke && activeStroke.panelId === p.id) {
-          drawStroke(activeStroke, ctx, 0, 0, false);
+          drawStroke(activeStroke);
         }
         ctx.restore();
 
@@ -2573,13 +2519,8 @@
         const selP = state.panels.find(p => p.id === state.selectedPanelId);
         const artBox = getSelectionBounds(selP, state.selectedStrokeIndices);
         if (artBox) {
-          drawSelectionHandles(artBox, '#10b981', true);
+          drawSelectionHandles(artBox, '#10b981');
         }
-      }
-
-      if (!forExport && state.bitmapSelection) {
-        const bs = state.bitmapSelection;
-        drawSelectionHandles({ x: bs.x, y: bs.y, w: bs.w, h: bs.h }, '#f59e0b', true);
       }
 
       if (!forExport && marqueeBox) {
@@ -2588,19 +2529,8 @@
         ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
         ctx.lineWidth = 1.2;
         ctx.setLineDash([4, 3]);
-        if (marqueeBox.lassoPoints && marqueeBox.lassoPoints.length > 1) {
-          ctx.beginPath();
-          ctx.moveTo(marqueeBox.lassoPoints[0].x, marqueeBox.lassoPoints[0].y);
-          for (let i = 1; i < marqueeBox.lassoPoints.length; i++) {
-            ctx.lineTo(marqueeBox.lassoPoints[i].x, marqueeBox.lassoPoints[i].y);
-          }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        } else {
-          ctx.fillRect(marqueeBox.x, marqueeBox.y, marqueeBox.w, marqueeBox.h);
-          ctx.strokeRect(marqueeBox.x, marqueeBox.y, marqueeBox.w, marqueeBox.h);
-        }
+        ctx.fillRect(marqueeBox.x, marqueeBox.y, marqueeBox.w, marqueeBox.h);
+        ctx.strokeRect(marqueeBox.x, marqueeBox.y, marqueeBox.w, marqueeBox.h);
         ctx.restore();
       }
 
@@ -2639,11 +2569,6 @@
         state.clipboard = {
           type: 'balloon',
           data: JSON.parse(JSON.stringify(b))
-        };
-      } else if (state.bitmapSelection) {
-        state.clipboard = {
-          type: 'bitmap',
-          data: JSON.parse(JSON.stringify(state.bitmapSelection))
         };
       } else if (state.selectedStrokeIndices.length > 0) {
         const p = state.panels.find(item => item.id === state.selectedPanelId);
@@ -2692,27 +2617,6 @@
         state.balloons.push(copy);
         state.selectedBalloonId = copy.id;
         state.selectedStrokeIndices = [];
-        syncUI();
-        render();
-      } else if (state.clipboard.type === 'bitmap') {
-        const targetPanel = state.panels.find(p => p.id === state.selectedPanelId) || state.panels[0];
-        if (!targetPanel) return;
-        commitFloatingBitmapSelection();
-        pushHistory();
-        const copy = JSON.parse(JSON.stringify(state.clipboard.data));
-        copy.panelId = targetPanel.id;
-        if (targetPoint) {
-          copy.x = Math.round(targetPoint.x);
-          copy.y = Math.round(targetPoint.y);
-        } else {
-          copy.x = Math.round(targetPanel.x + 20);
-          copy.y = Math.round(targetPanel.y + 20);
-        }
-        getBitmapSelectionImg(copy.dataUrl);
-        state.bitmapSelection = copy;
-        state.selectedBalloonId = null;
-        state.selectedStrokeIndices = [];
-        setInteractionMode('transformArt');
         syncUI();
         render();
       } else if (state.clipboard.type === 'art') {
@@ -2811,18 +2715,6 @@
       } else if (e.key === 'Tab') {
         e.preventDefault();
         toggleBothSidebars();
-      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'v') {
-        e.preventDefault();
-        setInteractionMode('transformArt');
-      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b') {
-        e.preventDefault();
-        state.tool = 'pencil';
-        document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === 'pencil'));
-        setInteractionMode('sketch');
-      } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'l') {
-        e.preventDefault();
-        setInteractionMode('transformArt');
-        setSelectSubtool(state.selectSubtool === 'lasso' ? 'marquee' : 'lasso');
       } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === '1') {
         e.preventDefault();
         setZoom(state.zoom - 0.15);
@@ -3073,66 +2965,11 @@
         }
       }
 
-      // 3A. Floating Bitmap Selection handles (Rotate, Resize, or Body Move)
-      if (state.bitmapSelection) {
-        const bs = state.bitmapSelection;
-        const bBox = { x: bs.x, y: bs.y, w: bs.w, h: bs.h };
-        if (hitTestRotationHandle(bBox, pos, hitPad)) {
-          pushHistory();
-          const cx = bs.x + bs.w / 2;
-          const cy = bs.y + bs.h / 2;
-          dragging = {
-            type: 'bitmapRotate',
-            cx,
-            cy,
-            startAngle: Math.atan2(pos.y - cy, pos.x - cx) - (bs.rotation || 0)
-          };
-          return;
-        }
-        const bmHandle = hitTestBoxHandle(bBox, pos, hitPad);
-        if (bmHandle) {
-          pushHistory();
-          dragging = {
-            type: 'bitmapResize',
-            handle: bmHandle,
-            orig: { x: bs.x, y: bs.y, w: bs.w, h: bs.h }
-          };
-          return;
-        }
-        if (pos.x >= bs.x && pos.x <= bs.x + bs.w && pos.y >= bs.y && pos.y <= bs.y + bs.h) {
-          pushHistory();
-          dragging = {
-            type: 'bitmapMove',
-            ox: pos.x - bs.x,
-            oy: pos.y - bs.y
-          };
-          return;
-        }
-        // Clicked outside floating bitmap selection -> bake it down to the panel bitmap layer
-        commitFloatingBitmapSelection();
-      }
-
-      // 3B. Selected Vector drawing handles (Rotate, Resize, or Body Move)
+      // 3. Selected drawing handles or body drag
       const selP = state.panels.find(p => p.id === state.selectedPanelId);
       if (selP && state.selectedStrokeIndices.length > 0) {
         const artBox = getSelectionBounds(selP, state.selectedStrokeIndices);
         if (artBox) {
-          if (hitTestRotationHandle(artBox, pos, hitPad)) {
-            pushHistory();
-            const origStrokes = state.selectedStrokeIndices.map(idx => JSON.parse(JSON.stringify(selP.strokes[idx])));
-            const cx = artBox.x + artBox.w / 2;
-            const cy = artBox.y + artBox.h / 2;
-            dragging = {
-              type: 'artRotate',
-              panel: selP,
-              indices: [...state.selectedStrokeIndices],
-              cx,
-              cy,
-              startAngle: Math.atan2(pos.y - cy, pos.x - cx),
-              origStrokes
-            };
-            return;
-          }
           const aHandle = hitTestBoxHandle(artBox, pos, hitPad);
           if (aHandle) {
             pushHistory();
@@ -3232,13 +3069,7 @@
           } else {
             state.selectedStrokeIndices = [];
             syncUI();
-            marqueeBox = {
-              x: pos.x,
-              y: pos.y,
-              w: 0,
-              h: 0,
-              lassoPoints: state.selectSubtool === 'lasso' ? [{ x: pos.x, y: pos.y }] : null
-            };
+            marqueeBox = { x: pos.x, y: pos.y, w: 0, h: 0 };
             dragging = {
               type: 'artMarquee',
               panel: hitPanel,
@@ -3381,62 +3212,12 @@
               target.y2 = nb.y + (orig.y2 - ob.y) * sy;
             }
           });
-        } else if (dragging.type === 'artRotate') {
-          const curAng = Math.atan2(pos.y - dragging.cy, pos.x - dragging.cx);
-          const deltaAng = curAng - dragging.startAngle;
-          const cosA = Math.cos(deltaAng);
-          const sinA = Math.sin(deltaAng);
-          const rotPt = (px, py) => ({
-            x: dragging.cx + (px - dragging.cx) * cosA - (py - dragging.cy) * sinA,
-            y: dragging.cy + (px - dragging.cx) * sinA + (py - dragging.cy) * cosA
-          });
-          dragging.indices.forEach((stIdx, i) => {
-            const orig = dragging.origStrokes[i];
-            const target = dragging.panel.strokes[stIdx];
-            if (orig.points) {
-              target.points = orig.points.map(pt => rotPt(pt.x, pt.y));
-            }
-            if (orig.x1 !== undefined) {
-              const p1 = rotPt(orig.x1, orig.y1);
-              const p2 = rotPt(orig.x2, orig.y2);
-              target.x1 = p1.x;
-              target.y1 = p1.y;
-              target.x2 = p2.x;
-              target.y2 = p2.y;
-            }
-          });
-        } else if (dragging.type === 'bitmapMove' && state.bitmapSelection) {
-          state.bitmapSelection.x = Math.round(pos.x - dragging.ox);
-          state.bitmapSelection.y = Math.round(pos.y - dragging.oy);
-        } else if (dragging.type === 'bitmapResize' && state.bitmapSelection) {
-          const next = computeResizedBox(dragging.orig, dragging.handle, pos, 12, 12);
-          state.bitmapSelection.x = next.x;
-          state.bitmapSelection.y = next.y;
-          state.bitmapSelection.w = next.w;
-          state.bitmapSelection.h = next.h;
-        } else if (dragging.type === 'bitmapRotate' && state.bitmapSelection) {
-          state.bitmapSelection.rotation = Math.atan2(pos.y - dragging.cy, pos.x - dragging.cx) - dragging.startAngle;
         } else if (dragging.type === 'artMarquee') {
-          if (marqueeBox && marqueeBox.lassoPoints) {
-            marqueeBox.lassoPoints.push({ x: pos.x, y: pos.y });
-            let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-            marqueeBox.lassoPoints.forEach(pt => {
-              if (pt.x < minX) minX = pt.x;
-              if (pt.y < minY) minY = pt.y;
-              if (pt.x > maxX) maxX = pt.x;
-              if (pt.y > maxY) maxY = pt.y;
-            });
-            marqueeBox.x = minX;
-            marqueeBox.y = minY;
-            marqueeBox.w = Math.max(2, maxX - minX);
-            marqueeBox.h = Math.max(2, maxY - minY);
-          } else {
-            const x = Math.min(dragging.startX, pos.x);
-            const y = Math.min(dragging.startY, pos.y);
-            const w = Math.abs(pos.x - dragging.startX);
-            const h = Math.abs(pos.y - dragging.startY);
-            marqueeBox = { x, y, w, h, lassoPoints: null };
-          }
+          const x = Math.min(dragging.startX, pos.x);
+          const y = Math.min(dragging.startY, pos.y);
+          const w = Math.abs(pos.x - dragging.startX);
+          const h = Math.abs(pos.y - dragging.startY);
+          marqueeBox = { x, y, w, h };
         } else if (dragging.type === 'panelMove') {
           const p = dragging.panel;
           const dx = Math.round(pos.x - dragging.ox) - p.x;
@@ -3481,48 +3262,18 @@
       if (dragging && dragging.type === 'artMarquee' && marqueeBox) {
         const p = dragging.panel;
         const found = [];
-        const isLasso = marqueeBox.lassoPoints && marqueeBox.lassoPoints.length > 2;
         p.strokes.forEach((st, idx) => {
           if (state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
-          if (isLasso) {
-            if (strokeHitsLasso(st, marqueeBox.lassoPoints)) found.push(idx);
-          } else {
-            const sb = getStrokeBounds(st);
-            if (!sb) return;
-            const overlaps =
-              sb.x < marqueeBox.x + marqueeBox.w &&
-              sb.x + sb.w > marqueeBox.x &&
-              sb.y < marqueeBox.y + marqueeBox.h &&
-              sb.y + sb.h > marqueeBox.y;
-            if (overlaps) found.push(idx);
-          }
+          const sb = getStrokeBounds(st);
+          if (!sb) return;
+          const overlaps =
+            sb.x < marqueeBox.x + marqueeBox.w &&
+            sb.x + sb.w > marqueeBox.x &&
+            sb.y < marqueeBox.y + marqueeBox.h &&
+            sb.y + sb.h > marqueeBox.y;
+          if (overlaps) found.push(idx);
         });
-
-        if (found.length > 0) {
-          state.selectedStrokeIndices = found;
-        } else if (marqueeBox.w > 3 && marqueeBox.h > 3) {
-          // No vector strokes matched -> lift Bitmap raster pixels inside the Box or Lasso!
-          pushHistory();
-          const lPts = isLasso ? [...marqueeBox.lassoPoints] : null;
-          const mRect = { x: marqueeBox.x, y: marqueeBox.y, w: marqueeBox.w, h: marqueeBox.h };
-          liftBitmapRegionFromPanel(
-            p,
-            sctx => {
-              sctx.beginPath();
-              if (lPts) {
-                sctx.moveTo(lPts[0].x - p.x, lPts[0].y - p.y);
-                for (let i = 1; i < lPts.length; i++) {
-                  sctx.lineTo(lPts[i].x - p.x, lPts[i].y - p.y);
-                }
-                sctx.closePath();
-              } else {
-                sctx.rect(mRect.x - p.x, mRect.y - p.y, mRect.w, mRect.h);
-              }
-            },
-            mRect
-          );
-        }
-
+        state.selectedStrokeIndices = found;
         marqueeBox = null;
         syncUI();
         render();
@@ -3704,21 +3455,16 @@
 
     // Helper Actions
     function setInteractionMode(mode) {
-      if (mode !== 'transformArt' && state.bitmapSelection) {
-        commitFloatingBitmapSelection();
-      }
       state.mode = mode;
       document.getElementById('modeSketch').classList.toggle('active', mode === 'sketch');
       document.getElementById('modeTransformArt').classList.toggle('active', mode === 'transformArt');
       document.getElementById('modeSelect').classList.toggle('active', mode === 'select');
-      const subRow = document.getElementById('selectSubtools');
-      if (subRow) subRow.style.display = mode === 'transformArt' ? 'flex' : 'none';
 
       const hint = document.getElementById('modeHint');
       if (mode === 'sketch') {
-        hint.innerHTML = `Drawing in <strong>${state.brushEngine === 'bitmap' ? 'Bitmap' : 'Vector'}</strong> mode. Press <strong>V</strong> for Select Art or <strong>B</strong> for Brush.`;
+        hint.innerHTML = 'Sketch inside any panel. Use two fingers on touchscreens to pinch-zoom or pan.';
       } else if (mode === 'transformArt') {
-        hint.innerHTML = 'Click vector strokes, or drag a Box/Lasso around vector or bitmap art to move, scale, rotate, copy, or paste.';
+        hint.innerHTML = 'Click a stroke or drag a box around strokes to move, resize, copy (<strong>Ctrl+C</strong>), or paste (<strong>Ctrl+V</strong>).';
       } else {
         hint.innerHTML = 'Drag any panel frame to move it, or drag its blue bottom-right square to resize.';
       }
@@ -3822,11 +3568,6 @@
         state.selectedBalloonId = null;
         syncUI();
         render();
-      } else if (state.bitmapSelection) {
-        pushHistory();
-        state.bitmapSelection = null;
-        syncUI();
-        render();
       } else if (state.selectedStrokeIndices.length > 0) {
         const p = state.panels.find(item => item.id === state.selectedPanelId);
         if (p) {
@@ -3871,16 +3612,10 @@
       document.getElementById('panelNotes').value = p ? p.notes : '';
 
       const artPanel = document.getElementById('artSelectionInspector');
-      const bakeBtn = document.getElementById('btnFlattenToBitmap');
-      if (state.bitmapSelection) {
-        artPanel.style.display = 'block';
-        document.getElementById('artSelCountLabel').textContent = `Bitmap selection (${state.bitmapSelection.w}×${state.bitmapSelection.h} px)`;
-        if (bakeBtn) bakeBtn.style.display = 'none';
-      } else if (state.selectedStrokeIndices.length > 0) {
+      if (state.selectedStrokeIndices.length > 0) {
         artPanel.style.display = 'block';
         const cnt = state.selectedStrokeIndices.length;
-        document.getElementById('artSelCountLabel').textContent = `${cnt} vector stroke${cnt > 1 ? 's' : ''} selected`;
-        if (bakeBtn) bakeBtn.style.display = 'inline-flex';
+        document.getElementById('artSelCountLabel').textContent = `${cnt} stroke${cnt > 1 ? 's' : ''} selected`;
       } else {
         artPanel.style.display = 'none';
       }
@@ -3910,12 +3645,7 @@
     }
 
     // Menu Bar Wiring
-    document.getElementById('menuNewPage').onclick = () => {
-      closeAllMenus();
-      state.balloons = [];
-      state.selectedBalloonId = null;
-      initGrid(document.getElementById('gridPreset').value);
-    };
+    document.getElementById('menuNewPage').onclick = () => { closeAllMenus(); state.balloons = []; state.selectedBalloonId = null; initGrid(document.getElementById('gridPreset').value); };
     document.getElementById('menuPageSetup').onclick = () => { closeAllMenus(); openPageSetupModal(); };
     document.getElementById('menuOpenJson').onclick = () => { closeAllMenus(); document.getElementById('fileLoadJson').click(); };
     document.getElementById('menuSaveJson').onclick = () => { closeAllMenus(); downloadLayoutJson(); };
@@ -3958,7 +3688,6 @@
     document.getElementById('modeSketch').onclick = () => setInteractionMode('sketch');
     document.getElementById('modeTransformArt').onclick = () => setInteractionMode('transformArt');
     document.getElementById('modeSelect').onclick = () => setInteractionMode('select');
-
     document.getElementById('selTypeMarquee').onclick = () => setSelectSubtool('marquee');
     document.getElementById('selTypeLasso').onclick = () => setSelectSubtool('lasso');
     document.getElementById('engineVector').onclick = () => setBrushEngine('vector');
@@ -4032,7 +3761,6 @@
     document.getElementById('btnCopyArtSelection').onclick = () => copySelectedElement();
     document.getElementById('btnDupArtSelection').onclick = () => duplicateSelectedElement();
     document.getElementById('btnDeselectArt').onclick = () => {
-      if (state.bitmapSelection) commitFloatingBitmapSelection();
       state.selectedStrokeIndices = [];
       syncUI();
       render();
@@ -4110,16 +3838,7 @@
       if (!p) return;
       pushHistory();
       p.strokes = [];
-      p.bitmapDataUrl = null;
-      const entry = panelBitmapCanvases.get(p.id);
-      if (entry) {
-        entry.ctx.clearRect(0, 0, entry.canvas.width, entry.canvas.height);
-        entry.loadedUrl = null;
-      }
       state.selectedStrokeIndices = [];
-      if (state.bitmapSelection && state.bitmapSelection.panelId === p.id) {
-        state.bitmapSelection = null;
-      }
       syncUI();
       render();
     };
@@ -4327,11 +4046,7 @@
     updateCanvasSize();
     initGrid('4');
     fitPageToWindow();
-    render();
-    requestAnimationFrame(() => {
-      fitPageToWindow();
-      render();
-    });
+    requestAnimationFrame(() => fitPageToWindow());
   </script>
 </body>
 </html>
