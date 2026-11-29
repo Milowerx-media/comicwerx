@@ -944,7 +944,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.25</span>
+        Comicwerx <span>v2.26</span>
       </div>
 
       <!-- FILE MENU -->
@@ -4011,6 +4011,10 @@
     let marqueeBox = null;
 
     function render(forExport = false) {
+      if (!forExport && (!Array.isArray(state.panels) || state.panels.length === 0) && typeof initGrid === 'function') {
+        initGrid('4');
+        return;
+      }
       const m = getMetrics();
       if (canvas.width !== m.fullW || canvas.height !== m.fullH) {
         canvas.width = m.fullW;
