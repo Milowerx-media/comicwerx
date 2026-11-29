@@ -369,6 +369,95 @@
       font-size: 11px;
       padding: 4px 6px;
     }
+    .preset-toolbar {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .preset-toolbar input {
+      flex: 1;
+      padding: 3px 7px;
+      font-size: 11px;
+      background: #14171c;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+    .sbp-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      max-height: 228px;
+      overflow-y: auto;
+      padding: 4px;
+      background: #12151a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .sbp-preset-cell {
+      position: relative;
+      background: #1d2129;
+      border: 1px solid #353c4a;
+      border-radius: 4px;
+      padding: 6px 3px 4px 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      min-height: 46px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: border-color 0.1s, background 0.1s;
+    }
+    .sbp-preset-cell:hover {
+      background: #272c37;
+      border-color: #60a5fa;
+    }
+    .sbp-preset-cell.active {
+      background: rgba(59, 130, 246, 0.22);
+      border: 2px solid #3b82f6;
+      padding: 5px 2px 3px 2px;
+    }
+    .sbp-dot-wrap {
+      width: 24px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sbp-dot {
+      border-radius: 50%;
+      background: #e5e7eb;
+      flex-shrink: 0;
+    }
+    .sbp-size-label {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--text-main);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sbp-del-x {
+      position: absolute;
+      top: 1px;
+      right: 2px;
+      font-size: 10px;
+      line-height: 1;
+      color: #9ca3af;
+      opacity: 0;
+      padding: 0 2px;
+    }
+    .sbp-preset-cell:hover .sbp-del-x {
+      opacity: 1;
+    }
+    .sbp-del-x:hover {
+      color: #f87171;
+    }
     .brush-tabs-bar {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -579,7 +668,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.10</span>
+        Comicwerx <span>v2.11</span>
       </div>
 
       <!-- FILE MENU -->
@@ -838,10 +927,13 @@
             <button type="button" class="brush-tab-btn active" data-btab="sbp">SBP</button>
             <button type="button" class="brush-tab-btn" data-btab="psd">PSD</button>
             <button type="button" class="brush-tab-btn" data-btab="krita">Krita</button>
-            <button type="button" class="brush-tab-btn" data-btab="custom">Custom</button>
+            <button type="button" class="brush-tab-btn" data-btab="all">All</button>
           </div>
-          <div class="palette-grid" id="brushPresetList"></div>
-          <div class="hint" id="brushTabHint">Showing Storyboard Pro (.tbr / .xml) brushes.</div>
+          <div class="preset-toolbar">
+            <input type="text" id="brushSizeFilter" placeholder="Filter size or name (e.g. 2, 15, pencil)..." />
+          </div>
+          <div class="sbp-preset-grid" id="brushPresetList"></div>
+          <div class="hint" id="brushTabHint">Showing Storyboard Pro (.tbr / .xml) presets.</div>
           <div class="hint" id="brushImportStatus" style="display:none;color:#6ee7b7;"></div>
         </div>
       </div>
@@ -1981,13 +2073,28 @@
     }
 
     const DEFAULT_BRUSHES = [
-      { id: 'sbp_1', name: 'SBP Pencil 3px', size: 3, softness: 10, opacity: 100, source: 'sbp' },
-      { id: 'sbp_2', name: 'SBP Rough 6px', size: 6, softness: 20, opacity: 90, source: 'sbp' },
-      { id: 'psd_1', name: 'PSD Round 8px', size: 8, softness: 0, opacity: 100, source: 'psd' },
-      { id: 'psd_2', name: 'PSD Soft Shade 24px', size: 24, softness: 85, opacity: 35, source: 'psd' },
-      { id: 'krita_1', name: 'Krita Ink 4px', size: 4, softness: 0, opacity: 100, source: 'krita' },
-      { id: 'krita_2', name: 'Krita Chalk 14px', size: 14, softness: 35, opacity: 80, source: 'krita' },
-      { id: 'cust_1', name: 'Custom Fine 2px', size: 2, softness: 0, opacity: 100, source: 'custom' }
+      { id: 'sbp_05', name: '0.5', size: 1, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_075', name: '0.75', size: 1, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_1', name: '1', size: 1, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_2', name: '2', size: 2, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_3', name: '3', size: 3, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_4', name: '4', size: 4, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_5', name: '5', size: 5, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_6', name: '6', size: 6, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_7', name: '7', size: 7, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_8', name: '8', size: 8, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_10', name: '10', size: 10, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_12', name: '12', size: 12, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_15', name: '15', size: 15, softness: 0, opacity: 100, source: 'sbp' },
+      { id: 'sbp_20', name: '20', size: 20, softness: 10, opacity: 100, source: 'sbp' },
+      { id: 'sbp_25', name: '25', size: 25, softness: 15, opacity: 100, source: 'sbp' },
+      { id: 'sbp_30', name: '30', size: 30, softness: 20, opacity: 100, source: 'sbp' },
+      { id: 'sbp_35', name: '35', size: 35, softness: 25, opacity: 100, source: 'sbp' },
+      { id: 'sbp_40', name: '40', size: 40, softness: 30, opacity: 100, source: 'sbp' },
+      { id: 'psd_1', name: 'PSD 8', size: 8, softness: 0, opacity: 100, source: 'psd' },
+      { id: 'psd_2', name: 'PSD 24', size: 24, softness: 85, opacity: 35, source: 'psd' },
+      { id: 'krita_1', name: 'Krita 4', size: 4, softness: 0, opacity: 100, source: 'krita' },
+      { id: 'krita_2', name: 'Krita 14', size: 14, softness: 35, opacity: 80, source: 'krita' }
     ];
 
     const DEFAULT_COLORS = [
@@ -2037,10 +2144,10 @@
     }
 
     const BRUSH_TAB_LABELS = {
-      sbp: 'Showing Storyboard Pro (.tbr / .xml) brushes.',
-      psd: 'Showing Photoshop PSD (.abr) brushes.',
-      krita: 'Showing Krita (.kpp / .gbr / .bundle) brushes.',
-      custom: 'Showing custom saved brushes.'
+      sbp: 'Storyboard Pro (.tbr / .xml) size presets.',
+      psd: 'Photoshop PSD (.abr) brush presets.',
+      krita: 'Krita (.kpp / .gbr / .bundle) brush presets.',
+      all: 'All saved brush presets & sizes.'
     };
 
     function setBrushTab(tabKey) {
@@ -2063,44 +2170,66 @@
       const container = document.getElementById('brushPresetList');
       if (!container) return;
       container.innerHTML = '';
+
+      const query = (document.getElementById('brushSizeFilter')?.value || '').trim().toLowerCase();
       const filtered = state.savedBrushes
         .map((bp, origIdx) => ({ bp, origIdx }))
-        .filter(({ bp }) => (bp.source || 'custom') === state.brushTab);
+        .filter(({ bp }) => {
+          const tabOk = state.brushTab === 'all' || (bp.source || 'sbp') === state.brushTab;
+          if (!tabOk) return false;
+          if (!query) return true;
+          const nMatch = String(bp.name || '').toLowerCase().includes(query);
+          const sMatch = String(bp.size || '').toLowerCase().includes(query);
+          return nMatch || sMatch;
+        });
 
       if (!filtered.length) {
         const emptyMsg = document.createElement('div');
         emptyMsg.className = 'hint';
-        emptyMsg.textContent = 'No brushes in this tab yet. Click Import to load files.';
+        emptyMsg.style.gridColumn = '1 / -1';
+        emptyMsg.textContent = 'No matching brush presets. Click Import or + Save.';
         container.appendChild(emptyMsg);
         return;
       }
 
       filtered.forEach(({ bp, origIdx: idx }) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
+        const cell = document.createElement('button');
+        cell.type = 'button';
         const isCurrent = bp.size === state.brushSize && (bp.softness || 0) === state.brushSoftness && (bp.opacity || 100) === state.brushOpacity;
-        chip.className = 'preset-chip' + (isCurrent ? ' active' : '');
-        chip.title = `${bp.name} (${bp.size}px, Soft ${bp.softness || 0}%, Opacity ${bp.opacity || 100}%)`;
-
-        const lbl = document.createElement('span');
-        lbl.textContent = bp.name;
-        chip.appendChild(lbl);
+        cell.className = 'sbp-preset-cell' + (isCurrent ? ' active' : '');
+        cell.title = `${bp.name} — Size: ${bp.size}px, Soft: ${bp.softness || 0}%, Opacity: ${bp.opacity || 100}%`;
 
         if (state.savedBrushes.length > 1) {
           const del = document.createElement('span');
-          del.className = 'del-chip';
+          del.className = 'sbp-del-x';
           del.textContent = '×';
-          del.title = 'Remove brush preset';
+          del.title = 'Remove preset';
           del.onclick = ev => {
             ev.stopPropagation();
             state.savedBrushes.splice(idx, 1);
             persistPalettes();
             renderBrushPalette();
           };
-          chip.appendChild(del);
+          cell.appendChild(del);
         }
 
-        chip.onclick = () => {
+        const dotWrap = document.createElement('div');
+        dotWrap.className = 'sbp-dot-wrap';
+        const dot = document.createElement('span');
+        dot.className = 'sbp-dot';
+        const px = Math.max(2, Math.min(18, Math.round((bp.size / 40) * 16) + 2));
+        dot.style.width = px + 'px';
+        dot.style.height = px + 'px';
+        dot.style.opacity = String(Math.max(0.25, (bp.opacity || 100) / 100));
+        dotWrap.appendChild(dot);
+        cell.appendChild(dotWrap);
+
+        const lbl = document.createElement('span');
+        lbl.className = 'sbp-size-label';
+        lbl.textContent = bp.name || String(bp.size);
+        cell.appendChild(lbl);
+
+        cell.onclick = () => {
           state.brushSize = bp.size;
           state.brushSoftness = bp.softness || 0;
           state.brushOpacity = bp.opacity || 100;
@@ -2110,8 +2239,13 @@
           renderBrushPalette();
           setInteractionMode('sketch');
         };
-        container.appendChild(chip);
+        container.appendChild(cell);
       });
+    }
+
+    const filterInputEl = document.getElementById('brushSizeFilter');
+    if (filterInputEl) {
+      filterInputEl.oninput = () => renderBrushPalette();
     }
 
     function renderColorPalette() {
