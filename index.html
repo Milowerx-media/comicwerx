@@ -895,7 +895,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.19</span>
+        Comicwerx <span>v2.20</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1109,6 +1109,10 @@
             <button id="btnFlipArtH">Flip H</button>
             <button id="btnFlipArtV">Flip V</button>
             <button id="btnFlattenToBitmap">To Bitmap</button>
+          </div>
+          <div class="row">
+            <button id="btnToggleWarpCage" title="Toggle a 6-point (2x3) lattice cage to warp selected strokes">6-Pt Warp</button>
+            <button id="btnResetWarpCage" title="Reset lattice control points back to undeformed grid">Reset Warp</button>
           </div>
           <div class="row">
             <button id="btnCopyArtSelection">Copy</button>
@@ -1480,6 +1484,7 @@
       panels: [],
       selectedPanelId: null,
       selectedStrokeIndices: [],
+      warpCage: null,
       balloons: [],
       selectedBalloonId: null,
       pages: [],
@@ -1656,6 +1661,9 @@
       if (prev.activeLayerId) state.activeLayerId = prev.activeLayerId;
       state.marginStrokes = Array.isArray(prev.marginStrokes) ? prev.marginStrokes : [];
       state.selectedStrokeIndices = [];
+      state.warpCage = null;
+      const __wBtn = document.getElementById('btnToggleWarpCage');
+      if (__wBtn) __wBtn.classList.remove('active');
       saveCurrentPageToTimeline();
       syncUI();
       render();
@@ -3407,6 +3415,155 @@
       targetCtx.restore();
     }
 
+    // 6-Point (2x3) Lattice Warp Cage Engine
+    function createSixPointCageForSelection(panel, indices) {
+      if (!panel || !indices || !indices.length) return null;
+      const box = getSelectionBounds(panel, indices);
+      if (!box) return null;
+      const origStrokes = indices
+        .map(idx => panel.strokes[idx])
+        .filter(Boolean)
+        .map(st => JSON.parse(JSON.stringify(st)));
+      if (!origStrokes.length) return null;
+
+      // 6 control points: indices 0..2 top row (u = 0, 0.5, 1 at v = 0),
+      // indices 3..5 bottom row (u = 0, 0.5, 1 at v = 1)
+      const nodes = [];
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 3; col++) {
+          const u = col / 2;
+          const v = row;
+          nodes.push({
+            u,
+            v,
+            x: box.x + u * box.w,
+            y: box.y + v * box.h
+          });
+        }
+      }
+
+      return {
+        panelId: panel.id,
+        indices: [...indices],
+        origBox: { x: box.x, y: box.y, w: box.w, h: box.h },
+        origStrokes,
+        nodes
+      };
+    }
+
+    function evaluateSixPointLattice(cage, px, py) {
+      if (!cage || !cage.nodes || cage.nodes.length !== 6) return { x: px, y: py };
+      const ob = cage.origBox;
+      const u = Math.max(0, Math.min(1, (px - ob.x) / Math.max(1, ob.w)));
+      const v = Math.max(0, Math.min(1, (py - ob.y) / Math.max(1, ob.h)));
+
+      // Horizontal basis across 3 columns (u in [0, 1])
+      let w0, w1, w2;
+      if (u <= 0.5) {
+        const t = u * 2;
+        w0 = 1 - t;
+        w1 = t;
+        w2 = 0;
+      } else {
+        const t = (u - 0.5) * 2;
+        w0 = 0;
+        w1 = 1 - t;
+        w2 = t;
+      }
+
+      const topX = w0 * cage.nodes[0].x + w1 * cage.nodes[1].x + w2 * cage.nodes[2].x;
+      const topY = w0 * cage.nodes[0].y + w1 * cage.nodes[1].y + w2 * cage.nodes[2].y;
+      const botX = w0 * cage.nodes[3].x + w1 * cage.nodes[4].x + w2 * cage.nodes[5].x;
+      const botY = w0 * cage.nodes[3].y + w1 * cage.nodes[4].y + w2 * cage.nodes[5].y;
+
+      return {
+        x: topX * (1 - v) + botX * v,
+        y: topY * (1 - v) + botY * v
+      };
+    }
+
+    function applySixPointCageToStrokes(cage) {
+      if (!cage) return;
+      const panel = state.panels.find(p => p.id === cage.panelId);
+      if (!panel) return;
+      cage.indices.forEach((stIdx, i) => {
+        const orig = cage.origStrokes[i];
+        const target = panel.strokes[stIdx];
+        if (!orig || !target) return;
+        if (orig.points) {
+          target.points = orig.points.map(pt => {
+            const warped = evaluateSixPointLattice(cage, pt.x, pt.y);
+            return { ...pt, x: warped.x, y: warped.y };
+          });
+        }
+        if (orig.x1 !== undefined) {
+          const pA = evaluateSixPointLattice(cage, orig.x1, orig.y1);
+          const pB = evaluateSixPointLattice(cage, orig.x2, orig.y2);
+          target.x1 = pA.x;
+          target.y1 = pA.y;
+          target.x2 = pB.x;
+          target.y2 = pB.y;
+        }
+      });
+    }
+
+    function drawSixPointWarpCage(cage) {
+      if (!cage || !cage.nodes || cage.nodes.length !== 6) return;
+      const n = cage.nodes;
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([5, 3]);
+
+      // Top & bottom lattice edges
+      ctx.beginPath();
+      ctx.moveTo(n[0].x, n[0].y);
+      ctx.lineTo(n[1].x, n[1].y);
+      ctx.lineTo(n[2].x, n[2].y);
+      ctx.moveTo(n[3].x, n[3].y);
+      ctx.lineTo(n[4].x, n[4].y);
+      ctx.lineTo(n[5].x, n[5].y);
+      ctx.stroke();
+
+      // 3 vertical lattice struts connecting top and bottom nodes
+      ctx.setLineDash([3, 3]);
+      for (let c = 0; c < 3; c++) {
+        ctx.beginPath();
+        ctx.moveTo(n[c].x, n[c].y);
+        ctx.lineTo(n[c + 3].x, n[c + 3].y);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Draw the 6 draggable control nodes
+      n.forEach((pt, i) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#111827';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), pt.x, pt.y);
+      });
+      ctx.restore();
+    }
+
+    function hitTestWarpNode(cage, pos, radius = 14) {
+      if (!cage || !cage.nodes) return -1;
+      for (let i = 0; i < cage.nodes.length; i++) {
+        if (Math.hypot(pos.x - cage.nodes[i].x, pos.y - cage.nodes[i].y) <= radius) {
+          return i;
+        }
+      }
+      return -1;
+    }
+
     let marqueeBox = null;
 
     function render(forExport = false) {
@@ -3487,7 +3644,9 @@
         }
       });
 
-      if (!forExport && state.selectedStrokeIndices.length > 0) {
+      if (!forExport && state.warpCage && state.selectedStrokeIndices.length > 0) {
+        drawSixPointWarpCage(state.warpCage);
+      } else if (!forExport && state.selectedStrokeIndices.length > 0) {
         const selP = state.panels.find(p => p.id === state.selectedPanelId);
         const artBox = getSelectionBounds(selP, state.selectedStrokeIndices);
         if (artBox) {
@@ -3958,9 +4117,21 @@
         }
       }
 
-      // 3. Selected drawing handles or body drag
+      // 3. Selected drawing 6-point warp nodes, handles, or body drag
       const selP = state.panels.find(p => p.id === state.selectedPanelId);
       if (selP && state.selectedStrokeIndices.length > 0) {
+        if (state.warpCage) {
+          const wIdx = hitTestWarpNode(state.warpCage, pos, hitPad + 3);
+          if (wIdx !== -1) {
+            pushHistory();
+            dragging = {
+              type: 'warpNode',
+              cage: state.warpCage,
+              nodeIndex: wIdx
+            };
+            return;
+          }
+        }
         const artBox = getSelectionBounds(selP, state.selectedStrokeIndices);
         if (artBox) {
           const aHandle = hitTestBoxHandle(artBox, pos, hitPad);
@@ -4207,6 +4378,13 @@
           b.y = Math.round(pos.y - dragging.oy);
           b.tailX = b.x + dragging.otx;
           b.tailY = b.y + dragging.oty;
+        } else if (dragging.type === 'warpNode') {
+          const node = dragging.cage.nodes[dragging.nodeIndex];
+          if (node) {
+            node.x = pos.x;
+            node.y = pos.y;
+            applySixPointCageToStrokes(dragging.cage);
+          }
         } else if (dragging.type === 'artMove') {
           const dx = pos.x - dragging.startX;
           const dy = pos.y - dragging.startY;
@@ -5955,6 +6133,43 @@
           statusEl.style.display = 'block';
           setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
         }
+      };
+    }
+
+    const btnToggleWarpCage = document.getElementById('btnToggleWarpCage');
+    if (btnToggleWarpCage) {
+      btnToggleWarpCage.onclick = () => {
+        if (state.warpCage) {
+          state.warpCage = null;
+          btnToggleWarpCage.classList.remove('active');
+          render();
+          return;
+        }
+        const p = state.panels.find(item => item.id === state.selectedPanelId);
+        if (!p || !state.selectedStrokeIndices.length) return;
+        state.warpCage = createSixPointCageForSelection(p, state.selectedStrokeIndices);
+        if (state.warpCage) {
+          btnToggleWarpCage.classList.add('active');
+          render();
+        }
+      };
+    }
+
+    const btnResetWarpCage = document.getElementById('btnResetWarpCage');
+    if (btnResetWarpCage) {
+      btnResetWarpCage.onclick = () => {
+        if (!state.warpCage) return;
+        pushHistory();
+        const p = state.panels.find(item => item.id === state.warpCage.panelId);
+        if (p) {
+          state.warpCage.indices.forEach((stIdx, i) => {
+            if (state.warpCage.origStrokes[i]) {
+              p.strokes[stIdx] = JSON.parse(JSON.stringify(state.warpCage.origStrokes[i]));
+            }
+          });
+        }
+        state.warpCage = createSixPointCageForSelection(p, state.warpCage.indices);
+        render();
       };
     }
 
