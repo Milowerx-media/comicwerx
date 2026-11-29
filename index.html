@@ -895,7 +895,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.18</span>
+        Comicwerx <span>v2.19</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1018,12 +1018,18 @@
           </div>
           <div class="tool-grid">
             <button class="tool-btn active" data-tool="pencil">Brush</button>
+            <button class="tool-btn" data-tool="stamp" title="Stamp: click or drag to place brush/image stamps">Stamp</button>
             <button class="tool-btn" data-tool="line">Line</button>
             <button class="tool-btn" data-tool="box">Box</button>
             <button class="tool-btn" data-tool="oval">Oval</button>
             <button class="tool-btn" data-tool="eraser">Eraser</button>
-            <button id="btnClearPanelStrokes" class="danger">Clear Art</button>
           </div>
+          <div class="row">
+            <button type="button" id="btnLoadStampImg" style="font-size:11px;padding:3px 6px;" title="Load a PNG/JPG/WebP/SVG stamp image">Load Stamp Image</button>
+            <button type="button" id="btnClearStampImg" style="font-size:11px;padding:3px 6px;" title="Use active brush tip instead of custom stamp image">Use Brush Tip</button>
+            <button id="btnClearPanelStrokes" class="danger" style="font-size:11px;padding:3px 6px;">Clear Art</button>
+          </div>
+          <input type="file" id="fileLoadStampImg" accept="image/*" style="display:none" />
 
           <div>
             <label>Brush Tip / Medium</label>
@@ -1214,7 +1220,7 @@
           </div>
         </div>
         <input type="file" id="fileImportBrushes" accept=".abr,.kpp,.gbr,.bundle,.tbr,.xml,.zip" multiple style="display:none" />
-        <div class="control-group">
+        <div class="control-group" id="brushPaletteDropzone" style="transition:border-color 0.12s, background 0.12s;">
           <div class="brush-tabs-bar" id="brushSourceTabs">
             <button type="button" class="brush-tab-btn active" data-btab="sbp">SBP</button>
             <button type="button" class="brush-tab-btn" data-btab="psd">PSD</button>
@@ -1225,7 +1231,7 @@
             <input type="text" id="brushSizeFilter" placeholder="Filter size or name (e.g. 2, 15, pencil)..." />
           </div>
           <div class="sbp-preset-grid" id="brushPresetList"></div>
-          <div class="hint" id="brushTabHint">Showing Storyboard Pro (.tbr / .xml) presets.</div>
+          <div class="hint" id="brushTabHint">Showing Storyboard Pro (.tbr / .xml) presets. Drag &amp; drop brush files here to install.</div>
           <div class="hint" id="brushImportStatus" style="display:none;color:#6ee7b7;"></div>
         </div>
       </div>
@@ -1456,6 +1462,7 @@
       brushGrain: 35,
       brushTaper: 65,
       brushTipDataUrl: null,
+      stampImageDataUrl: null,
       brushSpacing: 0.10,
       brushTab: 'sbp',
       savedBrushes: [],
@@ -1833,7 +1840,17 @@
     }
 
     function strokeHitsLasso(st, poly) {
-      if (st.tool === 'pencil' || st.tool === 'eraser') {
+      if (st.tool === 'stamp' && st.x1 !== undefined) {
+        const minX = Math.min(st.x1, st.x2);
+        const minY = Math.min(st.y1, st.y2);
+        const maxX = Math.max(st.x1, st.x2);
+        const maxY = Math.max(st.y1, st.y2);
+        const r = Math.max(st.size || 24, Math.hypot(maxX - minX, maxY - minY) + (st.size || 24));
+        const cx = (st.x1 + st.x2) / 2;
+        const cy = (st.y1 + st.y2) / 2;
+        return { x: cx - r / 2 - pad, y: cy - r / 2 - pad, w: r + pad * 2, h: r + pad * 2 };
+      }
+      if (st.tool === 'pencil' || st.tool === 'eraser' || st.tool === 'stamp') {
         if (!st.points || !st.points.length) return false;
         return st.points.some(pt => pointInPolygon(pt.x, pt.y, poly));
       } else if (st.x1 !== undefined) {
@@ -3228,6 +3245,43 @@
       const taper = st.taper !== undefined ? st.taper : 65;
       const brushType = st.brushType || (st.softness > 40 ? 'soft' : 'pencil');
 
+      if (st.tool === 'stamp') {
+        targetCtx.save();
+        if (offsetX !== 0 || offsetY !== 0) targetCtx.translate(offsetX, offsetY);
+        targetCtx.globalAlpha = opacity;
+        const cx = (st.x1 !== undefined ? st.x1 : (st.points && st.points[0] ? st.points[0].x : 0));
+        const cy = (st.y1 !== undefined ? st.y1 : (st.points && st.points[0] ? st.points[0].y : 0));
+        const dragDist = (st.x1 !== undefined && st.x2 !== undefined) ? Math.hypot(st.x2 - st.x1, st.y2 - st.y1) : 0;
+        const stampSize = Math.max(8, dragDist > 4 ? dragDist * 1.4 : (st.size || 24) * 2.2);
+        const angleRad = (st.x1 !== undefined && st.x2 !== undefined && dragDist > 4)
+          ? Math.atan2(st.y2 - st.y1, st.x2 - st.x1)
+          : 0;
+
+        let imgToDraw = null;
+        if (st.stampImageDataUrl) {
+          const cached = getTipCanvas(st.stampImageDataUrl, strokeColor, 'pencil');
+          if (cached && cached.ready && cached.img) {
+            imgToDraw = cached.img;
+          }
+        }
+        if (!imgToDraw && st.tipDataUrl) {
+          const cachedTip = getTipCanvas(st.tipDataUrl, strokeColor, 'pencil');
+          if (cachedTip && cachedTip.ready && cachedTip.tinted) {
+            imgToDraw = cachedTip.tinted;
+          }
+        }
+        if (!imgToDraw) {
+          imgToDraw = getProceduralBrushStamp(brushType, strokeColor, hardness, grain);
+        }
+
+        const half = stampSize / 2;
+        targetCtx.translate(cx, cy);
+        if (angleRad) targetCtx.rotate(angleRad);
+        targetCtx.drawImage(imgToDraw, -half, -half, stampSize, stampSize);
+        targetCtx.restore();
+        return;
+      }
+
       if (st.tool === 'line' || st.tool === 'box' || st.tool === 'oval') {
         targetCtx.save();
         if (offsetX !== 0 || offsetY !== 0) targetCtx.translate(offsetX, offsetY);
@@ -4039,6 +4093,8 @@
           grain: state.brushGrain,
           taper: state.brushTaper,
           tipDataUrl: state.brushTipDataUrl,
+          stampImageDataUrl: state.stampImageDataUrl,
+          stampImageDataUrl: state.stampImageDataUrl,
           spacing: state.brushSpacing,
           points: [{ x: pos.x, y: pos.y, pressure: initPressure1 }],
           x1: pos.x,
@@ -5818,6 +5874,89 @@
         if (state.currentPageIndex < state.pages.length - 1) loadPageFromTimeline(state.currentPageIndex + 1, true);
       }
     });
+
+    // Drag-and-Drop Brush Installer (.tbr, .xml, .abr, .kpp, .gbr, .bundle, .zip)
+    const brushDropzone = document.getElementById('brushPaletteDropzone');
+    const rightSidebarEl = document.getElementById('rightSidebar');
+
+    function setDropHighlight(active) {
+      if (brushDropzone) {
+        brushDropzone.style.borderColor = active ? '#3b82f6' : 'var(--border)';
+        brushDropzone.style.background = active ? 'rgba(59, 130, 246, 0.14)' : 'var(--bg-card)';
+      }
+    }
+
+    [brushDropzone, rightSidebarEl].forEach(el => {
+      if (!el) return;
+      el.addEventListener('dragenter', e => {
+        if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files')) {
+          e.preventDefault();
+          e.stopPropagation();
+          setDropHighlight(true);
+        }
+      });
+      el.addEventListener('dragover', e => {
+        if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files')) {
+          e.preventDefault();
+          e.stopPropagation();
+          e.dataTransfer.dropEffect = 'copy';
+          setDropHighlight(true);
+        }
+      });
+      el.addEventListener('dragleave', e => {
+        if (e.currentTarget === el && (!e.relatedTarget || !el.contains(e.relatedTarget))) {
+          setDropHighlight(false);
+        }
+      });
+      el.addEventListener('drop', async e => {
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          e.preventDefault();
+          e.stopPropagation();
+          setDropHighlight(false);
+          await importBrushFiles(e.dataTransfer.files);
+        }
+      });
+    });
+
+    // Stamp Tool Image Loader
+    const btnLoadStampImg = document.getElementById('btnLoadStampImg');
+    const fileLoadStampImg = document.getElementById('fileLoadStampImg');
+    const btnClearStampImg = document.getElementById('btnClearStampImg');
+
+    if (btnLoadStampImg && fileLoadStampImg) {
+      btnLoadStampImg.onclick = () => fileLoadStampImg.click();
+      fileLoadStampImg.onchange = e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          state.stampImageDataUrl = ev.target.result;
+          state.tool = 'stamp';
+          document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === 'stamp'));
+          setInteractionMode('sketch');
+          const statusEl = document.getElementById('brushImportStatus');
+          if (statusEl) {
+            statusEl.textContent = `Loaded custom stamp image: ${f.name}`;
+            statusEl.style.display = 'block';
+            setTimeout(() => { statusEl.style.display = 'none'; }, 3500);
+          }
+        };
+        reader.readAsDataURL(f);
+        e.target.value = '';
+      };
+    }
+
+    if (btnClearStampImg) {
+      btnClearStampImg.onclick = () => {
+        state.stampImageDataUrl = null;
+        const statusEl = document.getElementById('brushImportStatus');
+        if (statusEl) {
+          statusEl.textContent = 'Stamp tool set to use active brush tip.';
+          statusEl.style.display = 'block';
+          setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
+        }
+      };
+    }
 
     // Boot
     loadPalettes();
