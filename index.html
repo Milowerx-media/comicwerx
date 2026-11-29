@@ -241,6 +241,144 @@
     .edge-tab.left-tab { left: 10px; }
     .edge-tab.right-tab { right: 10px; }
 
+    /* Multi-Page Comic Timeline Strip */
+    .page-timeline-bar {
+      height: 56px;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 4px 10px;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 26;
+    }
+    .timeline-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .timeline-controls button {
+      padding: 4px 7px;
+      font-size: 11px;
+    }
+    .page-cards-strip {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 2px 2px;
+      height: 100%;
+    }
+    .page-card {
+      position: relative;
+      height: 42px;
+      min-width: 68px;
+      padding: 4px 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+      color: var(--text-main);
+    }
+    .page-card:hover {
+      background: var(--bg-hover);
+      border-color: #60a5fa;
+    }
+    .page-card.active {
+      background: rgba(59, 130, 246, 0.24);
+      border: 2px solid var(--accent);
+      padding: 3px 7px;
+    }
+    .page-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .page-card-meta {
+      font-size: 9px;
+      color: var(--text-muted);
+      line-height: 1.1;
+    }
+
+    /* Layer Palette */
+    .layer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 185px;
+      overflow-y: auto;
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px;
+    }
+    .layer-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      background: #1d2129;
+      border: 1px solid #2e3440;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    .layer-row:hover {
+      background: #262b36;
+    }
+    .layer-row.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--accent);
+    }
+    .layer-vis-btn {
+      padding: 1px 5px;
+      font-size: 10px;
+      min-width: 24px;
+      background: #14171c;
+    }
+    .layer-vis-btn.hidden-layer {
+      opacity: 0.45;
+      color: var(--text-muted);
+    }
+    .layer-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 500;
+    }
+    .layer-move-btn {
+      padding: 1px 4px;
+      font-size: 10px;
+      background: #14171c;
+    }
+    .margin-toggle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .margin-toggle-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
     /* Floating Quick Sketch Pill when sidebars are collapsed */
     .floating-sketch-bar {
       position: absolute;
@@ -368,6 +506,92 @@
       flex: 1;
       font-size: 11px;
       padding: 4px 6px;
+    }
+    .sbp-color-panel {
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .sbp-color-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .sbp-active-chip {
+      width: 58px;
+      height: 22px;
+      border-radius: 3px;
+      border: 1px solid #6b7280;
+      background: #000000;
+    }
+    .sbp-hsv-row {
+      display: grid;
+      grid-template-columns: 14px 1fr 34px;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .sbp-hsv-bar {
+      width: 100%;
+      height: 11px;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 1px solid #374151;
+    }
+    .sbp-hue-bar {
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+    .sbp-val-num {
+      text-align: right;
+      background: #1b1e24;
+      border: 1px solid #374151;
+      border-radius: 3px;
+      padding: 1px 4px;
+      font-size: 10px;
+      color: var(--text-main);
+    }
+    .sbp-swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 2px;
+      padding-top: 4px;
+      border-top: 1px solid #262b35;
+    }
+    .sbp-swatch-tile {
+      position: relative;
+      height: 20px;
+      border-radius: 2px;
+      border: 1px solid #374151;
+      cursor: pointer;
+      padding: 0;
+    }
+    .sbp-swatch-tile.active {
+      border: 2px solid #ffffff;
+    }
+    .sbp-swatch-tile .sw-del-x {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #fca5a5;
+      font-size: 9px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .sbp-swatch-tile:hover .sw-del-x {
+      display: flex;
     }
     .preset-toolbar {
       display: flex;
@@ -671,7 +895,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.12</span>
+        Comicwerx <span>v2.15</span>
       </div>
 
       <!-- FILE MENU -->
@@ -876,6 +1100,16 @@
             <button id="btnAddInset">+ Inset Panel</button>
             <button id="btnDeletePanel" class="danger">Delete Panel</button>
           </div>
+          <div class="margin-toggle-row">
+            <label title="Keep panel frames inside the safe margin boundary when moving or resizing">
+              <input type="checkbox" id="chkLockPanelsToMargin" checked />
+              Protect Margin (Keep panels inside margin)
+            </label>
+            <label title="Allow sketching freely inside the page margin area outside panels">
+              <input type="checkbox" id="chkAllowDrawInMargin" />
+              Allow Drawing in Margin
+            </label>
+          </div>
         </div>
       </div>
 
@@ -912,8 +1146,26 @@
     <!-- RIGHT SIDEBAR: WORD BALLOONS & SAVED BRUSH PALETTES -->
     <aside class="right" id="rightSidebar">
       <div class="sidebar-header-bar">
-        <span>Palettes &amp; Balloons</span>
+        <span>Layers, Palettes &amp; Balloons</span>
         <button type="button" class="collapse-btn" id="btnCollapseRight" title="Collapse Right Sidebar">Hide ▶</button>
+      </div>
+
+      <div>
+        <div class="section-title">
+          <span>Layers</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" id="btnAddLayer" style="padding:2px 6px;font-size:10px;" title="Add a new drawing layer">+ Layer</button>
+            <button type="button" id="btnDupLayer" style="padding:2px 6px;font-size:10px;" title="Duplicate active layer">Dup</button>
+            <button type="button" id="btnDelLayer" class="danger" style="padding:2px 6px;font-size:10px;" title="Delete active layer">Del</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="layer-list" id="layerList"></div>
+          <div class="row">
+            <label style="margin:0;flex:0 0 auto;">Layer Opacity: <span id="layerOpacityVal">100</span>%</label>
+            <input type="range" id="layerOpacitySlider" min="5" max="100" value="100" />
+          </div>
+        </div>
       </div>
 
       <div>
@@ -938,6 +1190,44 @@
           <div class="sbp-preset-grid" id="brushPresetList"></div>
           <div class="hint" id="brushTabHint">Showing Storyboard Pro (.tbr / .xml) presets.</div>
           <div class="hint" id="brushImportStatus" style="display:none;color:#6ee7b7;"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">
+          <span>Colour &amp; Swatches</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" id="btnImportSwatches" style="padding:2px 5px;font-size:10px;" title="Import custom swatches (.json, .gpl, .aco, .ase, .pal, .txt)">Import</button>
+            <button type="button" id="btnExportSwatches" style="padding:2px 5px;font-size:10px;" title="Export your saved swatches as a JSON palette file">Export</button>
+            <button type="button" id="btnAddSbpSwatch" style="padding:2px 5px;font-size:10px;" title="Save current color to swatches">+ Save</button>
+          </div>
+        </div>
+        <input type="file" id="fileImportSwatches" accept=".json,.gpl,.pal,.txt,.aco,.ase,.swatches" style="display:none" />
+        <div class="sbp-color-panel" id="sbpColorPanel">
+          <div class="sbp-color-top">
+            <div class="sbp-active-chip" id="sbpActiveChip"></div>
+            <div style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);">
+              <span>Opacity</span>
+              <input type="number" id="sbpColorOpacity" min="5" max="100" value="100" style="width:48px;padding:2px 4px;font-size:10px;text-align:right;" />
+            </div>
+          </div>
+          <div class="sbp-hsv-row">
+            <span>H</span>
+            <div class="sbp-hsv-bar sbp-hue-bar" id="sbpHueBar" title="Click or drag Hue"></div>
+            <span class="sbp-val-num" id="sbpHueVal">0</span>
+          </div>
+          <div class="sbp-hsv-row">
+            <span>S</span>
+            <div class="sbp-hsv-bar" id="sbpSatBar" title="Click or drag Saturation"></div>
+            <span class="sbp-val-num" id="sbpSatVal">0</span>
+          </div>
+          <div class="sbp-hsv-row">
+            <span>V</span>
+            <div class="sbp-hsv-bar" id="sbpValBar" title="Click or drag Value / Brightness"></div>
+            <span class="sbp-val-num" id="sbpValVal">0</span>
+          </div>
+          <div class="sbp-swatches-grid" id="sbpSwatchesGrid"></div>
+          <div class="hint" id="swatchStatusMsg" style="display:none;color:#6ee7b7;font-size:10px;"></div>
         </div>
       </div>
 
@@ -1013,6 +1303,21 @@
         </div>
       </div>
     </aside>
+  </div>
+
+  <!-- MULTI-PAGE COMIC TIMELINE -->
+  <div class="page-timeline-bar" id="pageTimelineBar">
+    <div class="timeline-controls">
+      <button type="button" id="btnPrevPage" title="Previous Page (PageUp)">◀ Prev</button>
+      <span id="pageCounterLabel" style="font-size:11px;font-weight:700;padding:0 4px;">Page 1 / 1</span>
+      <button type="button" id="btnNextPage" title="Next Page (PageDown)">Next ▶</button>
+    </div>
+    <div class="page-cards-strip" id="pageCardsStrip"></div>
+    <div class="timeline-controls">
+      <button type="button" id="btnAddComicPage" class="primary" title="Add a new comic page">+ Page</button>
+      <button type="button" id="btnDupComicPage" title="Duplicate current comic page">Dup Page</button>
+      <button type="button" id="btnDelComicPage" class="danger" title="Delete current comic page">Del Page</button>
+    </div>
   </div>
 
   <input type="file" id="fileLoadJson" accept=".json" style="display:none" />
@@ -1115,11 +1420,21 @@
       savedColors: [],
       hideNonPhotoBlue: false,
       showGuides: true,
+      lockPanelsToMargin: true,
+      allowDrawInMargin: false,
+      layers: [
+        { id: 'layer_rough', name: 'Rough Blue', visible: true, opacity: 100 },
+        { id: 'layer_ink', name: 'Inks', visible: true, opacity: 100 }
+      ],
+      activeLayerId: 'layer_rough',
+      marginStrokes: [],
       panels: [],
       selectedPanelId: null,
       selectedStrokeIndices: [],
       balloons: [],
       selectedBalloonId: null,
+      pages: [],
+      currentPageIndex: 0,
       clipboard: null,
       history: [],
       redoStack: []
@@ -1248,10 +1563,29 @@
       return Math.random().toString(36).slice(2, 9);
     }
 
+    function ensureDefaultLayers() {
+      if (!Array.isArray(state.layers) || state.layers.length === 0) {
+        state.layers = [
+          { id: 'layer_rough', name: 'Rough Blue', visible: true, opacity: 100 },
+          { id: 'layer_ink', name: 'Inks', visible: true, opacity: 100 }
+        ];
+      }
+      if (!state.layers.some(l => l.id === state.activeLayerId)) {
+        state.activeLayerId = state.layers[0].id;
+      }
+      if (!Array.isArray(state.marginStrokes)) {
+        state.marginStrokes = [];
+      }
+    }
+
     function snapshotState() {
+      ensureDefaultLayers();
       return JSON.stringify({
         panels: state.panels,
-        balloons: state.balloons
+        balloons: state.balloons,
+        layers: state.layers,
+        activeLayerId: state.activeLayerId,
+        marginStrokes: state.marginStrokes
       });
     }
 
@@ -1269,7 +1603,11 @@
         state.panels = prev.panels;
       }
       state.balloons = Array.isArray(prev.balloons) ? prev.balloons : [];
+      if (Array.isArray(prev.layers) && prev.layers.length > 0) state.layers = prev.layers;
+      if (prev.activeLayerId) state.activeLayerId = prev.activeLayerId;
+      state.marginStrokes = Array.isArray(prev.marginStrokes) ? prev.marginStrokes : [];
       state.selectedStrokeIndices = [];
+      saveCurrentPageToTimeline();
       syncUI();
       render();
     }
@@ -1280,7 +1618,11 @@
       const next = JSON.parse(state.redoStack.pop());
       state.panels = next.panels;
       state.balloons = next.balloons;
+      if (Array.isArray(next.layers) && next.layers.length > 0) state.layers = next.layers;
+      if (next.activeLayerId) state.activeLayerId = next.activeLayerId;
+      state.marginStrokes = Array.isArray(next.marginStrokes) ? next.marginStrokes : [];
       state.selectedStrokeIndices = [];
+      saveCurrentPageToTimeline();
       syncUI();
       render();
     }
@@ -1347,9 +1689,11 @@
         notes: '',
         strokes: []
       }));
+      state.marginStrokes = [];
       state.selectedPanelId = state.panels[0]?.id || null;
       state.selectedStrokeIndices = [];
       state.bitmapSelection = null;
+      saveCurrentPageToTimeline();
       updateCanvasSize();
       syncUI();
       render();
@@ -2706,10 +3050,23 @@
           }
         }
 
-        p.strokes.forEach(st => drawStroke(st, ctx, 0, 0, false));
-        if (activeStroke && activeStroke.panelId === p.id) {
-          drawStroke(activeStroke, ctx, 0, 0, false);
-        }
+        ensureDefaultLayers();
+        state.layers.forEach(layer => {
+          if (!layer.visible) return;
+          const layerAlpha = (layer.opacity !== undefined ? layer.opacity : 100) / 100;
+          ctx.save();
+          ctx.globalAlpha *= layerAlpha;
+          p.strokes.forEach(st => {
+            const stLayerId = st.layerId || state.layers[0].id;
+            if (stLayerId === layer.id) {
+              drawStroke(st, ctx, 0, 0, false);
+            }
+          });
+          if (activeStroke && activeStroke.panelId === p.id && (activeStroke.layerId || state.activeLayerId) === layer.id) {
+            drawStroke(activeStroke, ctx, 0, 0, false);
+          }
+          ctx.restore();
+        });
         ctx.restore();
 
         const isSel = p.id === state.selectedPanelId && !forExport;
@@ -2750,6 +3107,27 @@
         ctx.fillRect(marqueeBox.x, marqueeBox.y, marqueeBox.w, marqueeBox.h);
         ctx.strokeRect(marqueeBox.x, marqueeBox.y, marqueeBox.w, marqueeBox.h);
         ctx.restore();
+      }
+
+      // Draw margin/page-level strokes (outside panels) if enabled
+      if (state.allowDrawInMargin && Array.isArray(state.marginStrokes)) {
+        ensureDefaultLayers();
+        state.layers.forEach(layer => {
+          if (!layer.visible) return;
+          const layerAlpha = (layer.opacity !== undefined ? layer.opacity : 100) / 100;
+          ctx.save();
+          ctx.globalAlpha *= layerAlpha;
+          state.marginStrokes.forEach(st => {
+            const stLayerId = st.layerId || state.layers[0].id;
+            if (stLayerId === layer.id) {
+              drawStroke(st, ctx, 0, 0, false);
+            }
+          });
+          if (activeStroke && activeStroke.panelId === '__margin__' && (activeStroke.layerId || state.activeLayerId) === layer.id) {
+            drawStroke(activeStroke, ctx, 0, 0, false);
+          }
+          ctx.restore();
+        });
       }
 
       if (!forExport && state.showGuides) {
@@ -3299,11 +3677,13 @@
           return;
         }
 
+        ensureDefaultLayers();
         state.selectedStrokeIndices = [];
         syncUI();
         pushHistory();
         activeStroke = {
           panelId: hitPanel.id,
+          layerId: state.activeLayerId,
           tool: state.tool,
           color: state.color,
           size: state.brushSize,
@@ -3321,6 +3701,29 @@
       } else {
         state.selectedBalloonId = null;
         state.selectedStrokeIndices = [];
+        if (state.mode === 'sketch' && state.allowDrawInMargin) {
+          ensureDefaultLayers();
+          syncUI();
+          pushHistory();
+          activeStroke = {
+            panelId: '__margin__',
+            layerId: state.activeLayerId,
+            tool: state.tool,
+            color: state.color,
+            size: state.brushSize,
+            softness: state.brushSoftness,
+            opacity: state.brushOpacity,
+            tipDataUrl: state.brushTipDataUrl,
+            spacing: state.brushSpacing,
+            points: [{ x: pos.x, y: pos.y }],
+            x1: pos.x,
+            y1: pos.y,
+            x2: pos.x,
+            y2: pos.y
+          };
+          render();
+          return;
+        }
         syncUI();
         render();
       }
@@ -3438,8 +3841,19 @@
           marqueeBox = { x, y, w, h };
         } else if (dragging.type === 'panelMove') {
           const p = dragging.panel;
-          const dx = Math.round(pos.x - dragging.ox) - p.x;
-          const dy = Math.round(pos.y - dragging.oy) - p.y;
+          let targetX = Math.round(pos.x - dragging.ox);
+          let targetY = Math.round(pos.y - dragging.oy);
+          if (state.lockPanelsToMargin) {
+            const m = getMetrics();
+            const minX = m.bleedPx + m.marginPx;
+            const minY = m.bleedPx + m.marginPx;
+            const maxX = m.bleedPx + m.trimW - m.marginPx - p.w;
+            const maxY = m.bleedPx + m.trimH - m.marginPx - p.h;
+            targetX = Math.max(minX, Math.min(Math.max(minX, maxX), targetX));
+            targetY = Math.max(minY, Math.min(Math.max(minY, maxY), targetY));
+          }
+          const dx = targetX - p.x;
+          const dy = targetY - p.y;
           p.x += dx;
           p.y += dy;
           p.strokes.forEach(st => {
@@ -3448,8 +3862,17 @@
           });
         } else if (dragging.type === 'panelResize') {
           const p = dragging.panel;
-          p.w = Math.max(40, Math.round(pos.x - p.x));
-          p.h = Math.max(40, Math.round(pos.y - p.y));
+          let nextW = Math.max(40, Math.round(pos.x - p.x));
+          let nextH = Math.max(40, Math.round(pos.y - p.y));
+          if (state.lockPanelsToMargin) {
+            const m = getMetrics();
+            const maxRight = m.bleedPx + m.trimW - m.marginPx;
+            const maxBottom = m.bleedPx + m.trimH - m.marginPx;
+            nextW = Math.min(nextW, Math.max(40, maxRight - p.x));
+            nextH = Math.min(nextH, Math.max(40, maxBottom - p.y));
+          }
+          p.w = nextW;
+          p.h = nextH;
         }
         render();
         return;
@@ -3497,19 +3920,25 @@
         render();
       }
       if (activeStroke) {
-        const p = state.panels.find(item => item.id === activeStroke.panelId);
-        if (p) {
-          if (state.brushEngine === 'bitmap') {
-            const entry = getPanelBitmapCanvas(p);
-            if (entry) {
-              drawStroke(activeStroke, entry.ctx, -p.x, -p.y, true);
-              syncPanelBitmapDataUrl(p);
+        if (activeStroke.panelId === '__margin__') {
+          if (!Array.isArray(state.marginStrokes)) state.marginStrokes = [];
+          state.marginStrokes.push(activeStroke);
+        } else {
+          const p = state.panels.find(item => item.id === activeStroke.panelId);
+          if (p) {
+            if (state.brushEngine === 'bitmap') {
+              const entry = getPanelBitmapCanvas(p);
+              if (entry) {
+                drawStroke(activeStroke, entry.ctx, -p.x, -p.y, true);
+                syncPanelBitmapDataUrl(p);
+              }
+            } else {
+              p.strokes.push(activeStroke);
             }
-          } else {
-            p.strokes.push(activeStroke);
           }
         }
         activeStroke = null;
+        saveCurrentPageToTimeline();
         render();
       }
       dragging = null;
@@ -3725,12 +4154,24 @@
     function addInsetPanel() {
       pushHistory();
       const m = getMetrics();
+      const iw = Math.round(m.trimW * 0.3);
+      const ih = Math.round(m.trimH * 0.22);
+      let ix = Math.round(m.fullW * 0.35);
+      let iy = Math.round(m.fullH * 0.35);
+      if (state.lockPanelsToMargin) {
+        const minX = m.bleedPx + m.marginPx;
+        const minY = m.bleedPx + m.marginPx;
+        const maxX = m.bleedPx + m.trimW - m.marginPx - iw;
+        const maxY = m.bleedPx + m.trimH - m.marginPx - ih;
+        ix = Math.max(minX, Math.min(Math.max(minX, maxX), ix));
+        iy = Math.max(minY, Math.min(Math.max(minY, maxY), iy));
+      }
       const inset = {
         id: uid(),
-        x: Math.round(m.fullW * 0.35),
-        y: Math.round(m.fullH * 0.35),
-        w: Math.round(m.trimW * 0.3),
-        h: Math.round(m.trimH * 0.22),
+        x: ix,
+        y: iy,
+        w: iw,
+        h: ih,
         notes: 'Inset panel',
         strokes: []
       };
@@ -3802,10 +4243,24 @@
     }
 
     function downloadLayoutJson() {
-      const blob = new Blob([JSON.stringify({ page: state.page, panels: state.panels, balloons: state.balloons }, null, 2)], { type: 'application/json' });
+      saveCurrentPageToTimeline();
+      const payload = {
+        format: 'comicwerx-comic-project',
+        version: 2,
+        page: state.page,
+        lockPanelsToMargin: state.lockPanelsToMargin,
+        allowDrawInMargin: state.allowDrawInMargin,
+        currentPageIndex: state.currentPageIndex,
+        pages: state.pages,
+        panels: state.panels,
+        balloons: state.balloons,
+        layers: state.layers,
+        marginStrokes: state.marginStrokes
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'comicwerx-layout.json';
+      a.download = 'comicwerx-comic.json';
       a.click();
     }
 
@@ -3995,7 +4450,9 @@
 
     document.getElementById('customColor').oninput = e => {
       state.color = e.target.value;
+      sbpHsv = hexToHsv(state.color);
       renderColorPalette();
+      syncSbpColorPanel();
     };
     document.getElementById('brushSize').oninput = e => {
       state.brushSize = Number(e.target.value);
@@ -4243,11 +4700,24 @@
       reader.onload = ev => {
         const data = JSON.parse(ev.target.result);
         if (data.page) state.page = data.page;
-        if (data.panels) state.panels = data.panels;
-        if (data.balloons) state.balloons = data.balloons;
-        state.selectedPanelId = state.panels[0]?.id || null;
-        state.selectedBalloonId = null;
-        state.selectedStrokeIndices = [];
+        if (typeof data.lockPanelsToMargin === 'boolean') state.lockPanelsToMargin = data.lockPanelsToMargin;
+        if (typeof data.allowDrawInMargin === 'boolean') state.allowDrawInMargin = data.allowDrawInMargin;
+        if (Array.isArray(data.pages) && data.pages.length > 0) {
+          state.pages = data.pages;
+          state.currentPageIndex = Math.max(0, Math.min(state.pages.length - 1, data.currentPageIndex || 0));
+          loadPageFromTimeline(state.currentPageIndex, false);
+        } else {
+          if (data.panels) state.panels = data.panels;
+          if (data.balloons) state.balloons = data.balloons;
+          if (Array.isArray(data.layers) && data.layers.length > 0) state.layers = data.layers;
+          state.marginStrokes = Array.isArray(data.marginStrokes) ? data.marginStrokes : [];
+          state.pages = [];
+          state.currentPageIndex = 0;
+          saveCurrentPageToTimeline();
+        }
+        syncMarginCheckboxes();
+        renderLayerList();
+        renderPageTimeline();
         updateCanvasSize();
         syncUI();
         render();
@@ -4262,11 +4732,672 @@
       isPanning = false;
     });
 
+    // Storyboard Pro style Colour & Swatches controller
+    const SBP_DEFAULT_SWATCHES = [
+      '#000000', '#1f2937', '#374151', '#4b5563', '#6b7280', '#9ca3af',
+      '#d1d5db', '#f9fafb', '#00a8ff', '#ffe600', '#4da6ff', '#a855f7',
+      '#ef4444'
+    ];
+    let sbpHsv = { h: 0, s: 0, v: 0 };
+
+    function hexToHsv(hex) {
+      const clean = (hex || '#000000').replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16) / 255;
+      const g = parseInt(clean.slice(2, 4), 16) / 255;
+      const b = parseInt(clean.slice(4, 6), 16) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+        else if (max === g) h = ((b - r) / d + 2) * 60;
+        else h = ((r - g) / d + 4) * 60;
+      }
+      const s = max === 0 ? 0 : (d / max) * 100;
+      const v = max * 100;
+      return { h: Math.round(h), s: Math.round(s), v: Math.round(v) };
+    }
+
+    function hsvToHex(h, s, v) {
+      const hh = ((h % 360) + 360) % 360;
+      const ss = Math.max(0, Math.min(1, s / 100));
+      const vv = Math.max(0, Math.min(1, v / 100));
+      const c = vv * ss;
+      const x = c * (1 - Math.abs(((hh / 60) % 2) - 1));
+      const m = vv - c;
+      let rp = 0, gp = 0, bp = 0;
+      if (hh < 60) { rp = c; gp = x; }
+      else if (hh < 120) { rp = x; gp = c; }
+      else if (hh < 180) { gp = c; bp = x; }
+      else if (hh < 240) { gp = x; bp = c; }
+      else if (hh < 300) { rp = x; bp = c; }
+      else { rp = c; bp = x; }
+      const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+      return `#${toHex(rp)}${toHex(gp)}${toHex(bp)}`;
+    }
+
+    function syncSbpColorPanel() {
+      const chip = document.getElementById('sbpActiveChip');
+      const satBar = document.getElementById('sbpSatBar');
+      const valBar = document.getElementById('sbpValBar');
+      const hVal = document.getElementById('sbpHueVal');
+      const sVal = document.getElementById('sbpSatVal');
+      const vVal = document.getElementById('sbpValVal');
+      const opInp = document.getElementById('sbpColorOpacity');
+
+      if (chip) chip.style.background = state.color;
+      if (hVal) hVal.textContent = String(sbpHsv.h);
+      if (sVal) sVal.textContent = String(sbpHsv.s);
+      if (vVal) vVal.textContent = String(sbpHsv.v);
+      if (opInp) opInp.value = String(state.brushOpacity);
+
+      const pureHueHex = hsvToHex(sbpHsv.h, 100, 100);
+      if (satBar) satBar.style.background = `linear-gradient(to right, #ffffff, ${pureHueHex})`;
+      if (valBar) valBar.style.background = `linear-gradient(to right, #000000, ${hsvToHex(sbpHsv.h, sbpHsv.s, 100)})`;
+
+      const swGrid = document.getElementById('sbpSwatchesGrid');
+      if (swGrid) {
+        swGrid.innerHTML = '';
+        const list = (state.savedColors && state.savedColors.length)
+          ? state.savedColors
+          : SBP_DEFAULT_SWATCHES.map(h => ({ hex: h, name: h.toUpperCase(), locked: false }));
+        list.forEach((sw, idx) => {
+          const hex = sw.hex;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sbp-swatch-tile' + (hex.toLowerCase() === state.color.toLowerCase() ? ' active' : '');
+          btn.style.background = hex;
+          btn.title = sw.name && sw.name.toUpperCase() !== hex.toUpperCase()
+            ? `${sw.name} (${hex.toUpperCase()})`
+            : hex.toUpperCase();
+
+          if (list.length > 1) {
+            const del = document.createElement('span');
+            del.className = 'sw-del-x';
+            del.textContent = '×';
+            del.title = 'Delete swatch';
+            del.onclick = ev => {
+              ev.stopPropagation();
+              state.savedColors.splice(idx, 1);
+              persistPalettes();
+              syncSbpColorPanel();
+              renderColorPalette();
+            };
+            btn.appendChild(del);
+          }
+
+          btn.onclick = () => {
+            state.color = hex;
+            sbpHsv = hexToHsv(hex);
+            const cc = document.getElementById('customColor');
+            if (cc) cc.value = hex;
+            syncSbpColorPanel();
+            renderColorPalette();
+          };
+          swGrid.appendChild(btn);
+        });
+      }
+    }
+
+    function bindHsvBar(barId, channel) {
+      const bar = document.getElementById(barId);
+      if (!bar) return;
+      const updateFromClientX = clientX => {
+        const rect = bar.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+        if (channel === 'h') sbpHsv.h = Math.round(ratio * 360);
+        if (channel === 's') sbpHsv.s = Math.round(ratio * 100);
+        if (channel === 'v') sbpHsv.v = Math.round(ratio * 100);
+        state.color = hsvToHex(sbpHsv.h, sbpHsv.s, sbpHsv.v);
+        const cc = document.getElementById('customColor');
+        if (cc) cc.value = state.color;
+        syncSbpColorPanel();
+        renderColorPalette();
+      };
+      bar.onmousedown = ev => {
+        ev.preventDefault();
+        updateFromClientX(ev.clientX);
+        const onMove = mEv => updateFromClientX(mEv.clientX);
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      };
+    }
+
+    bindHsvBar('sbpHueBar', 'h');
+    bindHsvBar('sbpSatBar', 's');
+    bindHsvBar('sbpValBar', 'v');
+
+    const sbpOpInp = document.getElementById('sbpColorOpacity');
+    if (sbpOpInp) {
+      sbpOpInp.oninput = e => {
+        state.brushOpacity = Math.max(5, Math.min(100, Number(e.target.value) || 100));
+        syncBrushSliders();
+      };
+    }
+
+    function showSwatchStatus(msg) {
+      const el = document.getElementById('swatchStatusMsg');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4000);
+    }
+
+    function exportSwatchesFile() {
+      const payload = {
+        format: 'comicwerx-swatches',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        swatches: state.savedColors.map(c => ({
+          hex: c.hex,
+          name: c.name || c.hex.toUpperCase()
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'comicwerx-swatches.json';
+      a.click();
+      showSwatchStatus(`Exported ${payload.swatches.length} swatches to comicwerx-swatches.json`);
+    }
+
+    function parseImportedSwatches(text, u8, fileName) {
+      const lower = (fileName || '').toLowerCase();
+      const parsed = [];
+      const seen = new Set();
+      const addColor = (hex, name) => {
+        if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+        const norm = hex.toLowerCase();
+        if (seen.has(norm)) return;
+        seen.add(norm);
+        parsed.push({ hex: norm, name: (name || norm.toUpperCase()).trim(), locked: false });
+      };
+
+      // 1. JSON format (Comicwerx swatches or array of hex strings / objects)
+      if (lower.endsWith('.json')) {
+        try {
+          const obj = JSON.parse(text);
+          const arr = Array.isArray(obj) ? obj : (Array.isArray(obj.swatches) ? obj.swatches : (Array.isArray(obj.colors) ? obj.colors : []));
+          arr.forEach(item => {
+            if (typeof item === 'string') addColor(item, item.toUpperCase());
+            else if (item && typeof item.hex === 'string') addColor(item.hex, item.name || item.hex.toUpperCase());
+          });
+          if (parsed.length) return parsed;
+        } catch (e) {}
+      }
+
+      // 2. GIMP / Krita .gpl palette or JASC .pal RGB triplets
+      const lines = text.split(/\r?\n/);
+      for (const ln of lines) {
+        const trimmed = ln.trim();
+        if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith('GIMP') || trimmed.startsWith('Name:') || trimmed.startsWith('Columns:') || trimmed.startsWith('JASC')) continue;
+        const rgbMatch = trimmed.match(/^(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})(?:\s+(.*))?$/);
+        if (rgbMatch) {
+          const r = Math.min(255, parseInt(rgbMatch[1], 10));
+          const g = Math.min(255, parseInt(rgbMatch[2], 10));
+          const b = Math.min(255, parseInt(rgbMatch[3], 10));
+          const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+          addColor(hex, rgbMatch[4] || hex.toUpperCase());
+          continue;
+        }
+        const hexMatch = trimmed.match(/(#[0-9a-fA-F]{6})/);
+        if (hexMatch) {
+          const label = trimmed.replace(hexMatch[1], '').replace(/[,:;\t]+/g, ' ').trim();
+          addColor(hexMatch[1], label || hexMatch[1].toUpperCase());
+        }
+      }
+
+      // 3. Photoshop .aco binary swatches (v1/v2 RGB colorspace = 0)
+      if (!parsed.length && lower.endsWith('.aco') && u8 && u8.length >= 4) {
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        const count = dv.getUint16(2, false);
+        let pos = 4;
+        for (let i = 0; i < count && pos + 10 <= u8.length; i++) {
+          const space = dv.getUint16(pos, false);
+          const w = dv.getUint16(pos + 2, false);
+          const x = dv.getUint16(pos + 4, false);
+          const y = dv.getUint16(pos + 6, false);
+          pos += 10;
+          if (space === 0) {
+            const r = Math.round(w / 257);
+            const g = Math.round(x / 257);
+            const b = Math.round(y / 257);
+            const hex = '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+            addColor(hex, `ACO #${i + 1}`);
+          }
+        }
+      }
+
+      return parsed;
+    }
+
+    const addSwBtn = document.getElementById('btnAddSbpSwatch');
+    if (addSwBtn) {
+      addSwBtn.onclick = () => {
+        const hex = state.color.toLowerCase();
+        const existing = state.savedColors.find(c => c.hex.toLowerCase() === hex);
+        if (existing) {
+          showSwatchStatus(`${hex.toUpperCase()} is already saved in your swatches.`);
+          return;
+        }
+        const label = prompt('Optional swatch name (or leave blank for hex code):', hex.toUpperCase());
+        if (label === null) return;
+        state.savedColors.push({
+          hex: state.color,
+          name: (label.trim() || hex.toUpperCase()),
+          locked: false
+        });
+        persistPalettes();
+        renderColorPalette();
+        syncSbpColorPanel();
+        showSwatchStatus(`Saved swatch ${label.trim() || hex.toUpperCase()}.`);
+      };
+    }
+
+    const expSwBtn = document.getElementById('btnExportSwatches');
+    if (expSwBtn) {
+      expSwBtn.onclick = () => exportSwatchesFile();
+    }
+
+    const impSwBtn = document.getElementById('btnImportSwatches');
+    const impSwFile = document.getElementById('fileImportSwatches');
+    if (impSwBtn && impSwFile) {
+      impSwBtn.onclick = () => impSwFile.click();
+      impSwFile.onchange = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const buf = await file.arrayBuffer();
+        const u8 = new Uint8Array(buf);
+        const text = new TextDecoder('utf-8', { fatal: false }).decode(u8);
+        const imported = parseImportedSwatches(text, u8, file.name);
+        if (imported.length > 0) {
+          let added = 0;
+          imported.forEach(sw => {
+            if (!state.savedColors.some(c => c.hex.toLowerCase() === sw.hex.toLowerCase())) {
+              state.savedColors.push(sw);
+              added++;
+            }
+          });
+          persistPalettes();
+          renderColorPalette();
+          syncSbpColorPanel();
+          showSwatchStatus(`Imported ${added} new swatch${added === 1 ? '' : 'es'} from ${file.name}.`);
+        } else {
+          showSwatchStatus(`No valid color swatches found in ${file.name}.`);
+        }
+        e.target.value = '';
+      };
+    }
+
+    sbpHsv = hexToHsv(state.color);
+    syncSbpColorPanel();
+
+    // Layer Palette & Margin Rules Controller
+    function syncMarginCheckboxes() {
+      const lockChk = document.getElementById('chkLockPanelsToMargin');
+      const drawMarginChk = document.getElementById('chkAllowDrawInMargin');
+      if (lockChk) lockChk.checked = !!state.lockPanelsToMargin;
+      if (drawMarginChk) drawMarginChk.checked = !!state.allowDrawInMargin;
+    }
+
+    function enforcePanelsInsideMargin() {
+      if (!state.lockPanelsToMargin) return;
+      const m = getMetrics();
+      const minX = m.bleedPx + m.marginPx;
+      const minY = m.bleedPx + m.marginPx;
+      const maxRight = m.bleedPx + m.trimW - m.marginPx;
+      const maxBottom = m.bleedPx + m.trimH - m.marginPx;
+      const availW = Math.max(40, maxRight - minX);
+      const availH = Math.max(40, maxBottom - minY);
+
+      state.panels.forEach(p => {
+        const oldX = p.x;
+        const oldY = p.y;
+        if (p.w > availW) p.w = availW;
+        if (p.h > availH) p.h = availH;
+        if (p.x < minX) p.x = minX;
+        if (p.y < minY) p.y = minY;
+        if (p.x + p.w > maxRight) p.x = Math.max(minX, maxRight - p.w);
+        if (p.y + p.h > maxBottom) p.y = Math.max(minY, maxBottom - p.h);
+        const dx = p.x - oldX;
+        const dy = p.y - oldY;
+        if (dx !== 0 || dy !== 0) {
+          p.strokes.forEach(st => {
+            if (st.points) st.points.forEach(pt => { pt.x += dx; pt.y += dy; });
+            if (st.x1 !== undefined) { st.x1 += dx; st.y1 += dy; st.x2 += dx; st.y2 += dy; }
+          });
+        }
+      });
+    }
+
+    const lockMarginEl = document.getElementById('chkLockPanelsToMargin');
+    if (lockMarginEl) {
+      lockMarginEl.onchange = e => {
+        state.lockPanelsToMargin = e.target.checked;
+        if (state.lockPanelsToMargin) {
+          pushHistory();
+          enforcePanelsInsideMargin();
+          saveCurrentPageToTimeline();
+          render();
+        }
+      };
+    }
+
+    const drawMarginEl = document.getElementById('chkAllowDrawInMargin');
+    if (drawMarginEl) {
+      drawMarginEl.onchange = e => {
+        state.allowDrawInMargin = e.target.checked;
+        render();
+      };
+    }
+
+    function renderLayerList() {
+      ensureDefaultLayers();
+      const listEl = document.getElementById('layerList');
+      const opSlider = document.getElementById('layerOpacitySlider');
+      const opVal = document.getElementById('layerOpacityVal');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      // Display top layer first (Photoshop / Storyboard Pro order)
+      const reversed = [...state.layers].map((l, idx) => ({ l, idx })).reverse();
+      reversed.forEach(({ l, idx }) => {
+        const row = document.createElement('div');
+        row.className = 'layer-row' + (l.id === state.activeLayerId ? ' active' : '');
+
+        const visBtn = document.createElement('button');
+        visBtn.type = 'button';
+        visBtn.className = 'layer-vis-btn' + (l.visible ? '' : ' hidden-layer');
+        visBtn.textContent = l.visible ? '👁' : '—';
+        visBtn.title = l.visible ? 'Hide layer' : 'Show layer';
+        visBtn.onclick = ev => {
+          ev.stopPropagation();
+          l.visible = !l.visible;
+          saveCurrentPageToTimeline();
+          renderLayerList();
+          render();
+        };
+        row.appendChild(visBtn);
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'layer-name';
+        nameSpan.textContent = l.name;
+        nameSpan.title = 'Double-click to rename layer';
+        nameSpan.ondblclick = ev => {
+          ev.stopPropagation();
+          const nextName = prompt('Rename layer:', l.name);
+          if (nextName && nextName.trim()) {
+            l.name = nextName.trim();
+            saveCurrentPageToTimeline();
+            renderLayerList();
+          }
+        };
+        row.appendChild(nameSpan);
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'layer-move-btn';
+        upBtn.textContent = '▲';
+        upBtn.title = 'Move layer up';
+        upBtn.onclick = ev => {
+          ev.stopPropagation();
+          if (idx < state.layers.length - 1) {
+            const tmp = state.layers[idx + 1];
+            state.layers[idx + 1] = state.layers[idx];
+            state.layers[idx] = tmp;
+            saveCurrentPageToTimeline();
+            renderLayerList();
+            render();
+          }
+        };
+        row.appendChild(upBtn);
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'layer-move-btn';
+        downBtn.textContent = '▼';
+        downBtn.title = 'Move layer down';
+        downBtn.onclick = ev => {
+          ev.stopPropagation();
+          if (idx > 0) {
+            const tmp = state.layers[idx - 1];
+            state.layers[idx - 1] = state.layers[idx];
+            state.layers[idx] = tmp;
+            saveCurrentPageToTimeline();
+            renderLayerList();
+            render();
+          }
+        };
+        row.appendChild(downBtn);
+
+        row.onclick = () => {
+          state.activeLayerId = l.id;
+          renderLayerList();
+        };
+
+        listEl.appendChild(row);
+      });
+
+      const activeLayer = state.layers.find(l => l.id === state.activeLayerId) || state.layers[0];
+      if (activeLayer && opSlider && opVal) {
+        opSlider.value = String(activeLayer.opacity !== undefined ? activeLayer.opacity : 100);
+        opVal.textContent = String(activeLayer.opacity !== undefined ? activeLayer.opacity : 100);
+      }
+    }
+
+    const layerOpSlider = document.getElementById('layerOpacitySlider');
+    if (layerOpSlider) {
+      layerOpSlider.oninput = e => {
+        const activeLayer = state.layers.find(l => l.id === state.activeLayerId);
+        if (!activeLayer) return;
+        activeLayer.opacity = Number(e.target.value);
+        document.getElementById('layerOpacityVal').textContent = String(activeLayer.opacity);
+        saveCurrentPageToTimeline();
+        render();
+      };
+    }
+
+    document.getElementById('btnAddLayer').onclick = () => {
+      ensureDefaultLayers();
+      pushHistory();
+      const newLayer = {
+        id: 'layer_' + uid(),
+        name: `Layer ${state.layers.length + 1}`,
+        visible: true,
+        opacity: 100
+      };
+      state.layers.push(newLayer);
+      state.activeLayerId = newLayer.id;
+      saveCurrentPageToTimeline();
+      renderLayerList();
+      render();
+    };
+
+    document.getElementById('btnDupLayer').onclick = () => {
+      ensureDefaultLayers();
+      const srcLayer = state.layers.find(l => l.id === state.activeLayerId);
+      if (!srcLayer) return;
+      pushHistory();
+      const copyLayer = {
+        id: 'layer_' + uid(),
+        name: srcLayer.name + ' Copy',
+        visible: srcLayer.visible,
+        opacity: srcLayer.opacity
+      };
+      state.layers.push(copyLayer);
+      state.panels.forEach(p => {
+        const dupStrokes = p.strokes
+          .filter(st => (st.layerId || state.layers[0].id) === srcLayer.id)
+          .map(st => ({ ...JSON.parse(JSON.stringify(st)), layerId: copyLayer.id }));
+        p.strokes.push(...dupStrokes);
+      });
+      state.activeLayerId = copyLayer.id;
+      saveCurrentPageToTimeline();
+      renderLayerList();
+      render();
+    };
+
+    document.getElementById('btnDelLayer').onclick = () => {
+      ensureDefaultLayers();
+      if (state.layers.length <= 1) return;
+      pushHistory();
+      const delId = state.activeLayerId;
+      state.layers = state.layers.filter(l => l.id !== delId);
+      state.panels.forEach(p => {
+        p.strokes = p.strokes.filter(st => (st.layerId || state.layers[0].id) !== delId);
+      });
+      state.marginStrokes = (state.marginStrokes || []).filter(st => (st.layerId || state.layers[0].id) !== delId);
+      state.activeLayerId = state.layers[state.layers.length - 1].id;
+      saveCurrentPageToTimeline();
+      renderLayerList();
+      render();
+    };
+
+    // Multi-Page Comic Timeline Controller
+    function saveCurrentPageToTimeline() {
+      ensureDefaultLayers();
+      const pageSnapshot = {
+        id: (state.pages[state.currentPageIndex] && state.pages[state.currentPageIndex].id) || ('pg_' + uid()),
+        panels: JSON.parse(JSON.stringify(state.panels)),
+        balloons: JSON.parse(JSON.stringify(state.balloons)),
+        layers: JSON.parse(JSON.stringify(state.layers)),
+        activeLayerId: state.activeLayerId,
+        marginStrokes: JSON.parse(JSON.stringify(state.marginStrokes || []))
+      };
+      if (!Array.isArray(state.pages)) state.pages = [];
+      if (state.pages.length === 0) {
+        state.pages.push(pageSnapshot);
+        state.currentPageIndex = 0;
+      } else {
+        state.pages[state.currentPageIndex] = pageSnapshot;
+      }
+      renderPageTimeline();
+    }
+
+    function loadPageFromTimeline(index, saveFirst = true) {
+      if (saveFirst && state.pages.length > 0) {
+        saveCurrentPageToTimeline();
+      }
+      if (!state.pages[index]) return;
+      state.currentPageIndex = index;
+      const pg = JSON.parse(JSON.stringify(state.pages[index]));
+      state.panels = pg.panels || [];
+      state.balloons = pg.balloons || [];
+      state.layers = (pg.layers && pg.layers.length) ? pg.layers : [
+        { id: 'layer_rough', name: 'Rough Blue', visible: true, opacity: 100 },
+        { id: 'layer_ink', name: 'Inks', visible: true, opacity: 100 }
+      ];
+      state.activeLayerId = pg.activeLayerId || state.layers[0].id;
+      state.marginStrokes = pg.marginStrokes || [];
+      state.selectedPanelId = state.panels[0]?.id || null;
+      state.selectedBalloonId = null;
+      state.selectedStrokeIndices = [];
+      state.bitmapSelection = null;
+      state.history = [];
+      state.redoStack = [];
+      renderLayerList();
+      renderPageTimeline();
+      syncUI();
+      render();
+    }
+
+    function renderPageTimeline() {
+      const strip = document.getElementById('pageCardsStrip');
+      const counter = document.getElementById('pageCounterLabel');
+      if (!strip) return;
+      strip.innerHTML = '';
+      const total = Math.max(1, state.pages.length);
+      if (counter) counter.textContent = `Page ${state.currentPageIndex + 1} / ${total}`;
+
+      state.pages.forEach((pg, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'page-card' + (idx === state.currentPageIndex ? ' active' : '');
+        const pCount = (pg.panels || []).length;
+        const bCount = (pg.balloons || []).length;
+        card.innerHTML = `<span class="page-card-title">Page ${idx + 1}</span><span class="page-card-meta">${pCount}p · ${bCount}b</span>`;
+        card.onclick = () => {
+          if (idx !== state.currentPageIndex) {
+            loadPageFromTimeline(idx, true);
+          }
+        };
+        strip.appendChild(card);
+      });
+    }
+
+    document.getElementById('btnPrevPage').onclick = () => {
+      if (state.currentPageIndex > 0) {
+        loadPageFromTimeline(state.currentPageIndex - 1, true);
+      }
+    };
+
+    document.getElementById('btnNextPage').onclick = () => {
+      if (state.currentPageIndex < state.pages.length - 1) {
+        loadPageFromTimeline(state.currentPageIndex + 1, true);
+      }
+    };
+
+    document.getElementById('btnAddComicPage').onclick = () => {
+      saveCurrentPageToTimeline();
+      const preset = document.getElementById('gridPreset').value || '4';
+      state.layers = [
+        { id: 'layer_rough', name: 'Rough Blue', visible: true, opacity: 100 },
+        { id: 'layer_ink', name: 'Inks', visible: true, opacity: 100 }
+      ];
+      state.activeLayerId = 'layer_rough';
+      state.balloons = [];
+      state.marginStrokes = [];
+      state.pages.push({
+        id: 'pg_' + uid(),
+        panels: [],
+        balloons: [],
+        layers: JSON.parse(JSON.stringify(state.layers)),
+        activeLayerId: 'layer_rough',
+        marginStrokes: []
+      });
+      state.currentPageIndex = state.pages.length - 1;
+      initGrid(preset);
+      renderLayerList();
+      renderPageTimeline();
+    };
+
+    document.getElementById('btnDupComicPage').onclick = () => {
+      saveCurrentPageToTimeline();
+      const clone = JSON.parse(JSON.stringify(state.pages[state.currentPageIndex]));
+      clone.id = 'pg_' + uid();
+      state.pages.splice(state.currentPageIndex + 1, 0, clone);
+      loadPageFromTimeline(state.currentPageIndex + 1, false);
+    };
+
+    document.getElementById('btnDelComicPage').onclick = () => {
+      if (state.pages.length <= 1) return;
+      state.pages.splice(state.currentPageIndex, 1);
+      const nextIdx = Math.max(0, state.currentPageIndex - 1);
+      loadPageFromTimeline(nextIdx, false);
+    };
+
+    window.addEventListener('keydown', e => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.key === 'PageUp') {
+        e.preventDefault();
+        if (state.currentPageIndex > 0) loadPageFromTimeline(state.currentPageIndex - 1, true);
+      } else if (e.key === 'PageDown') {
+        e.preventDefault();
+        if (state.currentPageIndex < state.pages.length - 1) loadPageFromTimeline(state.currentPageIndex + 1, true);
+      }
+    });
+
     // Boot
     loadPalettes();
     syncBrushSliders();
     renderBrushPalette();
     renderColorPalette();
+    syncMarginCheckboxes();
+    renderLayerList();
     applySidebarState();
     updateCanvasSize();
     initGrid('4');
