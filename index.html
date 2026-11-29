@@ -895,7 +895,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.15</span>
+        Comicwerx <span>v2.16</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1025,18 +1025,53 @@
           </div>
 
           <div>
+            <label>Brush Tip / Medium</label>
+            <select id="brushPresetType" style="width:100%;">
+              <option value="pencil">Graphite Pencil (Grain &amp; Taper)</option>
+              <option value="gpen">G-Pen / Comic Inker (Sharp Taper)</option>
+              <option value="soft">Soft Airbrush (Photoshop Radial Falloff)</option>
+              <option value="charcoal">Charcoal / Pastel (Heavy Tooth)</option>
+              <option value="marker">Chisel / Copic Marker (Translucent Build)</option>
+              <option value="flat">Dry Bristle / Flat Brush (Streaks)</option>
+              <option value="round">Hard Round (Clean Technical)</option>
+            </select>
+          </div>
+
+          <div>
             <label>Brush Size: <span id="brushSizeVal">3</span> px</label>
-            <input type="range" id="brushSize" min="1" max="60" value="3" />
+            <input type="range" id="brushSize" min="1" max="80" value="3" />
           </div>
 
           <div class="row">
             <div>
-              <label>Softness (Feather): <span id="brushSoftnessVal">0</span>%</label>
-              <input type="range" id="brushSoftness" min="0" max="100" value="0" />
-            </div>
-            <div>
               <label>Opacity: <span id="brushOpacityVal">100</span>%</label>
               <input type="range" id="brushOpacity" min="5" max="100" value="100" />
+            </div>
+            <div>
+              <label>Flow (Build-up): <span id="brushFlowVal">85</span>%</label>
+              <input type="range" id="brushFlow" min="5" max="100" value="85" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Hardness: <span id="brushHardnessVal">75</span>%</label>
+              <input type="range" id="brushHardness" min="0" max="100" value="75" />
+            </div>
+            <div>
+              <label>Grain / Tooth: <span id="brushGrainVal">35</span>%</label>
+              <input type="range" id="brushGrain" min="0" max="100" value="35" />
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Taper / Pressure: <span id="brushTaperVal">65</span>%</label>
+              <input type="range" id="brushTaper" min="0" max="100" value="65" />
+            </div>
+            <div>
+              <label>Spacing: <span id="brushSpacingVal">10</span>%</label>
+              <input type="range" id="brushSpacing" min="3" max="50" value="10" />
             </div>
           </div>
 
@@ -1410,11 +1445,16 @@
       bitmapSelection: null,
       tool: 'pencil',
       color: '#4da6ff',
+      brushType: 'pencil',
       brushSize: 3,
-      brushSoftness: 0,
+      brushSoftness: 25,
+      brushHardness: 75,
       brushOpacity: 100,
+      brushFlow: 85,
+      brushGrain: 35,
+      brushTaper: 65,
       brushTipDataUrl: null,
-      brushSpacing: 0.12,
+      brushSpacing: 0.10,
       brushTab: 'sbp',
       savedBrushes: [],
       savedColors: [],
@@ -2420,28 +2460,21 @@
     }
 
     const DEFAULT_BRUSHES = [
-      { id: 'sbp_05', name: '0.5', size: 1, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_075', name: '0.75', size: 1, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_1', name: '1', size: 1, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_2', name: '2', size: 2, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_3', name: '3', size: 3, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_4', name: '4', size: 4, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_5', name: '5', size: 5, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_6', name: '6', size: 6, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_7', name: '7', size: 7, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_8', name: '8', size: 8, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_10', name: '10', size: 10, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_12', name: '12', size: 12, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_15', name: '15', size: 15, softness: 0, opacity: 100, source: 'sbp' },
-      { id: 'sbp_20', name: '20', size: 20, softness: 10, opacity: 100, source: 'sbp' },
-      { id: 'sbp_25', name: '25', size: 25, softness: 15, opacity: 100, source: 'sbp' },
-      { id: 'sbp_30', name: '30', size: 30, softness: 20, opacity: 100, source: 'sbp' },
-      { id: 'sbp_35', name: '35', size: 35, softness: 25, opacity: 100, source: 'sbp' },
-      { id: 'sbp_40', name: '40', size: 40, softness: 30, opacity: 100, source: 'sbp' },
-      { id: 'psd_1', name: 'PSD 8', size: 8, softness: 0, opacity: 100, source: 'psd' },
-      { id: 'psd_2', name: 'PSD 24', size: 24, softness: 85, opacity: 35, source: 'psd' },
-      { id: 'krita_1', name: 'Krita 4', size: 4, softness: 0, opacity: 100, source: 'krita' },
-      { id: 'krita_2', name: 'Krita 14', size: 14, softness: 35, opacity: 80, source: 'krita' }
+      { id: 'sbp_05', name: '0.5', brushType: 'pencil', size: 1, hardness: 80, opacity: 90, flow: 80, grain: 35, taper: 70, spacing: 0.08, source: 'sbp' },
+      { id: 'sbp_1', name: '1', brushType: 'pencil', size: 2, hardness: 75, opacity: 95, flow: 85, grain: 40, taper: 75, spacing: 0.08, source: 'sbp' },
+      { id: 'sbp_2', name: '2', brushType: 'pencil', size: 3, hardness: 70, opacity: 95, flow: 85, grain: 42, taper: 75, spacing: 0.09, source: 'sbp' },
+      { id: 'sbp_3', name: '3', brushType: 'gpen', size: 4, hardness: 95, opacity: 100, flow: 100, grain: 0, taper: 85, spacing: 0.06, source: 'sbp' },
+      { id: 'sbp_5', name: '5', brushType: 'gpen', size: 6, hardness: 95, opacity: 100, flow: 100, grain: 0, taper: 85, spacing: 0.06, source: 'sbp' },
+      { id: 'sbp_8', name: '8', brushType: 'charcoal', size: 10, hardness: 45, opacity: 90, flow: 75, grain: 75, taper: 55, spacing: 0.12, source: 'sbp' },
+      { id: 'sbp_12', name: '12', brushType: 'marker', size: 14, hardness: 85, opacity: 55, flow: 45, grain: 10, taper: 20, spacing: 0.08, source: 'sbp' },
+      { id: 'sbp_18', name: '18', brushType: 'flat', size: 20, hardness: 80, opacity: 95, flow: 85, grain: 30, taper: 60, spacing: 0.09, source: 'sbp' },
+      { id: 'sbp_25', name: '25', brushType: 'soft', size: 28, hardness: 10, opacity: 65, flow: 35, grain: 10, taper: 30, spacing: 0.10, source: 'sbp' },
+      { id: 'sbp_40', name: '40', brushType: 'soft', size: 45, hardness: 0, opacity: 50, flow: 25, grain: 15, taper: 20, spacing: 0.12, source: 'sbp' },
+      { id: 'psd_1', name: 'PSD Hard 6', brushType: 'round', size: 6, hardness: 95, opacity: 100, flow: 100, grain: 0, taper: 65, spacing: 0.07, source: 'psd' },
+      { id: 'psd_2', name: 'PSD Soft 30', brushType: 'soft', size: 30, hardness: 5, opacity: 70, flow: 30, grain: 8, taper: 35, spacing: 0.10, source: 'psd' },
+      { id: 'psd_3', name: 'PSD Grain 16', brushType: 'charcoal', size: 16, hardness: 50, opacity: 92, flow: 70, grain: 80, taper: 50, spacing: 0.12, source: 'psd' },
+      { id: 'krita_1', name: 'Krita Ink 5', brushType: 'gpen', size: 5, hardness: 98, opacity: 100, flow: 100, grain: 0, taper: 90, spacing: 0.06, source: 'krita' },
+      { id: 'krita_2', name: 'Krita Pastel 18', brushType: 'charcoal', size: 18, hardness: 40, opacity: 88, flow: 65, grain: 85, taper: 45, spacing: 0.13, source: 'krita' }
     ];
 
     const DEFAULT_COLORS = [
@@ -2475,19 +2508,38 @@
     }
 
     function syncBrushSliders() {
+      const typeSel = document.getElementById('brushPresetType');
       const sSlider = document.getElementById('brushSize');
       const sVal = document.getElementById('brushSizeVal');
-      const softSlider = document.getElementById('brushSoftness');
-      const softVal = document.getElementById('brushSoftnessVal');
       const opSlider = document.getElementById('brushOpacity');
       const opVal = document.getElementById('brushOpacityVal');
+      const flowSlider = document.getElementById('brushFlow');
+      const flowVal = document.getElementById('brushFlowVal');
+      const hardSlider = document.getElementById('brushHardness');
+      const hardVal = document.getElementById('brushHardnessVal');
+      const grainSlider = document.getElementById('brushGrain');
+      const grainVal = document.getElementById('brushGrainVal');
+      const taperSlider = document.getElementById('brushTaper');
+      const taperVal = document.getElementById('brushTaperVal');
+      const spSlider = document.getElementById('brushSpacing');
+      const spVal = document.getElementById('brushSpacingVal');
 
+      if (typeSel) typeSel.value = state.brushType || 'pencil';
       if (sSlider) sSlider.value = String(state.brushSize);
       if (sVal) sVal.textContent = String(state.brushSize);
-      if (softSlider) softSlider.value = String(state.brushSoftness);
-      if (softVal) softVal.textContent = String(state.brushSoftness);
       if (opSlider) opSlider.value = String(state.brushOpacity);
       if (opVal) opVal.textContent = String(state.brushOpacity);
+      if (flowSlider) flowSlider.value = String(state.brushFlow);
+      if (flowVal) flowVal.textContent = String(state.brushFlow);
+      if (hardSlider) hardSlider.value = String(state.brushHardness);
+      if (hardVal) hardVal.textContent = String(state.brushHardness);
+      if (grainSlider) grainSlider.value = String(state.brushGrain);
+      if (grainVal) grainVal.textContent = String(state.brushGrain);
+      if (taperSlider) taperSlider.value = String(state.brushTaper);
+      if (taperVal) taperVal.textContent = String(state.brushTaper);
+      const spPct = Math.round((state.brushSpacing || 0.10) * 100);
+      if (spSlider) spSlider.value = String(spPct);
+      if (spVal) spVal.textContent = String(spPct);
     }
 
     const BRUSH_TAB_LABELS = {
@@ -2578,11 +2630,16 @@
         cell.appendChild(lbl);
 
         cell.onclick = () => {
+          state.brushType = bp.brushType || (bp.softness > 40 ? 'soft' : 'pencil');
           state.brushSize = bp.size;
-          state.brushSoftness = bp.softness || 0;
+          state.brushHardness = bp.hardness !== undefined ? bp.hardness : Math.max(0, 100 - (bp.softness || 0));
+          state.brushSoftness = 100 - state.brushHardness;
           state.brushOpacity = bp.opacity || 100;
+          state.brushFlow = bp.flow !== undefined ? bp.flow : 85;
+          state.brushGrain = bp.grain !== undefined ? bp.grain : (state.brushType === 'pencil' ? 35 : 0);
+          state.brushTaper = bp.taper !== undefined ? bp.taper : 65;
           state.brushTipDataUrl = bp.tipDataUrl || null;
-          state.brushSpacing = bp.spacing || 0.12;
+          state.brushSpacing = bp.spacing || 0.10;
           syncBrushSliders();
           renderBrushPalette();
           setInteractionMode('sketch');
@@ -2929,84 +2986,308 @@
       ctx.restore();
     }
 
+    // Procedural Photoshop / SketchBook Pro Stamp Generator & Cache
+    const proceduralStampCache = new Map();
+
+    function hashNoise2D(x, y) {
+      const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+
+    function getProceduralBrushStamp(brushType, color, hardness, grain) {
+      const hBucket = Math.round((hardness ?? 75) / 5) * 5;
+      const gBucket = Math.round((grain ?? 0) / 5) * 5;
+      const type = brushType || 'pencil';
+      const key = `${type}|${color}|${hBucket}|${gBucket}`;
+      if (proceduralStampCache.has(key)) return proceduralStampCache.get(key);
+
+      const dim = 96;
+      const c = document.createElement('canvas');
+      c.width = dim;
+      c.height = dim;
+      const cx = c.getContext('2d');
+
+      // Parse RGB from hex
+      const clean = (color || '#111827').replace('#', '');
+      const r = parseInt(clean.slice(0, 2), 16) || 0;
+      const g = parseInt(clean.slice(2, 4), 16) || 0;
+      const b = parseInt(clean.slice(4, 6), 16) || 0;
+
+      const img = cx.createImageData(dim, dim);
+      const data = img.data;
+      const half = dim / 2;
+      const hardNorm = Math.max(0.02, Math.min(0.99, hBucket / 100));
+      const grainNorm = Math.max(0, Math.min(1, gBucket / 100));
+
+      for (let py = 0; py < dim; py++) {
+        for (let px = 0; px < dim; px++) {
+          let nx = (px - half + 0.5) / half;
+          let ny = (py - half + 0.5) / half;
+
+          // Shape distortion per medium
+          if (type === 'marker') {
+            // Chisel tip (angled 30 deg, squashed aspect)
+            const ang = -0.52;
+            const rx = nx * Math.cos(ang) - ny * Math.sin(ang);
+            const ry = nx * Math.sin(ang) + ny * Math.cos(ang);
+            nx = rx * 0.95;
+            ny = ry * 2.15;
+          } else if (type === 'flat') {
+            // Dry flat bristle brush
+            ny *= 2.4;
+          }
+
+          const dist = Math.hypot(nx, ny);
+          if (dist > 1.0) continue;
+
+          // Radial hardness falloff (Photoshop style)
+          let alpha = 1.0;
+          if (type === 'soft') {
+            // Smooth Gaussian-like airbrush falloff
+            const t = Math.max(0, 1 - dist);
+            alpha = Math.pow(t, 2.2 - hardNorm * 1.4);
+          } else if (dist > hardNorm) {
+            const t = (1.0 - dist) / Math.max(0.001, 1.0 - hardNorm);
+            alpha = t * t * (3 - 2 * t);
+          }
+
+          // Paper tooth & bristle texture modulation
+          if (type === 'flat') {
+            const bristle = 0.45 + 0.55 * Math.sin(py * 1.65 + hashNoise2D(px, py) * 2.2);
+            alpha *= Math.max(0.08, bristle);
+          }
+
+          if (grainNorm > 0) {
+            const coarse = hashNoise2D(Math.floor(px / 2), Math.floor(py / 2));
+            const fine = hashNoise2D(px, py);
+            const tooth = coarse * 0.65 + fine * 0.35;
+            if (type === 'charcoal') {
+              // High-contrast dry charcoal tooth
+              const threshold = grainNorm * 0.68;
+              alpha *= tooth < threshold ? (tooth / Math.max(0.05, threshold)) * 0.18 : 1.0;
+            } else if (type === 'pencil') {
+              // Graphite paper grain
+              alpha *= (1.0 - grainNorm * 0.65) + grainNorm * 0.65 * tooth;
+            } else {
+              alpha *= (1.0 - grainNorm * 0.45) + grainNorm * 0.45 * tooth;
+            }
+          }
+
+          const idx = (py * dim + px) * 4;
+          data[idx] = r;
+          data[idx + 1] = g;
+          data[idx + 2] = b;
+          data[idx + 3] = Math.max(0, Math.min(255, Math.round(alpha * 255)));
+        }
+      }
+
+      cx.putImageData(img, 0, 0);
+      proceduralStampCache.set(key, c);
+      return c;
+    }
+
+    // Offscreen stroke accumulator canvas so Flow + Opacity blend like Photoshop / SketchBook Pro
+    let strokeTempCanvas = null;
+    let strokeTempCtx = null;
+
+    function getStrokeTempBuffer(w, h) {
+      if (!strokeTempCanvas) {
+        strokeTempCanvas = document.createElement('canvas');
+        strokeTempCtx = strokeTempCanvas.getContext('2d');
+      }
+      if (strokeTempCanvas.width !== w || strokeTempCanvas.height !== h) {
+        strokeTempCanvas.width = w;
+        strokeTempCanvas.height = h;
+      } else {
+        strokeTempCtx.clearRect(0, 0, w, h);
+      }
+      return { canvas: strokeTempCanvas, ctx: strokeTempCtx };
+    }
+
+    function computePointWidths(points, baseSize, taperAmt, brushType) {
+      const n = points.length;
+      if (n === 0) return [];
+      const taper = Math.max(0, Math.min(1, (taperAmt ?? 65) / 100));
+      const cumDist = [0];
+      for (let i = 1; i < n; i++) {
+        cumDist.push(cumDist[i - 1] + Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y));
+      }
+      const totalLen = cumDist[n - 1] || 1;
+      const taperLen = Math.min(totalLen * 0.35, Math.max(18, baseSize * 3.2));
+
+      return points.map((pt, i) => {
+        // Real stylus pressure if available (0..1), otherwise velocity + end-taper simulation
+        const hasRealPressure = typeof pt.pressure === 'number' && pt.pressure > 0 && pt.pressure !== 0.5;
+        let dyn = 1.0;
+
+        if (hasRealPressure) {
+          dyn = 0.15 + 0.85 * Math.pow(pt.pressure, 0.85);
+        } else {
+          // Velocity factor: faster movement -> slightly thinner line (SketchBook Pro feel)
+          let speedFactor = 1.0;
+          if (i > 0) {
+            const d = Math.hypot(pt.x - points[i - 1].x, pt.y - points[i - 1].y);
+            const normSpeed = Math.min(1, d / 26);
+            speedFactor = 1.0 - normSpeed * (brushType === 'gpen' ? 0.42 : 0.25);
+          }
+
+          // Smooth entry and exit stroke taper
+          const dStart = cumDist[i];
+          const dEnd = totalLen - cumDist[i];
+          let endFactor = 1.0;
+          if (taper > 0.02 && totalLen > 4) {
+            const sRatio = Math.min(1, dStart / taperLen);
+            const eRatio = Math.min(1, dEnd / taperLen);
+            const minTip = brushType === 'gpen' ? 0.06 : 0.22;
+            const entry = minTip + (1 - minTip) * Math.sin((sRatio * Math.PI) / 2);
+            const exit = minTip + (1 - minTip) * Math.sin((eRatio * Math.PI) / 2);
+            const rawTaper = Math.min(entry, exit);
+            endFactor = (1 - taper) + taper * rawTaper;
+          }
+          dyn = speedFactor * endFactor;
+        }
+        return Math.max(0.6, baseSize * dyn);
+      });
+    }
+
     function drawStroke(st, targetCtx = ctx, offsetX = 0, offsetY = 0, isBitmapLayer = false) {
       if (!isBitmapLayer && state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
-      targetCtx.save();
-      if (offsetX !== 0 || offsetY !== 0) {
-        targetCtx.translate(offsetX, offsetY);
-      }
       const strokeColor = st.tool === 'eraser' ? '#ffffff' : st.color;
       const opacity = (st.opacity !== undefined ? st.opacity : 100) / 100;
-      const softness = st.softness || 0;
+      const flow = (st.flow !== undefined ? st.flow : 85) / 100;
+      const hardness = st.hardness !== undefined ? st.hardness : Math.max(0, 100 - (st.softness || 0));
+      const grain = st.grain !== undefined ? st.grain : 0;
+      const taper = st.taper !== undefined ? st.taper : 65;
+      const brushType = st.brushType || (st.softness > 40 ? 'soft' : 'pencil');
 
+      // Geometric shapes (line, box, oval)
+      if (st.tool === 'line' || st.tool === 'box' || st.tool === 'oval') {
+        targetCtx.save();
+        if (offsetX !== 0 || offsetY !== 0) targetCtx.translate(offsetX, offsetY);
+        if (isBitmapLayer && st.tool === 'eraser') targetCtx.globalCompositeOperation = 'destination-out';
+        targetCtx.globalAlpha = opacity;
+        targetCtx.strokeStyle = strokeColor;
+        targetCtx.lineWidth = st.size;
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        if (hardness < 60) {
+          targetCtx.shadowColor = strokeColor;
+          targetCtx.shadowBlur = (st.size * ((100 - hardness) / 100)) * 0.6;
+        }
+        if (st.tool === 'line') {
+          targetCtx.beginPath();
+          targetCtx.moveTo(st.x1, st.y1);
+          targetCtx.lineTo(st.x2, st.y2);
+          targetCtx.stroke();
+        } else if (st.tool === 'box') {
+          targetCtx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
+        } else if (st.tool === 'oval') {
+          const cx = (st.x1 + st.x2) / 2;
+          const cy = (st.y1 + st.y2) / 2;
+          const rx = Math.abs(st.x2 - st.x1) / 2;
+          const ry = Math.abs(st.y2 - st.y1) / 2;
+          targetCtx.beginPath();
+          targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+        return;
+      }
+
+      if (!st.points || st.points.length === 0) return;
+
+      // Determine stamp source (imported custom tip OR procedural natural-media stamp)
+      let stampImg = null;
+      if (st.tipDataUrl && !(isBitmapLayer && st.tool === 'eraser')) {
+        const tipEntry = getTipCanvas(st.tipDataUrl, strokeColor, st.tool);
+        if (tipEntry && tipEntry.ready && tipEntry.tinted) {
+          stampImg = tipEntry.tinted;
+        }
+      }
+      if (!stampImg) {
+        const effType = st.tool === 'eraser' ? 'round' : brushType;
+        const effGrain = st.tool === 'eraser' ? 0 : grain;
+        stampImg = getProceduralBrushStamp(effType, strokeColor, hardness, effGrain);
+      }
+
+      const widths = computePointWidths(st.points, st.size, taper, brushType);
+      const spacingRatio = Math.max(0.03, st.spacing || 0.10);
+
+      // Composite into offscreen stroke buffer first so Flow builds up smoothly while overall stroke Opacity stays uniform (Photoshop / SketchBook Pro model)
+      const bufW = targetCtx.canvas.width;
+      const bufH = targetCtx.canvas.height;
+      const temp = getStrokeTempBuffer(bufW, bufH);
+      const bctx = temp.ctx;
+
+      bctx.save();
+      if (offsetX !== 0 || offsetY !== 0) {
+        bctx.translate(offsetX, offsetY);
+      }
+
+      // Per-stamp flow alpha calibrated so dense spacing builds naturally without harsh banding
+      const stampAlpha = Math.max(0.04, Math.min(1.0, flow * (brushType === 'soft' ? 0.32 : brushType === 'marker' ? 0.45 : 0.78)));
+      bctx.globalAlpha = stampAlpha;
+
+      const drawStampAt = (x, y, sz, angleRad, seedIdx) => {
+        const half = sz / 2;
+        if (brushType === 'charcoal' || brushType === 'pencil') {
+          // Subtle grain angle jitter per stamp for organic paper tooth
+          const jitterAng = (hashNoise2D(seedIdx, x * 0.1) - 0.5) * 1.4;
+          bctx.save();
+          bctx.translate(x, y);
+          bctx.rotate(jitterAng);
+          bctx.drawImage(stampImg, -half, -half, sz, sz);
+          bctx.restore();
+        } else if (brushType === 'flat') {
+          bctx.save();
+          bctx.translate(x, y);
+          bctx.rotate(angleRad);
+          bctx.drawImage(stampImg, -half, -half, sz, sz);
+          bctx.restore();
+        } else {
+          bctx.drawImage(stampImg, x - half, y - half, sz, sz);
+        }
+      };
+
+      // First dab
+      drawStampAt(st.points[0].x, st.points[0].y, widths[0], 0, 1);
+
+      let carry = 0;
+      let stampCounter = 2;
+      for (let i = 1; i < st.points.length; i++) {
+        const p0 = st.points[i - 1];
+        const p1 = st.points[i];
+        const w0 = widths[i - 1];
+        const w1 = widths[i];
+        const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+        if (segLen <= 0.01) continue;
+        const segAngle = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+
+        let dist = Math.max(0.75, w0 * spacingRatio) - carry;
+        while (dist <= segLen) {
+          const t = dist / segLen;
+          const sx = p0.x + (p1.x - p0.x) * t;
+          const sy = p0.y + (p1.y - p0.y) * t;
+          const sw = w0 + (w1 - w0) * t;
+          drawStampAt(sx, sy, sw, segAngle, stampCounter++);
+          const step = Math.max(0.75, sw * spacingRatio);
+          dist += step;
+        }
+        const lastStep = Math.max(0.75, w1 * spacingRatio);
+        carry = segLen - (dist - lastStep);
+        if (carry < 0) carry = 0;
+      }
+      bctx.restore();
+
+      // Blit completed stroke buffer onto targetCtx with stroke Opacity
+      targetCtx.save();
       if (isBitmapLayer && st.tool === 'eraser') {
         targetCtx.globalCompositeOperation = 'destination-out';
+      } else if (brushType === 'marker' && st.tool !== 'eraser') {
+        targetCtx.globalCompositeOperation = 'multiply';
       }
       targetCtx.globalAlpha = opacity;
-      targetCtx.strokeStyle = strokeColor;
-      targetCtx.lineWidth = st.size;
-      targetCtx.lineCap = 'round';
-      targetCtx.lineJoin = 'round';
-
-      if (softness > 0) {
-        const blurPx = (st.size * (softness / 100)) * 0.9 + (softness / 20);
-        targetCtx.shadowColor = strokeColor;
-        targetCtx.shadowBlur = blurPx;
-      }
-
-      if (st.tool === 'pencil' || st.tool === 'eraser') {
-        if (!st.points || st.points.length === 0) {
-          targetCtx.restore();
-          return;
-        }
-        if (st.tipDataUrl && !(isBitmapLayer && st.tool === 'eraser')) {
-          const tipEntry = getTipCanvas(st.tipDataUrl, strokeColor, st.tool);
-          if (tipEntry && tipEntry.ready && tipEntry.tinted) {
-            const step = Math.max(1.5, st.size * (st.spacing || 0.12));
-            const half = st.size / 2;
-            let carry = 0;
-            targetCtx.drawImage(tipEntry.tinted, st.points[0].x - half, st.points[0].y - half, st.size, st.size);
-            for (let i = 1; i < st.points.length; i++) {
-              const p0 = st.points[i - 1];
-              const p1 = st.points[i];
-              const segLen = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-              if (segLen <= 0) continue;
-              let dist = step - carry;
-              while (dist <= segLen) {
-                const t = dist / segLen;
-                const sx = p0.x + (p1.x - p0.x) * t;
-                const sy = p0.y + (p1.y - p0.y) * t;
-                targetCtx.drawImage(tipEntry.tinted, sx - half, sy - half, st.size, st.size);
-                dist += step;
-              }
-              carry = segLen - (dist - step);
-            }
-            targetCtx.restore();
-            return;
-          }
-        }
-        targetCtx.beginPath();
-        targetCtx.moveTo(st.points[0].x, st.points[0].y);
-        for (let i = 1; i < st.points.length; i++) {
-          targetCtx.lineTo(st.points[i].x, st.points[i].y);
-        }
-        targetCtx.stroke();
-      } else if (st.tool === 'line') {
-        targetCtx.beginPath();
-        targetCtx.moveTo(st.x1, st.y1);
-        targetCtx.lineTo(st.x2, st.y2);
-        targetCtx.stroke();
-      } else if (st.tool === 'box') {
-        targetCtx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
-      } else if (st.tool === 'oval') {
-        const cx = (st.x1 + st.x2) / 2;
-        const cy = (st.y1 + st.y2) / 2;
-        const rx = Math.abs(st.x2 - st.x1) / 2;
-        const ry = Math.abs(st.y2 - st.y1) / 2;
-        targetCtx.beginPath();
-        targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-        targetCtx.stroke();
-      }
+      targetCtx.drawImage(temp.canvas, 0, 0);
       targetCtx.restore();
     }
 
@@ -3681,17 +3962,23 @@
         state.selectedStrokeIndices = [];
         syncUI();
         pushHistory();
+        const initPressure1 = (typeof e.pressure === 'number' && e.pointerType === 'pen') ? e.pressure : 0.5;
         activeStroke = {
           panelId: hitPanel.id,
           layerId: state.activeLayerId,
           tool: state.tool,
+          brushType: state.brushType,
           color: state.color,
           size: state.brushSize,
-          softness: state.brushSoftness,
+          hardness: state.brushHardness,
+          softness: 100 - state.brushHardness,
           opacity: state.brushOpacity,
+          flow: state.brushFlow,
+          grain: state.brushGrain,
+          taper: state.brushTaper,
           tipDataUrl: state.brushTipDataUrl,
           spacing: state.brushSpacing,
-          points: [{ x: pos.x, y: pos.y }],
+          points: [{ x: pos.x, y: pos.y, pressure: initPressure1 }],
           x1: pos.x,
           y1: pos.y,
           x2: pos.x,
@@ -3705,17 +3992,23 @@
           ensureDefaultLayers();
           syncUI();
           pushHistory();
+          const initPressure2 = (typeof e.pressure === 'number' && e.pointerType === 'pen') ? e.pressure : 0.5;
           activeStroke = {
             panelId: '__margin__',
             layerId: state.activeLayerId,
             tool: state.tool,
+            brushType: state.brushType,
             color: state.color,
             size: state.brushSize,
-            softness: state.brushSoftness,
+            hardness: state.brushHardness,
+            softness: 100 - state.brushHardness,
             opacity: state.brushOpacity,
+            flow: state.brushFlow,
+            grain: state.brushGrain,
+            taper: state.brushTaper,
             tipDataUrl: state.brushTipDataUrl,
             spacing: state.brushSpacing,
-            points: [{ x: pos.x, y: pos.y }],
+            points: [{ x: pos.x, y: pos.y, pressure: initPressure2 }],
             x1: pos.x,
             y1: pos.y,
             x2: pos.x,
@@ -3889,7 +4182,8 @@
             activeStroke.x2 = pos.x;
             activeStroke.y2 = pos.y;
           } else {
-            activeStroke.points.push({ x: pos.x, y: pos.y });
+            const movePressure = (typeof e.pressure === 'number' && e.pointerType === 'pen') ? e.pressure : 0.5;
+            activeStroke.points.push({ x: pos.x, y: pos.y, pressure: movePressure });
           }
         } else {
           activeStroke.x2 = pos.x;
@@ -3944,13 +4238,32 @@
       dragging = null;
     }
 
-    canvas.addEventListener('mousedown', handleCanvasStart);
-    window.addEventListener('mousemove', handleCanvasMove);
-    window.addEventListener('mouseup', handleCanvasEnd);
+    if (window.PointerEvent) {
+      canvas.addEventListener('pointerdown', e => {
+        if (!e.isPrimary) return;
+        handleCanvasStart(e);
+      });
+      window.addEventListener('pointermove', e => {
+        if (!e.isPrimary) return;
+        handleCanvasMove(e);
+      });
+      window.addEventListener('pointerup', e => {
+        if (!e.isPrimary) return;
+        handleCanvasEnd(e);
+      });
+      window.addEventListener('pointercancel', e => {
+        if (!e.isPrimary) return;
+        handleCanvasEnd(e);
+      });
+    } else {
+      canvas.addEventListener('mousedown', handleCanvasStart);
+      window.addEventListener('mousemove', handleCanvasMove);
+      window.addEventListener('mouseup', handleCanvasEnd);
 
-    canvas.addEventListener('touchstart', handleCanvasStart, { passive: false });
-    window.addEventListener('touchmove', handleCanvasMove, { passive: false });
-    window.addEventListener('touchend', handleCanvasEnd);
+      canvas.addEventListener('touchstart', handleCanvasStart, { passive: false });
+      window.addEventListener('touchmove', handleCanvasMove, { passive: false });
+      window.addEventListener('touchend', handleCanvasEnd);
+    }
 
     // Right-Click Context Menu
     const contextMenu = document.getElementById('contextMenu');
@@ -4454,20 +4767,68 @@
       renderColorPalette();
       syncSbpColorPanel();
     };
+    const BRUSH_MEDIUM_DEFAULTS = {
+      pencil:   { hardness: 75, flow: 85, grain: 40, taper: 75, spacing: 0.09 },
+      gpen:     { hardness: 96, flow: 100, grain: 0, taper: 88, spacing: 0.06 },
+      soft:     { hardness: 8,  flow: 32, grain: 8,  taper: 30, spacing: 0.10 },
+      charcoal: { hardness: 45, flow: 72, grain: 80, taper: 50, spacing: 0.12 },
+      marker:   { hardness: 85, flow: 45, grain: 10, taper: 20, spacing: 0.08 },
+      flat:     { hardness: 80, flow: 85, grain: 30, taper: 60, spacing: 0.09 },
+      round:    { hardness: 95, flow: 100, grain: 0, taper: 55, spacing: 0.07 }
+    };
+
+    const brushTypeSel = document.getElementById('brushPresetType');
+    if (brushTypeSel) {
+      brushTypeSel.onchange = e => {
+        const t = e.target.value;
+        state.brushType = t;
+        state.brushTipDataUrl = null;
+        const defs = BRUSH_MEDIUM_DEFAULTS[t];
+        if (defs) {
+          state.brushHardness = defs.hardness;
+          state.brushSoftness = 100 - defs.hardness;
+          state.brushFlow = defs.flow;
+          state.brushGrain = defs.grain;
+          state.brushTaper = defs.taper;
+          state.brushSpacing = defs.spacing;
+        }
+        syncBrushSliders();
+        setInteractionMode('sketch');
+      };
+    }
+
     document.getElementById('brushSize').oninput = e => {
       state.brushSize = Number(e.target.value);
       document.getElementById('brushSizeVal').textContent = state.brushSize;
       renderBrushPalette();
     };
-    document.getElementById('brushSoftness').oninput = e => {
-      state.brushSoftness = Number(e.target.value);
-      document.getElementById('brushSoftnessVal').textContent = state.brushSoftness;
-      renderBrushPalette();
-    };
     document.getElementById('brushOpacity').oninput = e => {
       state.brushOpacity = Number(e.target.value);
       document.getElementById('brushOpacityVal').textContent = state.brushOpacity;
+      syncSbpColorPanel();
       renderBrushPalette();
+    };
+    document.getElementById('brushFlow').oninput = e => {
+      state.brushFlow = Number(e.target.value);
+      document.getElementById('brushFlowVal').textContent = state.brushFlow;
+    };
+    document.getElementById('brushHardness').oninput = e => {
+      state.brushHardness = Number(e.target.value);
+      state.brushSoftness = 100 - state.brushHardness;
+      document.getElementById('brushHardnessVal').textContent = state.brushHardness;
+    };
+    document.getElementById('brushGrain').oninput = e => {
+      state.brushGrain = Number(e.target.value);
+      document.getElementById('brushGrainVal').textContent = state.brushGrain;
+    };
+    document.getElementById('brushTaper').oninput = e => {
+      state.brushTaper = Number(e.target.value);
+      document.getElementById('brushTaperVal').textContent = state.brushTaper;
+    };
+    document.getElementById('brushSpacing').oninput = e => {
+      const pct = Number(e.target.value);
+      state.brushSpacing = pct / 100;
+      document.getElementById('brushSpacingVal').textContent = pct;
     };
 
     document.getElementById('btnImportBrushes').onclick = () => {
@@ -4488,12 +4849,17 @@
       state.savedBrushes.push({
         id: uid(),
         name: label.trim() || defaultName,
+        brushType: state.brushType,
         size: state.brushSize,
+        hardness: state.brushHardness,
         softness: state.brushSoftness,
         opacity: state.brushOpacity,
+        flow: state.brushFlow,
+        grain: state.brushGrain,
+        taper: state.brushTaper,
         tipDataUrl: state.brushTipDataUrl,
         spacing: state.brushSpacing,
-        source: state.brushTab || 'custom'
+        source: state.brushTab || 'sbp'
       });
       persistPalettes();
       renderBrushPalette();
