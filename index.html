@@ -168,6 +168,60 @@
     button.danger { color: #fca5a5; border-color: #7f1d1d; }
     button.danger:hover { background: #7f1d1d; color: #fff; }
 
+    .dock-toolbar {
+      min-height: 38px;
+      background: #171a20;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 4px 10px;
+      gap: 6px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      flex-shrink: 0;
+      z-index: 28;
+    }
+    .tb-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tb-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .tb-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .dock-toolbar button {
+      padding: 3px 8px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+    .dock-toolbar input[type="range"] {
+      width: 72px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .dock-toolbar input[type="color"] {
+      width: 24px;
+      height: 22px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+    }
+
     .workspace {
       flex: 1;
       display: flex;
@@ -895,7 +949,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.20</span>
+        Comicwerx <span>v2.22</span>
       </div>
 
       <!-- FILE MENU -->
@@ -982,6 +1036,63 @@
       <button class="primary" id="btnExportPng">Export PNG</button>
     </div>
   </header>
+
+  <!-- PROPER TOOL BAR -->
+  <div class="dock-toolbar" id="properToolbar" role="toolbar" aria-label="Comicwerx Drawing and Layout Toolbar">
+    <div class="tb-group">
+      <span class="tb-label">Mode</span>
+      <button type="button" id="tbModeSketch" class="active" title="Draw Mode">Draw</button>
+      <button type="button" id="tbModeTransformArt" title="Select Art Mode">Select Art</button>
+      <button type="button" id="tbModeSelect" title="Panels Mode">Panels</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Tool</span>
+      <button type="button" class="tb-tool-btn active" data-tbtool="pencil" title="Brush">Brush</button>
+      <button type="button" class="tb-tool-btn" data-tbtool="stamp" title="Stamp">Stamp</button>
+      <button type="button" class="tb-tool-btn" data-tbtool="line" title="Line">Line</button>
+      <button type="button" class="tb-tool-btn" data-tbtool="box" title="Box">Box</button>
+      <button type="button" class="tb-tool-btn" data-tbtool="oval" title="Oval">Oval</button>
+      <button type="button" class="tb-tool-btn" data-tbtool="eraser" title="Eraser">Eraser</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Brush</span>
+      <select id="tbBrushType" title="Brush Tip / Medium" style="font-size:11px;padding:3px 6px;">
+        <option value="pencil">Pencil</option>
+        <option value="gpen">G-Pen</option>
+        <option value="soft">Soft Airbrush</option>
+        <option value="charcoal">Charcoal</option>
+        <option value="marker">Marker</option>
+        <option value="flat">Flat</option>
+        <option value="round">Hard Round</option>
+      </select>
+      <span style="font-size:11px;color:var(--text-muted);">Size: <strong id="tbSizeVal">3</strong></span>
+      <input type="range" id="tbSize" min="1" max="80" value="3" title="Brush Size" />
+      <span style="font-size:11px;color:var(--text-muted);">Hard: <strong id="tbHardVal">75</strong>%</span>
+      <input type="range" id="tbHard" min="0" max="100" value="75" title="Brush Hardness" />
+      <span style="font-size:11px;color:var(--text-muted);">Flow: <strong id="tbFlowVal">85</strong>%</span>
+      <input type="range" id="tbFlow" min="5" max="100" value="85" title="Brush Flow" />
+      <input type="color" id="tbColor" value="#4da6ff" title="Active Brush Color" />
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Panels &amp; Balloons</span>
+      <button type="button" id="tbSplitH" title="Split Selected Panel Horizontally">Split H</button>
+      <button type="button" id="tbSplitV" title="Split Selected Panel Vertically">Split V</button>
+      <button type="button" id="tbAddInset" title="Add Inset Panel">+ Inset</button>
+      <button type="button" id="tbAddSpeech" title="Add Speech Balloon">+ Speech</button>
+      <button type="button" id="tbAddCaption" title="Add Caption Box">+ Caption</button>
+    </div>
+    <div class="tb-sep"></div>
+    <div class="tb-group">
+      <span class="tb-label">Edit</span>
+      <button type="button" id="tbUndo" title="Undo">Undo</button>
+      <button type="button" id="tbRedo" title="Redo">Redo</button>
+      <button type="button" id="tbDelete" class="danger" title="Delete Selected">Delete</button>
+    </div>
+  </div>
+
 
   <div class="workspace">
     <!-- LEFT SIDEBAR: DRAWING & PANELS -->
@@ -1349,6 +1460,40 @@
           </div>
         </div>
       </div>
+      <div>
+        <div class="section-title">
+          <span>Dynamic PDF eBook &amp; 16-Pt Lattice</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" id="btnLoadEbookPdf" style="padding:2px 6px;font-size:10px;">Load PDF</button>
+            <button type="button" id="btnToggleEbookReader" style="padding:2px 6px;font-size:10px;">Reader</button>
+          </div>
+        </div>
+        <input type="file" id="fileLoadEbookPdf" accept="application/pdf,.pdf" style="display:none" />
+        <div class="control-group" id="ebookLatticeCard">
+          <div class="row">
+            <button type="button" id="btnEbookPrevPage" style="font-size:11px;padding:3px 6px;">◀ Prev</button>
+            <span id="ebookPageIndicator" style="font-size:11px;font-weight:700;text-align:center;flex:1.4;">Page 1 / 1</span>
+            <button type="button" id="btnEbookNextPage" style="font-size:11px;padding:3px 6px;">Next ▶</button>
+          </div>
+          <div class="row">
+            <div>
+              <label>Font Size: <span id="ebookFontVal">16</span>px</label>
+              <input type="range" id="ebookFontSize" min="11" max="28" value="16" />
+            </div>
+            <div>
+              <label>Line Height: <span id="ebookLineVal">1.55</span></label>
+              <input type="range" id="ebookLineHeight" min="115" max="210" value="155" />
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" id="btnToggle16PtLattice" style="font-size:11px;padding:3px 6px;">16-Pt Lattice</button>
+            <button type="button" id="btnReset16PtLattice" style="font-size:11px;padding:3px 6px;">Reset 16-Pt</button>
+          </div>
+          <div class="hint" id="ebookStatusHint">
+            Load a PDF to flow text like an eBook. Resizing auto-repaginates pages; drag any of the 16 lattice points (4×4) to warp.
+          </div>
+        </div>
+      </div>
     </aside>
   </div>
 
@@ -1485,6 +1630,18 @@
       selectedPanelId: null,
       selectedStrokeIndices: [],
       warpCage: null,
+      ebook: {
+        active: false,
+        title: '',
+        fullText: '',
+        paragraphs: [],
+        pages: [],
+        pageIndex: 0,
+        fontSize: 16,
+        lineHeightRatio: 1.55,
+        show16Lattice: true,
+        latticeNodes: []
+      },
       balloons: [],
       selectedBalloonId: null,
       pages: [],
@@ -3415,6 +3572,331 @@
       targetCtx.restore();
     }
 
+    // Dynamic PDF eBook Text Extractor, Auto-Repagination & 16-Point (4x4) Lattice
+    function extractTextFromPdfBytes(u8) {
+      // Decode PDF stream text operators (Tj, TJ, ', ") cleanly without external dependencies
+      const rawStr = new TextDecoder('latin1').decode(u8);
+      const chunks = [];
+
+      function decodePdfLiteral(s) {
+        return s
+          .replace(/\\\(/g, '(')
+          .replace(/\\\)/g, ')')
+          .replace(/\\\\/g, '\\')
+          .replace(/\\n/g, '\n')
+          .replace(/\\r/g, ' ')
+          .replace(/\\t/g, ' ')
+          .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
+      }
+
+      function decodePdfHex(h) {
+        const clean = h.replace(/[^0-9a-fA-F]/g, '');
+        let out = '';
+        for (let i = 0; i + 1 < clean.length; i += 2) {
+          const code = parseInt(clean.slice(i, i + 2), 16);
+          if (code >= 32 && code <= 126) out += String.fromCharCode(code);
+          else if (code === 10 || code === 13) out += ' ';
+        }
+        return out;
+      }
+
+      // Match text-showing commands inside content streams or raw PDF text runs
+      const litMatches = rawStr.matchAll(/\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*(?:Tj|'|")/g);
+      for (const m of litMatches) {
+        const txt = decodePdfLiteral(m[1]).trim();
+        if (txt) chunks.push(txt);
+      }
+
+      const arrMatches = rawStr.matchAll(/\[([^\]]{1,6000})\]\s*TJ/gi);
+      for (const m of arrMatches) {
+        const inner = m[1];
+        const parts = [...inner.matchAll(/\(([^()\\]*(?:\\.[^()\\]*)*)\)|<([0-9a-fA-F\s]+)>/g)];
+        let lineTxt = '';
+        for (const p of parts) {
+          if (p[1] !== undefined) lineTxt += decodePdfLiteral(p[1]);
+          else if (p[2] !== undefined) lineTxt += decodePdfHex(p[2]);
+        }
+        if (lineTxt.trim()) chunks.push(lineTxt.trim());
+      }
+
+      // Fallback readable text scan if stream uses non-standard operators
+      if (chunks.length < 3) {
+        const asciiRuns = rawStr.match(/[A-Za-z0-9][A-Za-z0-9 ,.;:'"!?\-]{18,}/g) || [];
+        for (const run of asciiRuns) {
+          if (!/^(obj|endobj|stream|endstream|Filter|FlateDecode|Length|Type|Font|MediaBox|Resources|ProcSet)/i.test(run.trim())) {
+            chunks.push(run.trim());
+          }
+        }
+      }
+
+      const combined = chunks.join(' ')
+        .replace(/\s{2,}/g, ' ')
+        .replace(/([.!?])\s+/g, '$1\n\n')
+        .trim();
+      return combined;
+    }
+
+    function getEbookFrameRect() {
+      const m = getMetrics();
+      const padX = Math.max(24, m.bleedPx + m.marginPx + 16);
+      const padY = Math.max(28, m.bleedPx + m.marginPx + 20);
+      const w = Math.max(160, m.fullW - padX * 2);
+      const h = Math.max(200, m.fullH - padY * 2);
+      return { x: padX, y: padY, w, h };
+    }
+
+    function initSixteenPointLattice() {
+      const rect = getEbookFrameRect();
+      // 16 control points arranged in a 4x4 grid (rows r = 0..3, cols c = 0..3)
+      const nodes = [];
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const u = c / 3;
+          const v = r / 3;
+          nodes.push({
+            id: r * 4 + c,
+            row: r,
+            col: c,
+            u,
+            v,
+            x: rect.x + u * rect.w,
+            y: rect.y + v * rect.h
+          });
+        }
+      }
+      state.ebook.latticeNodes = nodes;
+    }
+
+    function evaluateSixteenPointLattice(px, py) {
+      const nodes = state.ebook.latticeNodes;
+      if (!nodes || nodes.length !== 16) return { x: px, y: py };
+      const rect = getEbookFrameRect();
+      const u = Math.max(0, Math.min(1, (px - rect.x) / Math.max(1, rect.w)));
+      const v = Math.max(0, Math.min(1, (py - rect.y) / Math.max(1, rect.h)));
+
+      function basis4(t) {
+        const s = t * 3;
+        const idx = Math.min(2, Math.max(0, Math.floor(s)));
+        const frac = s - idx;
+        const w = [0, 0, 0, 0];
+        w[idx] = 1 - frac;
+        w[idx + 1] = frac;
+        return w;
+      }
+
+      const wu = basis4(u);
+      const wv = basis4(v);
+      let outX = 0;
+      let outY = 0;
+
+      for (let r = 0; r < 4; r++) {
+        for (let c = 0; c < 4; c++) {
+          const weight = wv[r] * wu[c];
+          const nd = nodes[r * 4 + c];
+          outX += nd.x * weight;
+          outY += nd.y * weight;
+        }
+      }
+      return { x: outX, y: outY };
+    }
+
+    function repaginateEbookText() {
+      const eb = state.ebook;
+      if (!eb.fullText) {
+        eb.pages = [];
+        eb.pageIndex = 0;
+        updateEbookIndicator();
+        return;
+      }
+
+      const rect = getEbookFrameRect();
+      const fontPx = eb.fontSize || 16;
+      const linePx = Math.round(fontPx * (eb.lineHeightRatio || 1.55));
+      // Adapt column width & lines per page dynamically to current canvas/viewport width & height
+      const colWidth = Math.max(140, rect.w - 24);
+      const maxLinesPerPage = Math.max(4, Math.floor((rect.h - 36) / linePx));
+
+      ctx.save();
+      ctx.font = `${fontPx}px Georgia, "Times New Roman", serif`;
+
+      const rawParas = eb.fullText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      const allLines = [];
+
+      for (const para of rawParas) {
+        const words = para.split(/\s+/);
+        let curLine = '';
+        for (const word of words) {
+          const candidate = curLine ? curLine + ' ' + word : word;
+          if (ctx.measureText(candidate).width > colWidth && curLine) {
+            allLines.push(curLine);
+            curLine = word;
+          } else {
+            curLine = candidate;
+          }
+        }
+        if (curLine) allLines.push(curLine);
+        allLines.push(''); // Paragraph spacing line
+      }
+      ctx.restore();
+
+      const pages = [];
+      for (let i = 0; i < allLines.length; i += maxLinesPerPage) {
+        pages.push(allLines.slice(i, i + maxLinesPerPage));
+      }
+      if (!pages.length) pages.push(['No text found in PDF.']);
+
+      const prevRatio = eb.pages.length > 1 ? eb.pageIndex / (eb.pages.length - 1) : 0;
+      eb.pages = pages;
+      eb.pageIndex = Math.max(0, Math.min(pages.length - 1, Math.round(prevRatio * (pages.length - 1))));
+      updateEbookIndicator();
+    }
+
+    function updateEbookIndicator() {
+      const ind = document.getElementById('ebookPageIndicator');
+      const total = Math.max(1, state.ebook.pages.length);
+      if (ind) {
+        ind.textContent = `Page ${state.ebook.pageIndex + 1} / ${total}`;
+      }
+    }
+
+    function drawSixteenPointLatticeOverlay() {
+      const eb = state.ebook;
+      if (!eb.active || !eb.show16Lattice) return;
+      if (!eb.latticeNodes || eb.latticeNodes.length !== 16) {
+        initSixteenPointLattice();
+      }
+      const nodes = eb.latticeNodes;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.72)';
+      ctx.lineWidth = 1.25;
+      ctx.setLineDash([4, 3]);
+
+      // 4 horizontal lattice rows
+      for (let r = 0; r < 4; r++) {
+        ctx.beginPath();
+        for (let c = 0; c < 4; c++) {
+          const pt = nodes[r * 4 + c];
+          if (c === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+
+      // 4 vertical lattice columns
+      for (let c = 0; c < 4; c++) {
+        ctx.beginPath();
+        for (let r = 0; r < 4; r++) {
+          const pt = nodes[r * 4 + c];
+          if (r === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      // Draw all 16 control nodes (numbered 1..16)
+      nodes.forEach((pt, idx) => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 6.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#3b82f6';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 8px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(idx + 1), pt.x, pt.y);
+      });
+      ctx.restore();
+    }
+
+    function drawEbookReaderLayer() {
+      const eb = state.ebook;
+      if (!eb.active) return;
+      if (!eb.pages.length && eb.fullText) repaginateEbookText();
+      if (!eb.latticeNodes || eb.latticeNodes.length !== 16) initSixteenPointLattice();
+
+      const rect = getEbookFrameRect();
+      const fontPx = eb.fontSize || 16;
+      const linePx = Math.round(fontPx * (eb.lineHeightRatio || 1.55));
+      const lines = eb.pages[eb.pageIndex] || ['Load a PDF file to read as an eBook.'];
+
+      ctx.save();
+      // Soft cream eBook page card warped across the 16-point lattice
+      const cardTopLeft = evaluateSixteenPointLattice(rect.x - 10, rect.y - 14);
+      const cardTopRight = evaluateSixteenPointLattice(rect.x + rect.w + 10, rect.y - 14);
+      const cardBotRight = evaluateSixteenPointLattice(rect.x + rect.w + 10, rect.y + rect.h + 14);
+      const cardBotLeft = evaluateSixteenPointLattice(rect.x - 10, rect.y + rect.h + 14);
+
+      ctx.beginPath();
+      ctx.moveTo(cardTopLeft.x, cardTopLeft.y);
+      ctx.lineTo(cardTopRight.x, cardTopRight.y);
+      ctx.lineTo(cardBotRight.x, cardBotRight.y);
+      ctx.lineTo(cardBotLeft.x, cardBotLeft.y);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(252, 250, 242, 0.97)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#9ca3af';
+      ctx.stroke();
+
+      // Header bar inside eBook page
+      const hdrPos = evaluateSixteenPointLattice(rect.x + 8, rect.y + 4);
+      ctx.fillStyle = '#4b5563';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(
+        `${eb.title || 'eBook Reader'}  •  Page ${eb.pageIndex + 1} of ${Math.max(1, eb.pages.length)}`,
+        hdrPos.x,
+        hdrPos.y
+      );
+
+      // Render each text line sample-warped through the 16-point (4x4) lattice
+      ctx.fillStyle = '#111827';
+      ctx.font = `${fontPx}px Georgia, "Times New Roman", serif`;
+      ctx.textBaseline = 'alphabetic';
+
+      lines.forEach((lineStr, lIdx) => {
+        if (!lineStr) return;
+        const baseY = rect.y + 28 + lIdx * linePx + fontPx * 0.8;
+        const steps = Math.max(6, Math.ceil(lineStr.length / 8));
+        const totalW = ctx.measureText(lineStr).width;
+        for (let s = 0; s < steps; s++) {
+          const t0 = s / steps;
+          const t1 = (s + 1) / steps;
+          const c0 = Math.floor(t0 * lineStr.length);
+          const c1 = Math.floor(t1 * lineStr.length);
+          const segText = lineStr.slice(c0, c1);
+          if (!segText) continue;
+          const origX = rect.x + 10 + ctx.measureText(lineStr.slice(0, c0)).width;
+          const warpedPt = evaluateSixteenPointLattice(origX, baseY);
+          const nextPt = evaluateSixteenPointLattice(origX + Math.max(4, totalW / steps), baseY);
+          const ang = Math.atan2(nextPt.y - warpedPt.y, nextPt.x - warpedPt.x);
+          ctx.save();
+          ctx.translate(warpedPt.x, warpedPt.y);
+          ctx.rotate(ang);
+          ctx.fillText(segText, 0, 0);
+          ctx.restore();
+        }
+      });
+
+      ctx.restore();
+      drawSixteenPointLatticeOverlay();
+    }
+
+    function hitTestSixteenPointNode(pos, radius = 13) {
+      const nodes = state.ebook.latticeNodes;
+      if (!state.ebook.active || !state.ebook.show16Lattice || !Array.isArray(nodes)) return -1;
+      for (let i = 0; i < nodes.length; i++) {
+        if (Math.hypot(pos.x - nodes[i].x, pos.y - nodes[i].y) <= radius) return i;
+      }
+      return -1;
+    }
+
     // 6-Point (2x3) Lattice Warp Cage Engine
     function createSixPointCageForSelection(panel, indices) {
       if (!panel || !indices || !indices.length) return null;
@@ -3711,6 +4193,10 @@
       state.balloons.forEach(b => {
         drawBalloon(b, b.id === state.selectedBalloonId, forExport);
       });
+
+      if (!forExport && typeof drawEbookReaderLayer === 'function') {
+        drawEbookReaderLayer();
+      }
     }
 
     // Copy / Paste / Duplicate System
@@ -4067,6 +4553,16 @@
       const pos = getMousePos(e);
       const hitPad = e.touches ? 15 : 10;
 
+      // 0. 16-Point eBook Lattice Node hit-test
+      const ebNodeIdx = hitTestSixteenPointNode(pos, hitPad + 3);
+      if (ebNodeIdx !== -1) {
+        dragging = {
+          type: 'ebookLattice16',
+          nodeIndex: ebNodeIdx
+        };
+        return;
+      }
+
       // 1. Selected balloon handles
       const selB = state.balloons.find(b => b.id === state.selectedBalloonId);
       if (selB) {
@@ -4347,7 +4843,13 @@
       const pos = getMousePos(e);
 
       if (dragging) {
-        if (dragging.type === 'balloonResize') {
+        if (dragging.type === 'ebookLattice16') {
+          const nd = state.ebook.latticeNodes && state.ebook.latticeNodes[dragging.nodeIndex];
+          if (nd) {
+            nd.x = pos.x;
+            nd.y = pos.y;
+          }
+        } else if (dragging.type === 'balloonResize') {
           const next = computeResizedBox(dragging.orig, dragging.handle, pos, 44, 32);
           dragging.balloon.x = next.x;
           dragging.balloon.y = next.y;
@@ -6172,6 +6674,227 @@
         render();
       };
     }
+
+    // Proper Tool Bar Wiring
+    function syncToolbarState() {
+      const mSketch = document.getElementById('tbModeSketch');
+      const mArt = document.getElementById('tbModeTransformArt');
+      const mSel = document.getElementById('tbModeSelect');
+      if (mSketch) mSketch.classList.toggle('active', state.mode === 'sketch');
+      if (mArt) mArt.classList.toggle('active', state.mode === 'transformArt');
+      if (mSel) mSel.classList.toggle('active', state.mode === 'select');
+
+      document.querySelectorAll('.tb-tool-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tbtool === state.tool);
+      });
+
+      const tbType = document.getElementById('tbBrushType');
+      const tbSz = document.getElementById('tbSize');
+      const tbSzVal = document.getElementById('tbSizeVal');
+      const tbHard = document.getElementById('tbHard');
+      const tbHardVal = document.getElementById('tbHardVal');
+      const tbFlow = document.getElementById('tbFlow');
+      const tbFlowVal = document.getElementById('tbFlowVal');
+      const tbCol = document.getElementById('tbColor');
+
+      if (tbType) tbType.value = state.brushType || 'pencil';
+      if (tbSz) tbSz.value = String(state.brushSize);
+      if (tbSzVal) tbSzVal.textContent = String(state.brushSize);
+      if (tbHard) tbHard.value = String(state.brushHardness);
+      if (tbHardVal) tbHardVal.textContent = String(state.brushHardness);
+      if (tbFlow) tbFlow.value = String(state.brushFlow);
+      if (tbFlowVal) tbFlowVal.textContent = String(state.brushFlow);
+      if (tbCol) tbCol.value = state.color;
+    }
+
+    const __origSyncBrushSlidersForTb = syncBrushSliders;
+    syncBrushSliders = function() {
+      __origSyncBrushSlidersForTb();
+      syncToolbarState();
+    };
+
+    const __origSetInteractionModeForTb = setInteractionMode;
+    setInteractionMode = function(mode) {
+      __origSetInteractionModeForTb(mode);
+      syncToolbarState();
+    };
+
+    document.getElementById('tbModeSketch').onclick = () => setInteractionMode('sketch');
+    document.getElementById('tbModeTransformArt').onclick = () => setInteractionMode('transformArt');
+    document.getElementById('tbModeSelect').onclick = () => setInteractionMode('select');
+
+    document.querySelectorAll('.tb-tool-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.tool = btn.dataset.tbtool;
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === state.tool));
+        setInteractionMode('sketch');
+        syncToolbarState();
+      };
+    });
+
+    document.getElementById('tbBrushType').onchange = e => {
+      const t = e.target.value;
+      state.brushType = t;
+      state.brushTipDataUrl = null;
+      const defs = (typeof BRUSH_MEDIUM_DEFAULTS !== 'undefined') ? BRUSH_MEDIUM_DEFAULTS[t] : null;
+      if (defs) {
+        state.brushHardness = defs.hardness;
+        state.brushSoftness = 100 - defs.hardness;
+        state.brushFlow = defs.flow;
+        state.brushGrain = defs.grain;
+        state.brushTaper = defs.taper;
+        state.brushSpacing = defs.spacing;
+      }
+      syncBrushSliders();
+      setInteractionMode('sketch');
+    };
+
+    document.getElementById('tbSize').oninput = e => {
+      state.brushSize = Number(e.target.value);
+      syncBrushSliders();
+      renderBrushPalette();
+    };
+
+    document.getElementById('tbHard').oninput = e => {
+      state.brushHardness = Number(e.target.value);
+      state.brushSoftness = 100 - state.brushHardness;
+      syncBrushSliders();
+    };
+
+    document.getElementById('tbFlow').oninput = e => {
+      state.brushFlow = Number(e.target.value);
+      syncBrushSliders();
+    };
+
+    document.getElementById('tbColor').oninput = e => {
+      state.color = e.target.value;
+      sbpHsv = hexToHsv(state.color);
+      const cc = document.getElementById('customColor');
+      if (cc) cc.value = state.color;
+      renderColorPalette();
+      syncSbpColorPanel();
+      syncToolbarState();
+    };
+
+    document.getElementById('tbSplitH').onclick = () => splitSelectedPanel('h');
+    document.getElementById('tbSplitV').onclick = () => splitSelectedPanel('v');
+    document.getElementById('tbAddInset').onclick = () => addInsetPanel();
+    document.getElementById('tbAddSpeech').onclick = () => addBalloon('speech');
+    document.getElementById('tbAddCaption').onclick = () => addBalloon('caption');
+    document.getElementById('tbUndo').onclick = () => undo();
+    document.getElementById('tbRedo').onclick = () => redo();
+    document.getElementById('tbDelete').onclick = () => deleteSelectedItem();
+
+    // Wire PDF eBook Loader, Auto-Repagination on Resize, and 16-Point Lattice Controls
+    const btnLoadEbookPdf = document.getElementById('btnLoadEbookPdf');
+    const fileLoadEbookPdf = document.getElementById('fileLoadEbookPdf');
+    const btnToggleEbookReader = document.getElementById('btnToggleEbookReader');
+    const btnEbookPrevPage = document.getElementById('btnEbookPrevPage');
+    const btnEbookNextPage = document.getElementById('btnEbookNextPage');
+    const ebookFontSlider = document.getElementById('ebookFontSize');
+    const ebookLineSlider = document.getElementById('ebookLineHeight');
+    const btnToggle16PtLattice = document.getElementById('btnToggle16PtLattice');
+    const btnReset16PtLattice = document.getElementById('btnReset16PtLattice');
+
+    if (btnLoadEbookPdf && fileLoadEbookPdf) {
+      btnLoadEbookPdf.onclick = () => fileLoadEbookPdf.click();
+      fileLoadEbookPdf.onchange = async e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const buf = await f.arrayBuffer();
+        const extracted = extractTextFromPdfBytes(new Uint8Array(buf));
+        state.ebook.title = f.name.replace(/\.pdf$/i, '');
+        state.ebook.fullText = extracted || 'PDF loaded, but no plain text stream was detected in this file.';
+        state.ebook.pageIndex = 0;
+        state.ebook.active = true;
+        if (btnToggleEbookReader) btnToggleEbookReader.classList.add('active');
+        initSixteenPointLattice();
+        repaginateEbookText();
+        const hintEl = document.getElementById('ebookStatusHint');
+        if (hintEl) {
+          hintEl.textContent = `Loaded "${f.name}" (${Math.max(1, state.ebook.pages.length)} eBook pages). Resize window to repaginate or drag 16 lattice nodes.`;
+        }
+        render();
+        e.target.value = '';
+      };
+    }
+
+    if (btnToggleEbookReader) {
+      btnToggleEbookReader.onclick = () => {
+        state.ebook.active = !state.ebook.active;
+        btnToggleEbookReader.classList.toggle('active', state.ebook.active);
+        if (state.ebook.active) {
+          if (!state.ebook.latticeNodes || state.ebook.latticeNodes.length !== 16) initSixteenPointLattice();
+          repaginateEbookText();
+        }
+        render();
+      };
+    }
+
+    if (btnEbookPrevPage) {
+      btnEbookPrevPage.onclick = () => {
+        if (state.ebook.pageIndex > 0) {
+          state.ebook.pageIndex--;
+          updateEbookIndicator();
+          render();
+        }
+      };
+    }
+
+    if (btnEbookNextPage) {
+      btnEbookNextPage.onclick = () => {
+        if (state.ebook.pageIndex < state.ebook.pages.length - 1) {
+          state.ebook.pageIndex++;
+          updateEbookIndicator();
+          render();
+        }
+      };
+    }
+
+    if (ebookFontSlider) {
+      ebookFontSlider.oninput = e => {
+        const val = Number(e.target.value) || 16;
+        state.ebook.fontSize = val;
+        const lbl = document.getElementById('ebookFontVal');
+        if (lbl) lbl.textContent = String(val);
+        repaginateEbookText();
+        render();
+      };
+    }
+
+    if (ebookLineSlider) {
+      ebookLineSlider.oninput = e => {
+        const pct = Number(e.target.value) || 155;
+        state.ebook.lineHeightRatio = pct / 100;
+        const lbl = document.getElementById('ebookLineVal');
+        if (lbl) lbl.textContent = (pct / 100).toFixed(2);
+        repaginateEbookText();
+        render();
+      };
+    }
+
+    if (btnToggle16PtLattice) {
+      btnToggle16PtLattice.classList.toggle('active', !!state.ebook.show16Lattice);
+      btnToggle16PtLattice.onclick = () => {
+        state.ebook.show16Lattice = !state.ebook.show16Lattice;
+        btnToggle16PtLattice.classList.toggle('active', state.ebook.show16Lattice);
+        render();
+      };
+    }
+
+    if (btnReset16PtLattice) {
+      btnReset16PtLattice.onclick = () => {
+        initSixteenPointLattice();
+        render();
+      };
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.ebook && state.ebook.active) {
+        repaginateEbookText();
+        render();
+      }
+    });
 
     // Boot
     loadPalettes();
