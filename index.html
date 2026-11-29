@@ -579,7 +579,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.8</span>
+        Comicwerx <span>v2.9</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1170,8 +1170,10 @@
       if (!state.history.length) return;
       state.redoStack.push(snapshotState());
       const prev = JSON.parse(state.history.pop());
-      state.panels = prev.panels;
-      state.balloons = prev.balloons;
+      if (Array.isArray(prev.panels) && prev.panels.length > 0) {
+        state.panels = prev.panels;
+      }
+      state.balloons = Array.isArray(prev.balloons) ? prev.balloons : [];
       state.selectedStrokeIndices = [];
       syncUI();
       render();
@@ -2147,6 +2149,9 @@
 
       document.getElementById('pageSpecBadge').textContent =
         `${state.page.width} × ${state.page.height} ${state.page.unit} @ ${state.page.dpi} DPI`;
+      if (typeof render === 'function' && state.panels && state.panels.length > 0) {
+        render();
+      }
     }
 
     function getStrokeBounds(st) {
@@ -2466,9 +2471,16 @@
 
     function render(forExport = false) {
       const m = getMetrics();
+      if (canvas.width !== m.fullW || canvas.height !== m.fullH) {
+        canvas.width = m.fullW;
+        canvas.height = m.fullH;
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
 
       state.panels.forEach((p, idx) => {
         ctx.save();
