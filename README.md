@@ -4,7 +4,15 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.34
+## What's new in v2.35
+
+- **Comic lettering fonts for balloons.** Select a balloon and pick a font in the Balloon Inspector: Comic Sans, Comic Neue, Bangers, Luckiest Guy, Permanent Marker, Kalam, Patrick Hand, Gochi Hand, Architects Daughter, Walter Turncoat, Bubblegum Sans, Chewy, Special Elite, Creepster, Chalkboard and Impact.
+- New balloons use the last font you picked.
+- **All capitals** can now be switched off per balloon for mixed-case lettering.
+
+The extra fonts are free Google Fonts and need an internet connection the first time they load.
+
+## Also new in v2.34
 
 - **Lasso Select only picks art on the active layer.** Choose a layer in the Layers palette first, then lasso. Lines on other layers are left alone.
 

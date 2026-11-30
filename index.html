@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Comicwerx — Comic Book Rough Layout & Thumbnailing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Luckiest+Guy&family=Permanent+Marker&family=Kalam:wght@400;700&family=Patrick+Hand&family=Gochi+Hand&family=Architects+Daughter&family=Walter+Turncoat&family=Bubblegum+Sans&family=Chewy&family=Special+Elite&family=Creepster&display=swap" />
   <style>
     :root {
       --bg-app: #121417;
@@ -1108,7 +1111,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.34</span>
+        Comicwerx <span>v2.35</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1608,6 +1611,11 @@
               <input type="number" id="balloonFontSize" min="8" max="72" value="15" />
             </div>
           </div>
+          <div>
+            <label>Font</label>
+            <select id="balloonFont" style="width:100%;"></select>
+          </div>
+          <label class="check-row" style="font-size:11px;"><input type="checkbox" id="balloonCaps" checked /> All capitals</label>
           <div class="row">
             <div>
               <label>Width</label>
@@ -3388,10 +3396,11 @@
       ctx.stroke();
 
       ctx.fillStyle = '#111827';
-      ctx.font = `700 ${b.fontSize || 15}px "Comic Sans MS", "Chalkboard SE", sans-serif`;
+      const bf = getBalloonFont(b.font);
+      ctx.font = `${bf.weight} ${b.fontSize || 15}px ${bf.family}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      const words = (b.text || '').toUpperCase().split(/\s+/);
+      const words = (b.caps === false ? (b.text || '') : (b.text || '').toUpperCase()).split(/\s+/);
       const maxWidth = b.w * 0.78;
       const lines = [];
       let line = '';
@@ -5734,6 +5743,8 @@
         h: 95,
         text: type === 'caption' ? 'MEANWHILE, IN THE LAB...' : 'HEY! WATCH OUT!',
         fontSize: 15,
+        font: state.balloonFont || 'comic-sans',
+        caps: true,
         tailX: Math.round(bx + 85),
         tailY: Math.round(by + 145),
         tailBend: 0
@@ -5842,6 +5853,8 @@
         document.getElementById('balloonText').value = b.text;
         document.getElementById('balloonType').value = b.type;
         document.getElementById('balloonFontSize').value = b.fontSize || 15;
+        document.getElementById('balloonFont').value = getBalloonFont(b.font).key;
+        document.getElementById('balloonCaps').checked = b.caps !== false;
         document.getElementById('balloonW').value = b.w;
         document.getElementById('balloonH').value = b.h;
         document.getElementById('tailControls').style.display = b.type === 'caption' ? 'none' : 'block';
@@ -8050,6 +8063,73 @@
       syncToolStrip();
     }
 
+    // Balloon lettering fonts (free Google Fonts plus common system fonts)
+    var BALLOON_FONTS = [
+      { key: 'comic-sans', label: 'Comic Sans', family: '"Comic Sans MS", "Comic Neue", "Chalkboard SE", cursive', weight: 700 },
+      { key: 'comic-neue', label: 'Comic Neue', family: '"Comic Neue", "Comic Sans MS", cursive', weight: 700 },
+      { key: 'bangers', label: 'Bangers (titles, shouts)', family: '"Bangers", Impact, cursive', weight: 400 },
+      { key: 'luckiest', label: 'Luckiest Guy (sound effects)', family: '"Luckiest Guy", Impact, cursive', weight: 400 },
+      { key: 'permanent', label: 'Permanent Marker', family: '"Permanent Marker", cursive', weight: 400 },
+      { key: 'kalam', label: 'Kalam (handwritten)', family: '"Kalam", cursive', weight: 700 },
+      { key: 'patrick', label: 'Patrick Hand', family: '"Patrick Hand", cursive', weight: 400 },
+      { key: 'gochi', label: 'Gochi Hand', family: '"Gochi Hand", cursive', weight: 400 },
+      { key: 'architects', label: 'Architects Daughter', family: '"Architects Daughter", cursive', weight: 400 },
+      { key: 'walter', label: 'Walter Turncoat', family: '"Walter Turncoat", cursive', weight: 400 },
+      { key: 'bubblegum', label: 'Bubblegum Sans', family: '"Bubblegum Sans", cursive', weight: 400 },
+      { key: 'chewy', label: 'Chewy', family: '"Chewy", cursive', weight: 400 },
+      { key: 'special-elite', label: 'Special Elite (typewriter captions)', family: '"Special Elite", "Courier New", monospace', weight: 400 },
+      { key: 'creepster', label: 'Creepster (horror)', family: '"Creepster", cursive', weight: 400 },
+      { key: 'chalkboard', label: 'Chalkboard (Mac and iPad)', family: '"Chalkboard SE", "Comic Sans MS", cursive', weight: 700 },
+      { key: 'impact', label: 'Impact', family: 'Impact, "Arial Black", sans-serif', weight: 400 }
+    ];
+    state.balloonFont = 'comic-sans';
+
+    function getBalloonFont(key) {
+      return BALLOON_FONTS.find(f => f.key === key) || BALLOON_FONTS[0];
+    }
+
+    function loadFontThenRender(key) {
+      const f = getBalloonFont(key);
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load(`${f.weight} 20px ${f.family}`).then(() => render()).catch(() => {});
+      }
+    }
+
+    function initBalloonFonts() {
+      try {
+        const saved = localStorage.getItem('comicwerx_balloon_font');
+        if (saved && BALLOON_FONTS.some(f => f.key === saved)) state.balloonFont = saved;
+      } catch (e) {}
+      const sel = document.getElementById('balloonFont');
+      BALLOON_FONTS.forEach(f => {
+        const o = document.createElement('option');
+        o.value = f.key;
+        o.textContent = f.label;
+        o.style.fontFamily = f.family;
+        sel.appendChild(o);
+      });
+      sel.onchange = e => {
+        const b = state.balloons.find(item => item.id === state.selectedBalloonId);
+        state.balloonFont = e.target.value;
+        try { localStorage.setItem('comicwerx_balloon_font', state.balloonFont); } catch (err) {}
+        if (b) {
+          pushHistory();
+          b.font = state.balloonFont;
+        }
+        loadFontThenRender(state.balloonFont);
+        render();
+      };
+      document.getElementById('balloonCaps').onchange = e => {
+        const b = state.balloons.find(item => item.id === state.selectedBalloonId);
+        if (!b) return;
+        pushHistory();
+        b.caps = e.target.checked;
+        render();
+      };
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
+      BALLOON_FONTS.forEach(f => loadFontThenRender(f.key));
+    }
+
     // Stamp Library: lasso art into stamps, scatter arrays, fill panel
     var stampLassoPts = null;
     var stampImageCache = new Map();
@@ -8953,6 +9033,7 @@
     syncMarginCheckboxes();
     renderLayerList();
     initStamps();
+    initBalloonFonts();
     initToolStrip();
     initSidebarResizers();
     initPalettes();

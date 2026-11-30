@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.35 (2026-11-29)
+- Balloon font choice with 16 comic and lettering fonts
+- All capitals can be switched off per balloon
+
 ## v2.34 (2026-11-29)
 - Lasso Select only selects art on the active layer
 
