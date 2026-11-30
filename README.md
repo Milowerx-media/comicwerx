@@ -4,14 +4,18 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.31
+## What's new in v2.32
 
-- **Stamps from your own art.** Pick **Stamp**, press **+**, then draw a loop around anything you drew. Give it a name (for example "Snow") and it is saved in the new **Stamps** palette.
-- **Scatter (random array).** Turn on Scatter for a stamp and every click or drag sprays several copies at random sizes, turns and fades. Set the count, spread, smallest and largest size, random turn and random fade. Each stamp remembers its own settings.
-- **Fill Panel.** Scatters the chosen stamp all over the selected panel in one click. Good for snow, rain, leaves, stars or crowds.
-- **Placed stamps stay editable.** Use **Select** to move, resize, flip, copy or delete any stamped copy. Undo works.
-- **Resizable sidebars.** Drag the inner edge of either sidebar to make it wider or narrower. Double-click the edge to reset. Widths are remembered.
-- **Load Image** adds a picture file to your stamp library.
+- **Tool strip on the left.** Every tool now lives in one fixed strip that stays on screen all the time, even in Full Canvas. Tools are no longer repeated in the toolbar, sidebars or floating bar.
+- **Lasso Select:** draw a loop around any art to select it, including bitmap art. Drag inside the box to move it, use the handles to resize, Delete to remove.
+- **Select by Colour:** click a line to select every line of that colour on its layer. Shift+click adds more.
+- **Edit Points:** click a line to show its points, then drag a point to reshape it smoothly.
+- **Cutter:** draw a loop through art to cut it. The cut piece is selected so you can move or delete it.
+- **Paint Bucket:** click inside a closed shape to fill it. Click a fill to recolour it. Tolerance and texture are on the bar above.
+- **Gradient / Texture:** drag across a shape or fill to set a linear or radial gradient. Add halftone dots, hatching, cross-hatching or grain.
+- **Rectangle and Ellipse:** hold Shift for a perfect square or circle. Tick Filled for solid shapes.
+- **Balloon / Text** tool places speech, thought, shout or caption balloons where you click.
+- **Tool options bar:** the bar above the page now shows only the settings for the tool you are using.
 
 See [CHANGELOG.md](CHANGELOG.md) for earlier versions.
 
@@ -19,13 +23,16 @@ See [CHANGELOG.md](CHANGELOG.md) for earlier versions.
 
 ### Palettes and workspace
 - **Window menu:** open or close any palette (Brush Settings, Brush Presets, Colour, Layers, Grid, Notes, Stamps, Balloons, PDF Reader).
-- **Shelf:** the buttons at the right end of the toolbar toggle the most used palettes.
+- **Shelf:** the Palettes buttons on the bar above the page toggle the most used palettes.
 - **Workspaces** (top of the Window menu): Drawing, Page Layout, Everything, or Canvas Only.
 - A sidebar hides itself when nothing in it is open. **Tab** hides or shows both sidebars.
 
+### Tools (left strip, top to bottom)
+Lasso Select, Select by Colour, Edit Points, Cutter, Panels, Brush, Eraser, Line, Rectangle, Ellipse, Paint Bucket, Gradient / Texture, Stamp, Balloon / Text. Press **Esc** to drop a selection.
+
 ### Stamps
 1. Draw something small, such as a snowflake or a circle.
-2. Click **Stamp** on the toolbar, then **+**.
+2. Pick the **Stamp** tool on the left strip, then press **+ New Stamp** on the bar above.
 3. Draw a loop around the art and let go. Name the stamp.
 4. Click or drag inside a panel to stamp it.
 5. For natural-looking snow, tick **Scatter** in the Stamps palette and set Smallest low (around 15 to 30%). Then drag across the panel, or click **Fill Panel**.
@@ -33,12 +40,12 @@ See [CHANGELOG.md](CHANGELOG.md) for earlier versions.
 Press **Esc** to cancel while drawing a loop. Double-click a stamp to rename it.
 
 ### Drawing
-- Toolbar: Pencil, Ink, Airbrush, Texture, Stamp, Line, Eraser.
+- Pick the Brush tool, then choose Pencil, Ink, Airbrush, Charcoal, Marker and more on the bar above.
 - Hold **Shift** to draw a straight line. Hold **Space** and drag to move around the page.
 - **[** and **]** change brush size. **1** and **2** zoom.
 
 ### Panels and balloons
-- **Panels** mode moves and resizes panel frames. Use the Grid palette for layouts and splits.
+- The **Panels** tool moves and resizes panel frames. Use the Grid palette for layouts and splits.
 - Right-click a panel, a balloon or selected art for quick actions.
 
 ### Saving

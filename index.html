@@ -1049,6 +1049,41 @@
       text-align: center;
     }
     .canvas-toast.visible { display: block; }
+    /* Left tool strip & tool options bar */
+    .tool-strip {
+      width: 44px;
+      flex-shrink: 0;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 0;
+      overflow-y: auto;
+      z-index: 41;
+    }
+    .ts-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .ts-btn:hover { background: var(--bg-hover); border-color: var(--border); }
+    .ts-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .ts-btn svg { width: 20px; height: 20px; pointer-events: none; }
+    .ts-sep { width: 24px; height: 1px; background: var(--border); margin: 4px 0; flex-shrink: 0; }
+    .opt-group { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
+    .opt-group.show { display: inline-flex; }
+    .opt-label { font-size: 10px; color: var(--text-muted); }
+    .opt-tool-name { font-size: 11px; font-weight: 700; min-width: 74px; flex-shrink: 0; }
+    .opt-hint { font-size: 10px; color: var(--text-muted); }
+    .single-toolbar select { padding: 2px 4px; font-size: 11px; flex-shrink: 0; }
+    @media (max-width: 768px) { aside:not(.right) { left: 44px; } }
     .shelf-label { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
   </style>
 </head>
@@ -1056,7 +1091,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.31</span>
+        Comicwerx <span>v2.32</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1118,8 +1153,6 @@
     </div>
 
     <div class="header-actions">
-      <button id="btnToggleLeftTop" title="Show/Hide Left Tools Panel (Alt+[)">Tools</button>
-      <button id="btnToggleRightTop" title="Show/Hide Right Palettes Panel (Alt+])">Palettes</button>
       <button id="btnFocusCanvas" title="Collapse/Expand Both Sidebars (Tab)">Full Canvas</button>
       <button id="btnPageSetup" class="hide-mobile" title="Configure exact page dimensions">
         Page: <strong id="pageSpecBadge">6.625 × 10.25 in @ 150 DPI</strong>
@@ -1144,35 +1177,72 @@
         <input type="checkbox" id="chkHideBlue" /> Hide Blue
       </label>
       <span id="autosaveBadge" class="hide-mobile" style="font-size:10px;color:#6ee7b7;padding:0 4px;white-space:nowrap;" title="Automatically saved in browser storage (localStorage)">Autosaved</span>
-      <button id="btnUndo" title="Undo (Ctrl+Z)">Undo</button>
-      <button id="btnSaveJson" class="hide-mobile" title="Save layout locally as JSON">Save JSON</button>
       <button class="primary" id="btnExportPng">Export PNG</button>
     </div>
   </header>
 
-  <!-- SINGLE-ROW TOOL BAR -->
-  <div class="single-toolbar" id="singleRowToolbar" role="toolbar" aria-label="Comicwerx Single-Row Toolbar">
-    <button type="button" class="sr-tool-btn active" data-srtool="pencil" title="Pencil">Pencil</button>
-    <button type="button" class="sr-tool-btn" data-srtool="ink" title="Ink Pen">Ink</button>
-    <button type="button" class="sr-tool-btn" data-srtool="airbrush" title="Soft Airbrush">Airbrush</button>
-    <button type="button" class="sr-tool-btn" data-srtool="texture" title="Texture">Texture</button>
-    <button type="button" class="sr-tool-btn" data-srtool="stamp" title="Stamp">Stamp</button>
-    <button type="button" id="srNewStamp" title="New stamp: draw a loop around any art to turn it into a stamp" style="font-weight:700;">+</button>
-    <button type="button" class="sr-tool-btn" data-srtool="line" title="Line">Line</button>
-    <button type="button" class="sr-tool-btn" data-srtool="eraser" title="Eraser">Eraser</button>
+  <!-- TOOL OPTIONS BAR (changes with the active tool) -->
+  <div class="single-toolbar" id="singleRowToolbar" role="toolbar" aria-label="Tool options">
+    <span class="opt-tool-name" id="optToolName">Brush</span>
     <span class="tb-divider"></span>
-    <button type="button" id="srModeArt" title="Select &amp; Warp Art">Select</button>
-    <button type="button" id="srModePanels" title="Move / Resize Panels">Panels</button>
-    <button type="button" id="srAddBalloon" title="Add Speech Balloon">+ Speech</button>
+    <span class="opt-group" data-for="brush">
+      <select id="brushPresetType" title="Brush medium">
+        <option value="pencil">Pencil</option>
+        <option value="gpen">Ink (G-Pen)</option>
+        <option value="soft">Airbrush</option>
+        <option value="charcoal">Charcoal / Texture</option>
+        <option value="marker">Marker</option>
+        <option value="flat">Flat Brush</option>
+        <option value="round">Hard Round</option>
+      </select>
+    </span>
+    <span class="opt-group" data-for="brush eraser line box oval">
+      <span class="opt-label">Size:<strong id="srSizeVal" style="color:var(--text-main);margin-left:2px;">3</strong></span>
+      <input type="range" id="srSizeSlider" min="1" max="80" value="3" title="Size" />
+      <span class="opt-label">Hard:<strong id="srHardVal" style="color:var(--text-main);margin-left:2px;">75</strong>%</span>
+      <input type="range" id="srHardSlider" min="0" max="100" value="75" title="Hardness" />
+    </span>
+    <span class="opt-group" data-for="box oval">
+      <label class="check-row" style="font-size:11px;"><input type="checkbox" id="optShapeFilled" /> Filled</label>
+      <span class="opt-hint">Hold Shift for a perfect square or circle</span>
+    </span>
+    <span class="opt-group" data-for="bucket gradient">
+      <span class="opt-label">Tolerance:<strong id="optFillTolVal" style="color:var(--text-main);margin-left:2px;">30</strong></span>
+      <input type="range" id="optFillTol" min="0" max="100" value="30" title="How different a colour can be and still get filled" />
+      <span class="opt-label">Texture:</span>
+      <select id="optFillTexture">
+        <option value="none">None</option>
+        <option value="dots">Halftone dots</option>
+        <option value="lines">Hatching</option>
+        <option value="cross">Cross-hatching</option>
+        <option value="noise">Grain</option>
+      </select>
+    </span>
+    <span class="opt-group" data-for="gradient">
+      <select id="optGradType">
+        <option value="linear">Linear</option>
+        <option value="radial">Radial</option>
+      </select>
+      <span class="opt-label">To:</span>
+      <input type="color" id="optGradColor2" value="#ffffff" title="Gradient end colour (start colour is the active colour)" />
+    </span>
+    <span class="opt-group" data-for="stamp">
+      <button type="button" id="srNewStamp" class="primary" title="Draw a loop around any art to turn it into a stamp">+ New Stamp</button>
+    </span>
+    <span class="opt-group" data-for="text">
+      <select id="optBalloonType">
+        <option value="speech">Speech</option>
+        <option value="thought">Thought</option>
+        <option value="shout">Shout</option>
+        <option value="caption">Caption</option>
+      </select>
+    </span>
     <span class="tb-divider"></span>
-    <span style="font-size:10px;color:var(--text-muted);">Size:<strong id="srSizeVal" style="color:var(--text-main);margin-left:2px;">3</strong></span>
-    <input type="range" id="srSizeSlider" min="1" max="80" value="3" title="Brush Size" />
-    <span style="font-size:10px;color:var(--text-muted);">Hard:<strong id="srHardVal" style="color:var(--text-main);margin-left:2px;">75</strong>%</span>
-    <input type="range" id="srHardSlider" min="0" max="100" value="75" title="Brush Hardness" />
-    <input type="color" id="srColorPicker" value="#4da6ff" title="Active Color" />
+    <input type="color" id="srColorPicker" value="#4da6ff" title="Active colour" />
+    <button type="button" id="srUndo" title="Undo (Ctrl+Z)">Undo</button>
+    <button type="button" id="srRedo" title="Redo (Ctrl+Shift+Z)">Redo</button>
     <span class="tb-divider"></span>
-    <button type="button" id="srUndo" title="Undo">Undo</button>
-    <button type="button" id="srRedo" title="Redo">Redo</button>
+    <span class="opt-hint" id="optHint"></span>
     <span class="tb-divider"></span>
     <span class="shelf-label">Palettes:</span>
     <button type="button" class="shelf-btn" data-shelf="brush" title="Brush Settings">Brush</button>
@@ -1185,66 +1255,39 @@
   </div>
 
   <div class="workspace">
+    <!-- LEFT TOOL STRIP (always visible) -->
+    <nav class="tool-strip" id="toolStrip" aria-label="Tools">
+      <button type="button" class="ts-btn" data-tool="lasso" title="Lasso Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3.9 3.1-6 7-6s7 2.1 7 5.5-3.1 5.5-7 5.5c-1.3 0-2.6-.2-3.7-.7"/><path d="M8.3 15.3c-1.2.4-2 1.3-2 2.4 0 1.2 1 2.3 2.4 2.3"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="colorSelect" title="Select by Colour (same colour on the layer)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10-10"/><path d="M15 3l1 2.5L18.5 6.5 16 7.5 15 10l-1-2.5L11.5 6.5 14 5.5z" fill="currentColor"/><circle cx="19" cy="15" r="2" fill="currentColor"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="contour" title="Edit Points (reshape lines)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18C7 8 13 20 20 6"/><rect x="2.5" y="16.5" width="3" height="3" fill="currentColor"/><rect x="10.5" y="11" width="3" height="3" fill="currentColor"/><rect x="18.5" y="4.5" width="3" height="3" fill="currentColor"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="cutter" title="Cutter (lasso cut)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.4L20 17M8.2 15.6L20 7"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="panels" title="Panels (move and resize frames)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="18" height="8"/></svg></button>
+      <span class="ts-sep"></span>
+      <button type="button" class="ts-btn active" data-tool="brush" title="Brush"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L10.5 13.5"/><path d="M9.5 13c-2 0-3.5 1.5-3.5 3.3 0 1.4-.8 2.5-2.5 3.2 3.5 1 7.5 0 8.3-2.8.4-1.6-.6-3.7-2.3-3.7z" fill="currentColor"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l5 5-9.5 9.5H6L3.5 16z"/><path d="M10 9l5 5"/><path d="M10.5 18.5H20"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="line" title="Line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="box" title="Rectangle / Square (Shift)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="oval" title="Ellipse / Circle (Shift)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="bucket" title="Paint Bucket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10l7-7 7 7-7 7z"/><path d="M5 10h14"/><path d="M20 14c0 1.5-1 2.5-1 3.5a1 1 0 002 0c0-1-1-2-1-3.5z" fill="currentColor"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="gradient" title="Gradient / Texture fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9 4.5v15M14 4.5v15" stroke-dasharray="1.5 2"/><path d="M3.5 19.5L20.5 4.5" stroke-width="1.2"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="stamp" title="Stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4l-1 3h-4L9 7z"/><path d="M4 13h16v3H4z"/><path d="M6 19h12"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="text" title="Balloon / Text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path d="M9 8h6M12 8v5"/></svg></button>
+    </nav>
+
     <!-- LEFT SIDEBAR: DRAWING & PANELS -->
     <aside id="leftSidebar">
       <div class="sidebar-header-bar">
-        <span>Tools &amp; Panels</span>
+        <span>Palettes</span>
         <button type="button" class="collapse-btn" id="btnCollapseLeft" title="Collapse Left Sidebar">◀ Hide</button>
       </div>
 
-      <div data-palette="mode">
-        <div class="section-title">Interaction Mode</div>
-        <div class="control-group">
-          <div class="row">
-            <button id="modeSketch" class="active">Draw</button>
-            <button id="modeTransformArt" title="Select Art (V): click strokes, drag box, or lasso vector/bitmap art">Select Art</button>
-            <button id="modeSelect" title="Move or resize panel frames">Panels</button>
-          </div>
-          <div id="selectSubtools" class="subtool-row" style="display:none;">
-            <button type="button" id="selTypeMarquee" class="active">Box Select</button>
-            <button type="button" id="selTypeLasso">Lasso Select</button>
-          </div>
-          <div class="hint" id="modeHint">
-            Sketch inside any panel. Use two fingers on touchscreens to pinch-zoom or pan.
-          </div>
-        </div>
-      </div>
-
       <div data-palette="brush">
-        <div class="section-title">Brush Engine &amp; Drawing Tools</div>
+        <div class="section-title">Brush Settings</div>
         <div class="control-group">
           <div class="engine-toggle" id="brushEngineToggle">
             <button type="button" id="engineVector" class="active vec" title="Vector strokes (individually selectable & editable)">Vector Brush</button>
             <button type="button" id="engineBitmap" class="" title="Raster pixel layer (soft airbrush, grain & pixel eraser)">Bitmap Brush</button>
           </div>
-          <div class="tool-grid">
-            <button class="tool-btn active" data-tool="pencil">Brush</button>
-            <button class="tool-btn" data-tool="stamp" title="Stamp: click or drag to place brush/image stamps">Stamp</button>
-            <button class="tool-btn" data-tool="line">Line</button>
-            <button class="tool-btn" data-tool="box">Box</button>
-            <button class="tool-btn" data-tool="oval">Oval</button>
-            <button class="tool-btn" data-tool="eraser">Eraser</button>
-          </div>
-          <div class="row">
-            <button type="button" id="btnLoadStampImg" style="font-size:11px;padding:3px 6px;" title="Add a PNG/JPG/WebP/SVG image to your stamp library">Load Stamp Image</button>
-            <button type="button" id="btnClearStampImg" style="font-size:11px;padding:3px 6px;" title="Stamp with the active brush tip instead of a saved stamp">Use Brush Tip</button>
-            <button id="btnClearPanelStrokes" class="danger" style="font-size:11px;padding:3px 6px;">Clear Art</button>
-          </div>
-          <input type="file" id="fileLoadStampImg" accept="image/*" style="display:none" />
-
-          <div>
-            <label>Brush Tip / Medium</label>
-            <select id="brushPresetType" style="width:100%;">
-              <option value="pencil">Graphite Pencil (Grain &amp; Taper)</option>
-              <option value="gpen">G-Pen / Comic Inker (Sharp Taper)</option>
-              <option value="soft">Soft Airbrush (Photoshop Radial Falloff)</option>
-              <option value="charcoal">Charcoal / Pastel (Heavy Tooth)</option>
-              <option value="marker">Chisel / Copic Marker (Translucent Build)</option>
-              <option value="flat">Dry Bristle / Flat Brush (Streaks)</option>
-              <option value="round">Hard Round (Clean Technical)</option>
-            </select>
-          </div>
-
           <div>
             <label>Brush Size: <span id="brushSizeVal">3</span> px</label>
             <input type="range" id="brushSize" min="1" max="80" value="3" />
@@ -1373,18 +1416,7 @@
 
     <!-- CENTER STAGE -->
     <div class="viewport-wrap">
-      <button type="button" class="edge-tab left-tab" id="edgeExpandLeft" style="display:none;">▶ Tools</button>
-      <button type="button" class="edge-tab right-tab" id="edgeExpandRight" style="display:none;">Palettes ◀</button>
 
-      <!-- Floating Quick Bar for Full-Canvas / Mobile Sketching -->
-      <div class="floating-sketch-bar" id="floatingSketchBar">
-        <button type="button" class="float-tool active" data-ftool="pencil">Pencil</button>
-        <button type="button" class="float-tool" data-ftool="eraser">Eraser</button>
-        <button type="button" id="floatColorBlue" style="background:#4da6ff;color:#000;font-weight:700;border-color:#fff;">Blue</button>
-        <button type="button" id="floatColorInk" style="background:#111827;color:#fff;">Ink</button>
-        <button type="button" id="floatAddBalloon">+ Speech</button>
-        <button type="button" id="floatUndo">Undo</button>
-      </div>
 
       <div class="canvas-toast" id="canvasToast"></div>
       <main class="viewport" id="viewport">
@@ -1486,12 +1518,11 @@
         <div class="section-title">
           <span>Stamps</span>
           <div style="display:flex;gap:3px;">
-            <button type="button" id="btnNewStampFromArt" class="primary" style="padding:2px 7px;font-size:11px;" title="Draw a loop around any art to turn it into a stamp">+ New</button>
             <button type="button" id="btnLoadStampFile" style="padding:2px 6px;font-size:10px;" title="Add an image file as a stamp">Load Image</button>
           </div>
         </div>
         <div class="control-group">
-          <div class="hint" id="stampHint">Click <strong>+ New</strong>, then draw a loop around any art on the page to turn it into a stamp.</div>
+          <div class="hint" id="stampHint">Pick the <strong>Stamp</strong> tool, press <strong>+ New Stamp</strong> on the bar above, then draw a loop around any art.</div>
           <div class="stamp-grid" id="stampLibraryGrid"></div>
           <div id="stampSettings" style="display:flex;flex-direction:column;gap:8px;">
             <div class="row">
@@ -1529,14 +1560,8 @@
       <div data-palette="balloons">
         <div class="section-title">Dial-In Word Balloons</div>
         <div class="control-group">
-          <div class="tool-grid" style="grid-template-columns:repeat(2,1fr);">
-            <button id="addSpeech">+ Speech</button>
-            <button id="addThought">+ Thought</button>
-            <button id="addShout">+ Shout</button>
-            <button id="addCaption">+ Caption</button>
-          </div>
           <div class="hint">
-            Tap or click any balloon and drag its <strong>corner or edge handles</strong> to resize. Drag the blue tip to aim or amber diamond to bow tails.
+            Use the <strong>Balloon / Text</strong> tool on the left strip to place balloons. Drag a balloon's <strong>corner or edge handles</strong> to resize. Drag the blue tip to aim or amber diamond to bow tails.
           </div>
         </div>
       </div>
@@ -1719,6 +1744,7 @@
   </div>
 
   <script>
+    function __el(id) { return document.getElementById(id) || document.createElement('div'); }
     const isMobileScreen = window.innerWidth <= 768;
 
     const state = {
@@ -1797,12 +1823,12 @@
     function applySidebarState() {
       const leftEl = document.getElementById('leftSidebar');
       const rightEl = document.getElementById('rightSidebar');
-      const leftTab = document.getElementById('edgeExpandLeft');
-      const rightTab = document.getElementById('edgeExpandRight');
-      const btnLeftTop = document.getElementById('btnToggleLeftTop');
-      const btnRightTop = document.getElementById('btnToggleRightTop');
+      const leftTab = __el('edgeExpandLeft');
+      const rightTab = __el('edgeExpandRight');
+      const btnLeftTop = __el('btnToggleLeftTop');
+      const btnRightTop = __el('btnToggleRightTop');
       const btnFocus = document.getElementById('btnFocusCanvas');
-      const floatBar = document.getElementById('floatingSketchBar');
+      const floatBar = __el('floatingSketchBar');
 
       leftEl.classList.toggle('collapsed', state.leftCollapsed);
       rightEl.classList.toggle('collapsed', state.rightCollapsed);
@@ -1856,10 +1882,10 @@
 
     document.getElementById('btnCollapseLeft').onclick = () => toggleLeftSidebar(true);
     document.getElementById('btnCollapseRight').onclick = () => toggleRightSidebar(true);
-    document.getElementById('edgeExpandLeft').onclick = () => toggleLeftSidebar(false);
-    document.getElementById('edgeExpandRight').onclick = () => toggleRightSidebar(false);
-    document.getElementById('btnToggleLeftTop').onclick = () => toggleLeftSidebar();
-    document.getElementById('btnToggleRightTop').onclick = () => toggleRightSidebar();
+    __el('edgeExpandLeft').onclick = () => toggleLeftSidebar(false);
+    __el('edgeExpandRight').onclick = () => toggleRightSidebar(false);
+    __el('btnToggleLeftTop').onclick = () => toggleLeftSidebar();
+    __el('btnToggleRightTop').onclick = () => toggleRightSidebar();
     document.getElementById('btnFocusCanvas').onclick = () => toggleBothSidebars();
 
     // Floating quick bar controls
@@ -1872,25 +1898,25 @@
         setInteractionMode('sketch');
       };
     });
-    document.getElementById('floatColorBlue').onclick = () => {
+    __el('floatColorBlue').onclick = () => {
       state.color = '#4da6ff';
       document.getElementById('customColor').value = '#4da6ff';
-      document.getElementById('floatColorBlue').style.borderColor = '#fff';
-      document.getElementById('floatColorInk').style.borderColor = 'var(--border)';
+      __el('floatColorBlue').style.borderColor = '#fff';
+      __el('floatColorInk').style.borderColor = 'var(--border)';
       setInteractionMode('sketch');
     };
-    document.getElementById('floatColorInk').onclick = () => {
+    __el('floatColorInk').onclick = () => {
       state.color = '#111827';
       document.getElementById('customColor').value = '#111827';
-      document.getElementById('floatColorInk').style.borderColor = '#fff';
-      document.getElementById('floatColorBlue').style.borderColor = 'var(--border)';
+      __el('floatColorInk').style.borderColor = '#fff';
+      __el('floatColorBlue').style.borderColor = 'var(--border)';
       setInteractionMode('sketch');
     };
-    document.getElementById('floatAddBalloon').onclick = () => {
+    __el('floatAddBalloon').onclick = () => {
       addBalloon('speech');
       togglePalette('balloons', true);
     };
-    document.getElementById('floatUndo').onclick = () => undo();
+    __el('floatUndo').onclick = () => undo();
 
     function toPx(val, unit, dpi) {
       if (unit === 'px') return val;
@@ -1964,6 +1990,8 @@
       if (Array.isArray(prev.layers) && prev.layers.length > 0) state.layers = prev.layers;
       if (prev.activeLayerId) state.activeLayerId = prev.activeLayerId;
       state.marginStrokes = Array.isArray(prev.marginStrokes) ? prev.marginStrokes : [];
+      state.bitmapSelection = null;
+      state.contour = null;
       state.selectedStrokeIndices = [];
       state.warpCage = null;
       const __wBtn = document.getElementById('btnToggleWarpCage');
@@ -1982,6 +2010,8 @@
       if (Array.isArray(next.layers) && next.layers.length > 0) state.layers = next.layers;
       if (next.activeLayerId) state.activeLayerId = next.activeLayerId;
       state.marginStrokes = Array.isArray(next.marginStrokes) ? next.marginStrokes : [];
+      state.bitmapSelection = null;
+      state.contour = null;
       state.selectedStrokeIndices = [];
       saveCurrentPageToTimeline();
       syncUI();
@@ -2251,8 +2281,8 @@
 
     function setSelectSubtool(sub) {
       state.selectSubtool = sub;
-      const mBtn = document.getElementById('selTypeMarquee');
-      const lBtn = document.getElementById('selTypeLasso');
+      const mBtn = __el('selTypeMarquee');
+      const lBtn = __el('selTypeLasso');
       if (mBtn) mBtn.classList.toggle('active', sub === 'marquee');
       if (lBtn) lBtn.classList.toggle('active', sub === 'lasso');
     }
@@ -3157,6 +3187,9 @@
 
     function getStrokeBounds(st) {
       if (st.tool === 'stampInst') return getStampInstanceBounds(st);
+      if (st.tool === 'fill') {
+        return { x: Math.min(st.x1, st.x2), y: Math.min(st.y1, st.y2), w: Math.max(4, Math.abs(st.x2 - st.x1)), h: Math.max(4, Math.abs(st.y2 - st.y1)) };
+      }
       const pad = (st.size || 2) / 2 + 2;
       if (st.tool === 'pencil' || st.tool === 'eraser') {
         if (!st.points || !st.points.length) return null;
@@ -3508,6 +3541,7 @@
     function computePointWidths(points, baseSize, taperAmt, brushType) {
       const n = points.length;
       if (n === 0) return [];
+      if (points.every(p => typeof p.w === 'number')) return points.map(p => Math.max(0.8, p.w));
       const taper = brushType === 'soft' ? 0 : Math.max(0, Math.min(1, (taperAmt ?? 65) / 100));
       const cumDist = [0];
       for (let i = 1; i < n; i++) {
@@ -3551,6 +3585,11 @@
     function drawStroke(st, targetCtx = ctx, offsetX = 0, offsetY = 0, isBitmapLayer = false) {
       if (st.tool === 'stampInst') {
         drawStampInstance(st, targetCtx, offsetX, offsetY);
+        return;
+      }
+      if (st.tool === 'fill') {
+        if (!isBitmapLayer && state.hideNonPhotoBlue && (st.color || '').toLowerCase() === '#4da6ff') return;
+        drawFillObject(st, targetCtx, offsetX, offsetY);
         return;
       }
       if (!isBitmapLayer && state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
@@ -3618,6 +3657,10 @@
           targetCtx.lineTo(st.x2, st.y2);
           targetCtx.stroke();
         } else if (st.tool === 'box') {
+          if (st.filled) {
+            targetCtx.fillStyle = strokeColor;
+            targetCtx.fillRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
+          }
           targetCtx.strokeRect(st.x1, st.y1, st.x2 - st.x1, st.y2 - st.y1);
         } else if (st.tool === 'oval') {
           const cx = (st.x1 + st.x2) / 2;
@@ -3626,6 +3669,10 @@
           const ry = Math.abs(st.y2 - st.y1) / 2;
           targetCtx.beginPath();
           targetCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+          if (st.filled) {
+            targetCtx.fillStyle = strokeColor;
+            targetCtx.fill();
+          }
           targetCtx.stroke();
         }
         targetCtx.restore();
@@ -4367,6 +4414,20 @@
         drawEbookReaderLayer();
       }
 
+      if (!forExport) {
+        drawContourOverlay();
+        drawGradientPreview();
+        if (state.bitmapSelection) {
+          const bb = getBitmapSelBox();
+          ctx.save();
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = Math.max(1, 1.5 / state.zoom);
+          ctx.setLineDash([5, 4]);
+          ctx.strokeRect(bb.x, bb.y, bb.w, bb.h);
+          ctx.restore();
+        }
+      }
+
       if (!forExport && stampLassoPts && stampLassoPts.length > 1) {
         ctx.save();
         ctx.beginPath();
@@ -4805,9 +4866,33 @@
         }
       }
 
+      // 2b. Edit Points tool
+      if (state.mode === 'contour') {
+        const cPanel = [...state.panels].reverse().find(p => pos.x >= p.x && pos.x <= p.x + p.w && pos.y >= p.y && pos.y <= p.y + p.h);
+        contourStart(cPanel || null, pos);
+        return;
+      }
+
+      // 2c. Move a floating bitmap selection (lasso / cutter on bitmap art)
+      const bsBox = getBitmapSelBox();
+      if (state.mode === 'transformArt' && bsBox && pos.x >= bsBox.x && pos.x <= bsBox.x + bsBox.w && pos.y >= bsBox.y && pos.y <= bsBox.y + bsBox.h) {
+        pushHistory();
+        const bp = state.panels.find(p => p.id === state.selectedPanelId);
+        dragging = {
+          type: 'bitmapMove',
+          startX: pos.x,
+          startY: pos.y,
+          bmpOrig: { x: state.bitmapSelection.x, y: state.bitmapSelection.y },
+          panel: bp,
+          indices: [...state.selectedStrokeIndices],
+          origStrokes: bp ? state.selectedStrokeIndices.map(idx => JSON.parse(JSON.stringify(bp.strokes[idx]))) : []
+        };
+        return;
+      }
+
       // 3. Selected drawing 6-point warp nodes, handles, or body drag
       const selP = state.panels.find(p => p.id === state.selectedPanelId);
-      if (selP && state.selectedStrokeIndices.length > 0) {
+      if (selP && state.selectedStrokeIndices.length > 0 && state.mode === 'transformArt' && (state.selectSubtool !== 'cutter' || cutterHitsSelection(selP, pos))) {
         if (state.warpCage) {
           const wIdx = hitTestWarpNode(state.warpCage, pos, hitPad + 3);
           if (wIdx !== -1) {
@@ -4841,6 +4926,7 @@
             const origStrokes = state.selectedStrokeIndices.map(idx => JSON.parse(JSON.stringify(selP.strokes[idx])));
             dragging = {
               type: 'artMove',
+              bmpOrig: state.bitmapSelection ? { x: state.bitmapSelection.x, y: state.bitmapSelection.y } : null,
               panel: selP,
               indices: [...state.selectedStrokeIndices],
               startX: pos.x,
@@ -4884,6 +4970,14 @@
           return;
         }
 
+        if (state.mode === 'transformArt' && state.selectSubtool === 'color') {
+          colorSelectAt(hitPanel, pos, e.shiftKey);
+          return;
+        }
+        if (state.mode === 'transformArt' && (state.selectSubtool === 'lasso' || state.selectSubtool === 'cutter')) {
+          beginArtLasso(hitPanel, pos, state.selectSubtool === 'cutter');
+          return;
+        }
         if (state.mode === 'transformArt') {
           let hitIdx = -1;
           for (let i = hitPanel.strokes.length - 1; i >= 0; i--) {
@@ -4912,6 +5006,7 @@
             const origStrokes = state.selectedStrokeIndices.map(idx => JSON.parse(JSON.stringify(hitPanel.strokes[idx])));
             dragging = {
               type: 'artMove',
+              bmpOrig: state.bitmapSelection ? { x: state.bitmapSelection.x, y: state.bitmapSelection.y } : null,
               panel: hitPanel,
               indices: [...state.selectedStrokeIndices],
               startX: pos.x,
@@ -4933,6 +5028,22 @@
           return;
         }
 
+        if (state.tool === 'bucket') {
+          bucketClick(hitPanel, pos);
+          return;
+        }
+        if (state.tool === 'gradient') {
+          pushHistory();
+          dragging = { type: 'gradientDrag', panel: hitPanel, start: { x: pos.x, y: pos.y }, end: { x: pos.x, y: pos.y } };
+          gradientPreview = dragging;
+          render();
+          return;
+        }
+        if (state.tool === 'balloon') {
+          addBalloonAt(state.balloonType || 'speech', pos.x - 85, pos.y - 47);
+          togglePalette('balloons', true);
+          return;
+        }
         if (state.tool === 'stamp' && getActiveStamp()) {
           beginStampGesture(hitPanel, pos);
           return;
@@ -4947,6 +5058,7 @@
           panelId: hitPanel.id,
           layerId: state.activeLayerId,
           tool: state.tool,
+          filled: !!state.shapeFilled,
           brushType: state.brushType,
           color: state.color,
           size: state.brushSize,
@@ -4969,6 +5081,15 @@
       } else {
         state.selectedBalloonId = null;
         state.selectedStrokeIndices = [];
+        if (state.mode === 'transformArt' && (state.selectSubtool === 'lasso' || state.selectSubtool === 'cutter')) {
+          beginArtLasso(null, pos, state.selectSubtool === 'cutter');
+          return;
+        }
+        if (state.mode === 'sketch' && state.tool === 'balloon') {
+          addBalloonAt(state.balloonType || 'speech', pos.x - 85, pos.y - 47);
+          togglePalette('balloons', true);
+          return;
+        }
         if (state.mode === 'sketch' && state.allowDrawInMargin && state.tool === 'stamp' && getActiveStamp()) {
           beginStampGesture(null, pos);
           return;
@@ -4982,6 +5103,7 @@
             panelId: '__margin__',
             layerId: state.activeLayerId,
             tool: state.tool,
+            filled: !!state.shapeFilled,
             brushType: state.brushType,
             color: state.color,
             size: state.brushSize,
@@ -5043,7 +5165,30 @@
       const pos = getMousePos(e);
 
       if (dragging) {
-        if (dragging.type === 'stampLasso') {
+        if (dragging.type === 'artLasso') {
+          const last = stampLassoPts[stampLassoPts.length - 1];
+          if (Math.hypot(pos.x - last.x, pos.y - last.y) > 2) stampLassoPts.push({ x: pos.x, y: pos.y });
+        } else if (dragging.type === 'contourPoint') {
+          contourMove(pos);
+        } else if (dragging.type === 'gradientDrag') {
+          dragging.end = { x: pos.x, y: pos.y };
+        } else if (dragging.type === 'bitmapMove') {
+          const dx = pos.x - dragging.startX;
+          const dy = pos.y - dragging.startY;
+          if (state.bitmapSelection) {
+            state.bitmapSelection.x = dragging.bmpOrig.x + dx;
+            state.bitmapSelection.y = dragging.bmpOrig.y + dy;
+          }
+          if (dragging.panel) {
+            dragging.indices.forEach((stIdx, i) => {
+              const orig = dragging.origStrokes[i];
+              const target = dragging.panel.strokes[stIdx];
+              if (!orig || !target) return;
+              if (orig.points) target.points = orig.points.map(pt => ({ ...pt, x: pt.x + dx, y: pt.y + dy }));
+              if (orig.x1 !== undefined) { target.x1 = orig.x1 + dx; target.y1 = orig.y1 + dy; target.x2 = orig.x2 + dx; target.y2 = orig.y2 + dy; }
+            });
+          }
+        } else if (dragging.type === 'stampLasso') {
           const last = stampLassoPts[stampLassoPts.length - 1];
           if (Math.hypot(pos.x - last.x, pos.y - last.y) > 2) stampLassoPts.push({ x: pos.x, y: pos.y });
         } else if (dragging.type === 'stampSpray') {
@@ -5100,6 +5245,10 @@
         } else if (dragging.type === 'artMove') {
           const dx = pos.x - dragging.startX;
           const dy = pos.y - dragging.startY;
+          if (dragging.bmpOrig && state.bitmapSelection) {
+            state.bitmapSelection.x = dragging.bmpOrig.x + dx;
+            state.bitmapSelection.y = dragging.bmpOrig.y + dy;
+          }
           dragging.indices.forEach((stIdx, i) => {
             const orig = dragging.origStrokes[i];
             const target = dragging.panel.strokes[stIdx];
@@ -5195,14 +5344,39 @@
             activeStroke.points.push({ x: pos.x, y: pos.y, pressure: movePressure });
           }
         } else {
-          activeStroke.x2 = pos.x;
-          activeStroke.y2 = pos.y;
+          let nx = pos.x, ny = pos.y;
+          if (e.shiftKey && (activeStroke.tool === 'box' || activeStroke.tool === 'oval')) {
+            const dx = pos.x - activeStroke.x1, dy = pos.y - activeStroke.y1;
+            const d = Math.max(Math.abs(dx), Math.abs(dy));
+            nx = activeStroke.x1 + (dx < 0 ? -d : d);
+            ny = activeStroke.y1 + (dy < 0 ? -d : d);
+          }
+          activeStroke.x2 = nx;
+          activeStroke.y2 = ny;
         }
         render();
       }
     }
 
     function handleCanvasEnd() {
+      if (dragging && dragging.type === 'artLasso') {
+        const dr = dragging;
+        dragging = null;
+        finishArtLasso(dr);
+        return;
+      }
+      if (dragging && dragging.type === 'gradientDrag') {
+        const dr = dragging;
+        dragging = null;
+        finishGradient(dr);
+        return;
+      }
+      if (dragging && (dragging.type === 'contourPoint' || dragging.type === 'bitmapMove')) {
+        dragging = null;
+        saveCurrentPageToTimeline();
+        render();
+        return;
+      }
       if (dragging && dragging.type === 'stampLasso') {
         dragging = null;
         finishStampCapture();
@@ -5442,11 +5616,11 @@
     // Helper Actions
     function setInteractionMode(mode) {
       state.mode = mode;
-      document.getElementById('modeSketch').classList.toggle('active', mode === 'sketch');
-      document.getElementById('modeTransformArt').classList.toggle('active', mode === 'transformArt');
-      document.getElementById('modeSelect').classList.toggle('active', mode === 'select');
+      __el('modeSketch').classList.toggle('active', mode === 'sketch');
+      __el('modeTransformArt').classList.toggle('active', mode === 'transformArt');
+      __el('modeSelect').classList.toggle('active', mode === 'select');
 
-      const hint = document.getElementById('modeHint');
+      const hint = __el('modeHint');
       if (mode === 'sketch') {
         hint.innerHTML = 'Sketch inside any panel. Use two fingers on touchscreens to pinch-zoom or pan.';
       } else if (mode === 'transformArt') {
@@ -5560,6 +5734,15 @@
     }
 
     function deleteSelectedItem() {
+      if (state.bitmapSelection) {
+        state.bitmapSelection = null;
+        if (!state.selectedStrokeIndices.length && !state.selectedBalloonId) {
+          saveCurrentPageToTimeline();
+          syncUI();
+          render();
+          return;
+        }
+      }
       if (state.selectedBalloonId) {
         pushHistory();
         state.balloons = state.balloons.filter(b => b.id !== state.selectedBalloonId);
@@ -5698,11 +5881,11 @@
     };
 
     // Sidebar & Toolbar Controls
-    document.getElementById('modeSketch').onclick = () => setInteractionMode('sketch');
-    document.getElementById('modeTransformArt').onclick = () => setInteractionMode('transformArt');
-    document.getElementById('modeSelect').onclick = () => setInteractionMode('select');
-    document.getElementById('selTypeMarquee').onclick = () => setSelectSubtool('marquee');
-    document.getElementById('selTypeLasso').onclick = () => setSelectSubtool('lasso');
+    __el('modeSketch').onclick = () => setInteractionMode('sketch');
+    __el('modeTransformArt').onclick = () => setInteractionMode('transformArt');
+    __el('modeSelect').onclick = () => setInteractionMode('select');
+    __el('selTypeMarquee').onclick = () => setSelectSubtool('marquee');
+    __el('selTypeLasso').onclick = () => setSelectSubtool('lasso');
     document.getElementById('engineVector').onclick = () => setBrushEngine('vector');
     document.getElementById('engineBitmap').onclick = () => setBrushEngine('bitmap');
 
@@ -5901,7 +6084,7 @@
       renderColorPalette();
     };
 
-    document.getElementById('btnClearPanelStrokes').onclick = () => {
+    __el('btnClearPanelStrokes').onclick = () => {
       const p = state.panels.find(item => item.id === state.selectedPanelId);
       if (!p) return;
       pushHistory();
@@ -5922,10 +6105,10 @@
     document.getElementById('btnAddInset').onclick = () => addInsetPanel();
     document.getElementById('btnDeletePanel').onclick = () => deleteSelectedPanel();
 
-    document.getElementById('addSpeech').onclick = () => addBalloon('speech');
-    document.getElementById('addThought').onclick = () => addBalloon('thought');
-    document.getElementById('addShout').onclick = () => addBalloon('shout');
-    document.getElementById('addCaption').onclick = () => addBalloon('caption');
+    __el('addSpeech').onclick = () => addBalloon('speech');
+    __el('addThought').onclick = () => addBalloon('thought');
+    __el('addShout').onclick = () => addBalloon('shout');
+    __el('addCaption').onclick = () => addBalloon('caption');
     document.getElementById('btnDeleteBalloon').onclick = () => deleteSelectedItem();
 
     document.getElementById('balloonText').oninput = e => {
@@ -6082,8 +6265,8 @@
       render();
     };
 
-    document.getElementById('btnUndo').onclick = undo;
-    document.getElementById('btnSaveJson').onclick = downloadLayoutJson;
+    __el('btnUndo').onclick = undo;
+    __el('btnSaveJson').onclick = downloadLayoutJson;
     document.getElementById('btnExportPng').onclick = () => exportPng(false);
 
     document.getElementById('fileLoadJson').onchange = e => {
@@ -6662,6 +6845,9 @@
         activeLayerId: state.activeLayerId,
         marginStrokes: JSON.parse(JSON.stringify(state.marginStrokes || []))
       };
+      if (state.bitmapSelection && typeof compositeFloatingIntoPanelCopy === 'function') {
+        pageSnapshot.panels.forEach(compositeFloatingIntoPanelCopy);
+      }
       if (!Array.isArray(state.pages)) state.pages = [];
       if (state.pages.length === 0) {
         state.pages.push(pageSnapshot);
@@ -6673,6 +6859,8 @@
     }
 
     function loadPageFromTimeline(index, saveFirst = true) {
+      commitFloatingBitmapSelection();
+      state.contour = null;
       if (saveFirst && state.pages.length > 0) {
         saveCurrentPageToTimeline();
       }
@@ -6978,6 +7166,7 @@
 
     // Single-Row Toolbar Wiring
     function syncSingleRowToolbar() {
+      if (typeof syncToolStrip === 'function') syncToolStrip();
       const szLbl = document.getElementById('srSizeVal');
       const szSl = document.getElementById('srSizeSlider');
       const hdLbl = document.getElementById('srHardVal');
@@ -7002,8 +7191,8 @@
         btn.classList.toggle('active', act);
       });
 
-      const mArt = document.getElementById('srModeArt');
-      const mPan = document.getElementById('srModePanels');
+      const mArt = __el('srModeArt');
+      const mPan = __el('srModePanels');
       if (mArt) mArt.classList.toggle('active', state.mode === 'transformArt');
       if (mPan) mPan.classList.toggle('active', state.mode === 'select');
     }
@@ -7035,9 +7224,9 @@
       };
     });
 
-    document.getElementById('srModeArt').onclick = () => { setInteractionMode('transformArt'); syncSingleRowToolbar(); };
-    document.getElementById('srModePanels').onclick = () => { setInteractionMode('select'); syncSingleRowToolbar(); };
-    document.getElementById('srAddBalloon').onclick = () => addBalloon('speech');
+    __el('srModeArt').onclick = () => { setInteractionMode('transformArt'); syncSingleRowToolbar(); };
+    __el('srModePanels').onclick = () => { setInteractionMode('select'); syncSingleRowToolbar(); };
+    __el('srAddBalloon').onclick = () => addBalloon('speech');
     document.getElementById('srUndo').onclick = () => undo();
     document.getElementById('srRedo').onclick = () => redo();
 
@@ -7072,6 +7261,757 @@
       __origRenderSR(forExport);
       if (!forExport) syncSingleRowToolbar();
     };
+
+    // Left Tool Strip: lasso, colour select, edit points, cutter, bucket, gradient/texture, shapes, stamp, balloon
+    var TOOL_DEFS = {
+      lasso: { mode: 'transformArt', sub: 'lasso', name: 'Lasso Select', hint: 'Draw a loop around art to select it. Drag inside the box to move it, drag handles to resize. Delete removes it.' },
+      colorSelect: { mode: 'transformArt', sub: 'color', name: 'Select by Colour', hint: 'Click a line to select every line of that colour on its layer. Shift+click adds more.' },
+      contour: { mode: 'contour', name: 'Edit Points', hint: 'Click a line to show its points, then drag a point to reshape it.' },
+      cutter: { mode: 'transformArt', sub: 'cutter', name: 'Cutter', hint: 'Draw a loop through art to cut it. The cut piece is selected so you can move or delete it.' },
+      panels: { mode: 'select', name: 'Panels', hint: 'Drag a panel to move it. Drag its blue corner to resize it.' },
+      brush: { mode: 'sketch', tool: 'pencil', name: 'Brush' },
+      eraser: { mode: 'sketch', tool: 'eraser', name: 'Eraser' },
+      line: { mode: 'sketch', tool: 'line', name: 'Line' },
+      box: { mode: 'sketch', tool: 'box', name: 'Rectangle' },
+      oval: { mode: 'sketch', tool: 'oval', name: 'Ellipse' },
+      bucket: { mode: 'sketch', tool: 'bucket', name: 'Paint Bucket', hint: 'Click inside a closed shape to fill it. Click an existing fill to recolour it.' },
+      gradient: { mode: 'sketch', tool: 'gradient', name: 'Gradient / Texture', hint: 'Drag across a shape or an existing fill to set the gradient direction.' },
+      stamp: { mode: 'sketch', tool: 'stamp', name: 'Stamp', hint: 'Click or drag in a panel to stamp. Choose stamps in the Stamps palette.' },
+      text: { mode: 'sketch', tool: 'balloon', name: 'Balloon / Text', hint: 'Click to place a balloon. Type its words in the Balloons palette.' }
+    };
+    var gradientPreview = null;
+    state.contour = null;
+    state.selectSubtool = 'lasso';
+    state.shapeFilled = false;
+    state.fillTolerance = 30;
+    state.fillTexture = 'none';
+    state.gradientType = 'linear';
+    state.gradientColor2 = '#ffffff';
+    state.balloonType = 'speech';
+
+    function getActiveStripTool() {
+      if (state.mode === 'select') return 'panels';
+      if (state.mode === 'contour') return 'contour';
+      if (state.mode === 'transformArt') {
+        return { lasso: 'lasso', color: 'colorSelect', cutter: 'cutter' }[state.selectSubtool] || 'lasso';
+      }
+      const map = { pencil: 'brush', eraser: 'eraser', line: 'line', box: 'box', oval: 'oval', bucket: 'bucket', gradient: 'gradient', stamp: 'stamp', balloon: 'text' };
+      return map[state.tool] || 'brush';
+    }
+
+    function setStripTool(id) {
+      const d = TOOL_DEFS[id];
+      if (!d) return;
+      commitFloatingBitmapSelection();
+      if (state.stampCapture) cancelStampCapture();
+      state.contour = null;
+      if (d.mode === 'transformArt') {
+        state.selectSubtool = d.sub;
+        setInteractionMode('transformArt');
+      } else if (d.mode === 'contour') {
+        state.selectedStrokeIndices = [];
+        state.warpCage = null;
+        setInteractionMode('contour');
+      } else if (d.mode === 'select') {
+        setInteractionMode('select');
+      } else {
+        state.tool = d.tool;
+        setInteractionMode('sketch');
+      }
+      if (id === 'stamp') {
+        togglePalette('stamps', true);
+        if (!state.stampLibrary.length) showCanvasToast('Press "+ New Stamp" on the bar above, then draw a loop around your art.', 3800);
+      }
+      syncUI();
+      syncToolStrip();
+      render();
+    }
+
+    function syncToolStrip() {
+      const active = getActiveStripTool();
+      document.querySelectorAll('.ts-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === active));
+      document.querySelectorAll('.opt-group').forEach(g => {
+        g.classList.toggle('show', (g.dataset.for || '').split(' ').includes(active));
+      });
+      const nm = document.getElementById('optToolName');
+      if (nm) nm.textContent = TOOL_DEFS[active] ? TOOL_DEFS[active].name : '';
+      const hint = document.getElementById('optHint');
+      if (hint) hint.textContent = (TOOL_DEFS[active] && TOOL_DEFS[active].hint) || '';
+    }
+
+    // ---------- geometry helpers ----------
+    function distToSegment(px, py, ax, ay, bx, by) {
+      const dx = bx - ax, dy = by - ay;
+      const len2 = dx * dx + dy * dy;
+      let t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+    }
+
+    function getShapePoints(st) {
+      const pts = [];
+      if (st.tool === 'line') {
+        const n = Math.max(2, Math.ceil(Math.hypot(st.x2 - st.x1, st.y2 - st.y1) / 4));
+        for (let i = 0; i <= n; i++) pts.push({ x: st.x1 + (st.x2 - st.x1) * i / n, y: st.y1 + (st.y2 - st.y1) * i / n });
+      } else if (st.tool === 'box') {
+        const c = [[st.x1, st.y1], [st.x2, st.y1], [st.x2, st.y2], [st.x1, st.y2], [st.x1, st.y1]];
+        for (let k = 0; k < 4; k++) {
+          const [ax, ay] = c[k];
+          const [bx, by] = c[k + 1];
+          const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 4));
+          for (let i = 0; i < n; i++) pts.push({ x: ax + (bx - ax) * i / n, y: ay + (by - ay) * i / n });
+        }
+        pts.push({ x: st.x1, y: st.y1 });
+      } else if (st.tool === 'oval') {
+        const cx = (st.x1 + st.x2) / 2, cy = (st.y1 + st.y2) / 2;
+        const rx = Math.abs(st.x2 - st.x1) / 2, ry = Math.abs(st.y2 - st.y1) / 2;
+        const n = Math.max(24, Math.ceil((Math.PI * (rx + ry)) / 4));
+        for (let i = 0; i <= n; i++) {
+          const a = (i / n) * Math.PI * 2;
+          pts.push({ x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry });
+        }
+      }
+      return pts;
+    }
+
+    function densifyPoints(pts, step) {
+      if (pts.length < 2) return pts.map(p => ({ ...p }));
+      const out = [{ ...pts[0] }];
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
+        for (let k = 1; k <= n; k++) {
+          const t = k / n;
+          const q = { ...b, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+          if (typeof a.w === 'number' && typeof b.w === 'number') q.w = a.w + (b.w - a.w) * t;
+          if (typeof a.pressure === 'number' && typeof b.pressure === 'number') q.pressure = a.pressure + (b.pressure - a.pressure) * t;
+          out.push(q);
+        }
+      }
+      return out;
+    }
+
+    function cutterHitsSelection(panel, pos) {
+      const r = Math.max(4, 6 / state.zoom);
+      return state.selectedStrokeIndices.some(i => {
+        const st = panel.strokes[i];
+        if (!st) return false;
+        if (isPointStroke(st)) {
+          const tol = (st.size || 2) / 2 + r;
+          return st.points.some((p, k) => k > 0 && distToSegment(pos.x, pos.y, st.points[k - 1].x, st.points[k - 1].y, p.x, p.y) <= tol);
+        }
+        const b = getStrokeBounds(st);
+        return b && pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h;
+      });
+    }
+
+    function isPointStroke(st) {
+      return (st.tool === 'pencil' || st.tool === 'eraser') && Array.isArray(st.points);
+    }
+
+    function strokeTouchesPolygon(st, poly) {
+      if (isPointStroke(st)) return densifyPoints(st.points, 3).some(p => pointInPolygon(p.x, p.y, poly));
+      if (st.tool === 'line' || st.tool === 'box' || st.tool === 'oval') return getShapePoints(st).some(p => pointInPolygon(p.x, p.y, poly));
+      const b = getStrokeBounds(st);
+      if (!b) return false;
+      const pts = [
+        { x: b.x + b.w / 2, y: b.y + b.h / 2 },
+        { x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x, y: b.y + b.h }, { x: b.x + b.w, y: b.y + b.h }
+      ];
+      return pts.some(p => pointInPolygon(p.x, p.y, poly));
+    }
+
+    function hitTestStrokeAt(panel, pos, r) {
+      for (let i = panel.strokes.length - 1; i >= 0; i--) {
+        const st = panel.strokes[i];
+        if (state.hideNonPhotoBlue && (st.color || '').toLowerCase() === '#4da6ff') continue;
+        const layer = state.layers.find(l => l.id === (st.layerId || state.layers[0].id));
+        if (layer && !layer.visible) continue;
+        if (isPointStroke(st)) {
+          const tol = (st.size || 2) / 2 + r;
+          const p = st.points;
+          if (p.length === 1 && Math.hypot(pos.x - p[0].x, pos.y - p[0].y) <= tol) return i;
+          for (let k = 1; k < p.length; k++) {
+            if (distToSegment(pos.x, pos.y, p[k - 1].x, p[k - 1].y, p[k].x, p[k].y) <= tol) return i;
+          }
+        } else if (st.tool === 'line' || st.tool === 'box' || st.tool === 'oval') {
+          const tol = (st.size || 2) / 2 + r;
+          const sp = getShapePoints(st);
+          for (let k = 1; k < sp.length; k++) {
+            if (distToSegment(pos.x, pos.y, sp[k - 1].x, sp[k - 1].y, sp[k].x, sp[k].y) <= tol) return i;
+          }
+          if (st.filled) {
+            const b = getStrokeBounds(st);
+            if (b && pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h) return i;
+          }
+        } else {
+          const b = getStrokeBounds(st);
+          if (b && pos.x >= b.x && pos.x <= b.x + b.w && pos.y >= b.y && pos.y <= b.y + b.h) return i;
+        }
+      }
+      return -1;
+    }
+
+    function pickPanelForPolygon(pts, startPanel) {
+      if (startPanel) return startPanel;
+      const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+      const cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+      return [...state.panels].reverse().find(p => cx >= p.x && cx <= p.x + p.w && cy >= p.y && cy <= p.y + p.h)
+        || state.panels.find(p => p.id === state.selectedPanelId) || null;
+    }
+
+    // ---------- lasso select & cutter ----------
+    function beginArtLasso(panel, pos, cut) {
+      commitFloatingBitmapSelection();
+      state.selectedStrokeIndices = [];
+      state.warpCage = null;
+      state.selectedBalloonId = null;
+      stampLassoPts = [{ x: pos.x, y: pos.y }];
+      dragging = { type: 'artLasso', panel, cut };
+      syncUI();
+      render();
+    }
+
+    function shapeToPointStroke(st) {
+      const pts = getShapePoints(st).map(p => ({ x: p.x, y: p.y, w: st.size }));
+      return { ...st, tool: 'pencil', brushType: 'round', hardness: st.hardness !== undefined ? st.hardness : 95, taper: 0, grain: 0, spacing: 0.05, filled: false, points: pts };
+    }
+
+    function cutStrokesWithLasso(panel, poly) {
+      const out = [];
+      const selected = [];
+      panel.strokes.forEach(st => {
+        if (state.hideNonPhotoBlue && (st.color || '').toLowerCase() === '#4da6ff') { out.push(st); return; }
+        if (!strokeTouchesPolygon(st, poly)) { out.push(st); return; }
+        let src = st;
+        if (st.tool === 'line' || st.tool === 'box' || st.tool === 'oval') src = shapeToPointStroke(st);
+        if (!isPointStroke(src)) {
+          out.push(st);
+          selected.push(out.length - 1);
+          return;
+        }
+        const needW = !src.points.every(p => typeof p.w === 'number');
+        const brushType = src.brushType || (src.softness > 40 ? 'soft' : 'pencil');
+        const widths = needW ? computePointWidths(src.points, src.size, src.taper !== undefined ? src.taper : 65, brushType) : null;
+        const pts = densifyPoints(src.points.map((p, i) => ({ ...p, w: widths ? widths[i] : p.w })), 2);
+        const flags = pts.map(p => pointInPolygon(p.x, p.y, poly));
+        if (flags.every(f => f)) {
+          out.push(st);
+          selected.push(out.length - 1);
+          return;
+        }
+        let run = [pts[0]];
+        let cur = flags[0];
+        const flush = inside => {
+          if (!run.length) return;
+          out.push({ ...src, points: run });
+          if (inside) selected.push(out.length - 1);
+        };
+        for (let i = 1; i < pts.length; i++) {
+          if (flags[i] === cur) {
+            run.push(pts[i]);
+          } else {
+            const a = pts[i - 1], b = pts[i];
+            const mid = { ...b, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, w: (a.w + b.w) / 2 };
+            run.push(mid);
+            flush(cur);
+            run = [mid, b];
+            cur = flags[i];
+          }
+        }
+        flush(cur);
+      });
+      panel.strokes = out;
+      return selected;
+    }
+
+    function finishArtLasso(dr) {
+      const pts = stampLassoPts;
+      stampLassoPts = null;
+      if (!pts || pts.length < 3) { render(); return; }
+      const panel = pickPanelForPolygon(pts, dr.panel);
+      if (!panel) { render(); return; }
+      state.selectedPanelId = panel.id;
+      const hasBitmap = !!(panel.bitmapDataUrl || panelBitmapCanvases.has(panel.id));
+      if (dr.cut || hasBitmap) pushHistory();
+      if (dr.cut) {
+        state.selectedStrokeIndices = cutStrokesWithLasso(panel, pts);
+      } else {
+        state.selectedStrokeIndices = panel.strokes
+          .map((st, i) => i)
+          .filter(i => {
+            const st = panel.strokes[i];
+            if (state.hideNonPhotoBlue && (st.color || '').toLowerCase() === '#4da6ff') return false;
+            const layer = state.layers.find(l => l.id === (st.layerId || state.layers[0].id));
+            if (layer && !layer.visible) return false;
+            return strokeTouchesPolygon(st, pts);
+          });
+      }
+      if (hasBitmap) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        pts.forEach(p => { minX = Math.min(minX, p.x); minY = Math.min(minY, p.y); maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y); });
+        liftBitmapRegionFromPanel(panel, c => {
+          c.beginPath();
+          pts.forEach((p, i) => (i ? c.lineTo(p.x - panel.x, p.y - panel.y) : c.moveTo(p.x - panel.x, p.y - panel.y)));
+          c.closePath();
+        }, { x: minX, y: minY, w: maxX - minX, h: maxY - minY });
+      }
+      saveCurrentPageToTimeline();
+      syncUI();
+      render();
+    }
+
+    function getBitmapSelBox() {
+      const bs = state.bitmapSelection;
+      return bs ? { x: bs.x, y: bs.y, w: bs.w, h: bs.h } : null;
+    }
+
+    function discardFloatingBitmap() {
+      state.bitmapSelection = null;
+    }
+
+    // ---------- colour select ----------
+    function colorSelectAt(panel, pos, additive) {
+      const idx = hitTestStrokeAt(panel, pos, Math.max(4, 6 / state.zoom));
+      if (idx < 0) {
+        if (!additive) state.selectedStrokeIndices = [];
+        syncUI();
+        render();
+        return;
+      }
+      const t = panel.strokes[idx];
+      const col = (t.color || '').toLowerCase();
+      const lay = t.layerId || state.layers[0].id;
+      const found = panel.strokes.map((s, i) => i).filter(i => {
+        const s = panel.strokes[i];
+        if ((s.tool === 'eraser') !== (t.tool === 'eraser')) return false;
+        return (s.color || '').toLowerCase() === col && (s.layerId || state.layers[0].id) === lay;
+      });
+      state.selectedStrokeIndices = additive ? [...new Set([...state.selectedStrokeIndices, ...found])] : found;
+      syncUI();
+      render();
+    }
+
+    // ---------- edit points (contour) ----------
+    function getContourStroke() {
+      if (!state.contour) return null;
+      const p = state.panels.find(item => item.id === state.contour.panelId);
+      return p ? p.strokes[state.contour.idx] || null : null;
+    }
+
+    function contourHandles(st) {
+      if (isPointStroke(st)) return st.points.map((p, i) => ({ x: p.x, y: p.y, key: i }));
+      if (st.x1 !== undefined) return [{ x: st.x1, y: st.y1, key: 'a' }, { x: st.x2, y: st.y2, key: 'b' }];
+      return [];
+    }
+
+    function contourStart(hitPanel, pos) {
+      const r = Math.max(5, 9 / state.zoom);
+      const st = getContourStroke();
+      if (st) {
+        let best = null, bestD = r;
+        contourHandles(st).forEach(h => {
+          const d = Math.hypot(pos.x - h.x, pos.y - h.y);
+          if (d <= bestD) { bestD = d; best = h; }
+        });
+        if (best) {
+          pushHistory();
+          dragging = {
+            type: 'contourPoint',
+            st,
+            key: best.key,
+            startX: pos.x,
+            startY: pos.y,
+            orig: isPointStroke(st) ? st.points.map(p => ({ ...p })) : { x1: st.x1, y1: st.y1, x2: st.x2, y2: st.y2 }
+          };
+          return;
+        }
+      }
+      if (hitPanel) {
+        const idx = hitTestStrokeAt(hitPanel, pos, Math.max(4, 6 / state.zoom));
+        state.selectedPanelId = hitPanel.id;
+        state.contour = idx >= 0 ? { panelId: hitPanel.id, idx } : null;
+      } else {
+        state.contour = null;
+      }
+      syncUI();
+      render();
+    }
+
+    function contourMove(pos) {
+      const dx = pos.x - dragging.startX;
+      const dy = pos.y - dragging.startY;
+      const st = dragging.st;
+      if (typeof dragging.key === 'number') {
+        const orig = dragging.orig;
+        const n = orig.length;
+        const k = Math.max(1, Math.round(Math.min(12, n * 0.08)));
+        st.points = orig.map(p => ({ ...p }));
+        for (let j = Math.max(0, dragging.key - k); j <= Math.min(n - 1, dragging.key + k); j++) {
+          const w = 0.5 * (1 + Math.cos((Math.PI * Math.abs(j - dragging.key)) / (k + 1)));
+          st.points[j].x = orig[j].x + dx * w;
+          st.points[j].y = orig[j].y + dy * w;
+        }
+      } else if (dragging.key === 'a') {
+        st.x1 = dragging.orig.x1 + dx;
+        st.y1 = dragging.orig.y1 + dy;
+      } else {
+        st.x2 = dragging.orig.x2 + dx;
+        st.y2 = dragging.orig.y2 + dy;
+      }
+    }
+
+    function drawContourOverlay() {
+      if (state.mode !== 'contour') return;
+      const st = getContourStroke();
+      if (!st) return;
+      const hs = contourHandles(st);
+      const s = Math.max(2.5, 3.5 / state.zoom);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(59, 130, 246, 0.8)';
+      ctx.lineWidth = Math.max(1, 1.2 / state.zoom);
+      if (isPointStroke(st) && hs.length > 1) {
+        ctx.beginPath();
+        hs.forEach((h, i) => (i ? ctx.lineTo(h.x, h.y) : ctx.moveTo(h.x, h.y)));
+        ctx.stroke();
+      }
+      hs.forEach(h => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(h.x - s, h.y - s, s * 2, s * 2);
+        ctx.strokeStyle = '#3b82f6';
+        ctx.strokeRect(h.x - s, h.y - s, s * 2, s * 2);
+      });
+      ctx.restore();
+    }
+
+    // ---------- paint bucket & gradient fills ----------
+    var fillMaskCache = new Map();
+    var fillComposeCache = new Map();
+
+    function getFillMask(url) {
+      let e = fillMaskCache.get(url);
+      if (!e) {
+        e = { ready: false };
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          const x = c.getContext('2d');
+          x.drawImage(img, 0, 0);
+          e.canvas = c;
+          e.data = x.getImageData(0, 0, c.width, c.height).data;
+          e.ready = true;
+          render();
+        };
+        img.src = url;
+        fillMaskCache.set(url, e);
+      }
+      return e;
+    }
+
+    function drawTexturePattern(x, w, h, kind) {
+      if (!kind || kind === 'none') return;
+      x.save();
+      x.fillStyle = 'rgba(0,0,0,0.28)';
+      x.strokeStyle = 'rgba(0,0,0,0.26)';
+      x.lineWidth = 1.2;
+      if (kind === 'dots') {
+        for (let yy = 0; yy < h + 8; yy += 8) {
+          for (let xx = (yy / 8) % 2 ? 4 : 0; xx < w + 8; xx += 8) {
+            x.beginPath();
+            x.arc(xx, yy, 1.7, 0, Math.PI * 2);
+            x.fill();
+          }
+        }
+      } else if (kind === 'lines' || kind === 'cross') {
+        x.beginPath();
+        for (let k = -h; k < w + h; k += 7) { x.moveTo(k, 0); x.lineTo(k + h, h); }
+        if (kind === 'cross') for (let k = -h; k < w + h; k += 7) { x.moveTo(k + h, 0); x.lineTo(k, h); }
+        x.stroke();
+      } else if (kind === 'noise') {
+        for (let yy = 0; yy < h; yy += 2) {
+          for (let xx = 0; xx < w; xx += 2) {
+            const n = hashNoise2D(xx * 0.37, yy * 0.53);
+            if (n > 0.55) {
+              x.globalAlpha = (n - 0.55) * 0.7;
+              x.fillRect(xx, yy, 2, 2);
+            }
+          }
+        }
+      }
+      x.restore();
+    }
+
+    function getComposedFill(st) {
+      const m = getFillMask(st.maskUrl);
+      if (!m.ready) return null;
+      const f = st.fill || {};
+      const key = st.maskUrl + '|' + JSON.stringify(f);
+      if (fillComposeCache.has(key)) return fillComposeCache.get(key);
+      if (fillComposeCache.size > 200) fillComposeCache.clear();
+      const w = m.canvas.width, h = m.canvas.height;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const x = c.getContext('2d');
+      let style = f.c1 || '#000000';
+      if (f.mode === 'linear') {
+        const g = x.createLinearGradient(f.gx1 * w, f.gy1 * h, f.gx2 * w, f.gy2 * h);
+        g.addColorStop(0, f.c1);
+        g.addColorStop(1, f.c2);
+        style = g;
+      } else if (f.mode === 'radial') {
+        const r = Math.max(2, Math.hypot((f.gx2 - f.gx1) * w, (f.gy2 - f.gy1) * h));
+        const g = x.createRadialGradient(f.gx1 * w, f.gy1 * h, 0, f.gx1 * w, f.gy1 * h, r);
+        g.addColorStop(0, f.c1);
+        g.addColorStop(1, f.c2);
+        style = g;
+      }
+      x.fillStyle = style;
+      x.fillRect(0, 0, w, h);
+      drawTexturePattern(x, w, h, f.texture);
+      x.globalCompositeOperation = 'destination-in';
+      x.drawImage(m.canvas, 0, 0);
+      fillComposeCache.set(key, c);
+      return c;
+    }
+
+    function drawFillObject(st, tctx, offsetX = 0, offsetY = 0) {
+      const c = getComposedFill(st);
+      if (!c) return;
+      const w = st.x2 - st.x1, h = st.y2 - st.y1;
+      tctx.save();
+      tctx.globalAlpha *= ((st.fill && st.fill.opacity !== undefined) ? st.fill.opacity : 100) / 100;
+      tctx.translate((st.x1 + st.x2) / 2 + offsetX, (st.y1 + st.y2) / 2 + offsetY);
+      tctx.scale(w < 0 ? -1 : 1, h < 0 ? -1 : 1);
+      tctx.drawImage(c, -Math.abs(w) / 2, -Math.abs(h) / 2, Math.abs(w), Math.abs(h));
+      tctx.restore();
+    }
+
+    function findFillAt(panel, pos) {
+      for (let i = panel.strokes.length - 1; i >= 0; i--) {
+        const st = panel.strokes[i];
+        if (st.tool !== 'fill') continue;
+        const minX = Math.min(st.x1, st.x2), maxX = Math.max(st.x1, st.x2);
+        const minY = Math.min(st.y1, st.y2), maxY = Math.max(st.y1, st.y2);
+        if (pos.x < minX || pos.x > maxX || pos.y < minY || pos.y > maxY) continue;
+        const m = getFillMask(st.maskUrl);
+        if (!m.ready) return st;
+        let u = (pos.x - minX) / Math.max(1, maxX - minX);
+        let v = (pos.y - minY) / Math.max(1, maxY - minY);
+        if (st.x2 < st.x1) u = 1 - u;
+        if (st.y2 < st.y1) v = 1 - v;
+        const px = Math.min(m.canvas.width - 1, Math.floor(u * m.canvas.width));
+        const py = Math.min(m.canvas.height - 1, Math.floor(v * m.canvas.height));
+        if (m.data[(py * m.canvas.width + px) * 4 + 3] > 0) return st;
+      }
+      return null;
+    }
+
+    function createBucketFill(panel, pos) {
+      const W = Math.max(1, Math.round(panel.w));
+      const H = Math.max(1, Math.round(panel.h));
+      const sx = Math.floor(pos.x - panel.x);
+      const sy = Math.floor(pos.y - panel.y);
+      if (sx < 0 || sy < 0 || sx >= W || sy >= H) return null;
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const o = off.getContext('2d');
+      o.fillStyle = '#ffffff';
+      o.fillRect(0, 0, W, H);
+      if (panel.bitmapDataUrl || panelBitmapCanvases.has(panel.id)) {
+        const bmp = getPanelBitmapCanvas(panel);
+        if (bmp) o.drawImage(bmp.canvas, 0, 0);
+      }
+      ensureDefaultLayers();
+      state.layers.forEach(layer => {
+        if (!layer.visible) return;
+        o.save();
+        o.globalAlpha = (layer.opacity !== undefined ? layer.opacity : 100) / 100;
+        panel.strokes.forEach(st => {
+          if ((st.layerId || state.layers[0].id) === layer.id) drawStroke(st, o, -panel.x, -panel.y, false);
+        });
+        o.restore();
+      });
+      const d = o.getImageData(0, 0, W, H).data;
+      const i0 = (sy * W + sx) * 4;
+      const r0 = d[i0], g0 = d[i0 + 1], b0 = d[i0 + 2];
+      const tol = 10 + state.fillTolerance * 2;
+      const similar = j => {
+        const k = j * 4;
+        return Math.abs(d[k] - r0) <= tol && Math.abs(d[k + 1] - g0) <= tol && Math.abs(d[k + 2] - b0) <= tol;
+      };
+      const mask = new Uint8Array(W * H);
+      const stack = [sy * W + sx];
+      mask[sy * W + sx] = 1;
+      while (stack.length) {
+        const j = stack.pop();
+        const x = j % W;
+        const y = (j / W) | 0;
+        if (x > 0 && !mask[j - 1] && similar(j - 1)) { mask[j - 1] = 1; stack.push(j - 1); }
+        if (x < W - 1 && !mask[j + 1] && similar(j + 1)) { mask[j + 1] = 1; stack.push(j + 1); }
+        if (y > 0 && !mask[j - W] && similar(j - W)) { mask[j - W] = 1; stack.push(j - W); }
+        if (y < H - 1 && !mask[j + W] && similar(j + W)) { mask[j + W] = 1; stack.push(j + W); }
+      }
+      // Grow 1px so the fill tucks under anti-aliased line edges
+      const grown = new Uint8Array(mask);
+      let minX = W, minY = H, maxX = -1, maxY = -1;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const j = y * W + x;
+          if (!mask[j] && ((x > 0 && mask[j - 1]) || (x < W - 1 && mask[j + 1]) || (y > 0 && mask[j - W]) || (y < H - 1 && mask[j + W]))) grown[j] = 1;
+          if (grown[j]) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX) return null;
+      const bw = maxX - minX + 1, bh = maxY - minY + 1;
+      const mc = document.createElement('canvas');
+      mc.width = bw;
+      mc.height = bh;
+      const mctx = mc.getContext('2d');
+      const img = mctx.createImageData(bw, bh);
+      for (let y = 0; y < bh; y++) {
+        for (let x = 0; x < bw; x++) {
+          if (grown[(y + minY) * W + (x + minX)]) {
+            const k = (y * bw + x) * 4;
+            img.data[k] = 255; img.data[k + 1] = 255; img.data[k + 2] = 255; img.data[k + 3] = 255;
+          }
+        }
+      }
+      mctx.putImageData(img, 0, 0);
+      const st = {
+        tool: 'fill',
+        layerId: state.activeLayerId,
+        color: state.color,
+        size: 0,
+        x1: panel.x + minX,
+        y1: panel.y + minY,
+        x2: panel.x + minX + bw,
+        y2: panel.y + minY + bh,
+        maskUrl: mc.toDataURL('image/png'),
+        fill: { mode: 'solid', c1: state.color, c2: state.gradientColor2, gx1: 0, gy1: 0.5, gx2: 1, gy2: 0.5, texture: state.fillTexture, opacity: state.brushOpacity }
+      };
+      panel.strokes.unshift(st);
+      return st;
+    }
+
+    function bucketClick(panel, pos) {
+      pushHistory();
+      state.selectedStrokeIndices = [];
+      const hit = findFillAt(panel, pos);
+      if (hit) {
+        hit.fill = { ...hit.fill, mode: 'solid', c1: state.color, texture: state.fillTexture, opacity: state.brushOpacity };
+        hit.color = state.color;
+      } else if (!createBucketFill(panel, pos)) {
+        state.history.pop();
+      }
+      saveCurrentPageToTimeline();
+      syncUI();
+      render();
+    }
+
+    function finishGradient(dr) {
+      gradientPreview = null;
+      const panel = dr.panel;
+      let target = findFillAt(panel, dr.start);
+      if (!target) target = createBucketFill(panel, dr.start);
+      if (!target) { state.history.pop(); render(); return; }
+      const minX = Math.min(target.x1, target.x2), minY = Math.min(target.y1, target.y2);
+      const w = Math.max(1, Math.abs(target.x2 - target.x1)), h = Math.max(1, Math.abs(target.y2 - target.y1));
+      let g;
+      if (Math.hypot(dr.end.x - dr.start.x, dr.end.y - dr.start.y) < 6) {
+        g = state.gradientType === 'radial' ? { gx1: 0.5, gy1: 0.5, gx2: 1, gy2: 0.5 } : { gx1: 0, gy1: 0.5, gx2: 1, gy2: 0.5 };
+      } else {
+        g = { gx1: (dr.start.x - minX) / w, gy1: (dr.start.y - minY) / h, gx2: (dr.end.x - minX) / w, gy2: (dr.end.y - minY) / h };
+      }
+      target.fill = { ...target.fill, ...g, mode: state.gradientType, c1: state.color, c2: state.gradientColor2, texture: state.fillTexture };
+      target.color = state.color;
+      saveCurrentPageToTimeline();
+      syncUI();
+      render();
+    }
+
+    function drawGradientPreview() {
+      if (!gradientPreview) return;
+      const a = gradientPreview.start, b = gradientPreview.end;
+      ctx.save();
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = Math.max(1.5, 2 / state.zoom);
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      [[a, state.color], [b, state.gradientColor2]].forEach(([p, c]) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, Math.max(5, 7 / state.zoom), 0, Math.PI * 2);
+        ctx.fillStyle = c;
+        ctx.fill();
+        ctx.strokeStyle = '#111827';
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Snapshot helper: include a floating bitmap selection in saved pages so nothing is lost
+    function compositeFloatingIntoPanelCopy(panelCopy) {
+      const bs = state.bitmapSelection;
+      if (!bs || bs.panelId !== panelCopy.id) return;
+      const panel = state.panels.find(p => p.id === bs.panelId);
+      const entry = panel && getPanelBitmapCanvas(panel);
+      const img = bitmapSelectionImgCache.get(bs.dataUrl);
+      if (!entry || !img || !img.complete) return;
+      const c = document.createElement('canvas');
+      c.width = entry.canvas.width;
+      c.height = entry.canvas.height;
+      const x = c.getContext('2d');
+      x.drawImage(entry.canvas, 0, 0);
+      x.translate(bs.x - panel.x + bs.w / 2, bs.y - panel.y + bs.h / 2);
+      if (bs.rotation) x.rotate(bs.rotation);
+      x.scale(bs.flipX ? -1 : 1, bs.flipY ? -1 : 1);
+      x.drawImage(img, -bs.w / 2, -bs.h / 2, bs.w, bs.h);
+      panelCopy.bitmapDataUrl = c.toDataURL('image/png');
+    }
+
+    function initToolStrip() {
+      document.querySelectorAll('.ts-btn').forEach(btn => {
+        btn.onclick = () => setStripTool(btn.dataset.tool);
+      });
+      const filledChk = document.getElementById('optShapeFilled');
+      if (filledChk) filledChk.onchange = e => { state.shapeFilled = e.target.checked; };
+      const tolEl = document.getElementById('optFillTol');
+      if (tolEl) tolEl.oninput = e => {
+        state.fillTolerance = Number(e.target.value);
+        document.getElementById('optFillTolVal').textContent = String(state.fillTolerance);
+      };
+      const texEl = document.getElementById('optFillTexture');
+      if (texEl) texEl.onchange = e => { state.fillTexture = e.target.value; };
+      const gtEl = document.getElementById('optGradType');
+      if (gtEl) gtEl.onchange = e => { state.gradientType = e.target.value; };
+      const gc2 = document.getElementById('optGradColor2');
+      if (gc2) gc2.oninput = e => { state.gradientColor2 = e.target.value; };
+      const btEl = document.getElementById('optBalloonType');
+      if (btEl) btEl.onchange = e => { state.balloonType = e.target.value; };
+      window.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        commitFloatingBitmapSelection();
+        state.selectedStrokeIndices = [];
+        state.warpCage = null;
+        state.contour = null;
+        syncUI();
+        render();
+      });
+      syncToolStrip();
+    }
 
     // Stamp Library: lasso art into stamps, scatter arrays, fill panel
     var stampLassoPts = null;
@@ -7554,14 +8494,14 @@
           syncStampSettingsUI();
         };
       }
-      document.getElementById('btnNewStampFromArt').onclick = () => startStampCapture();
+      __el('btnNewStampFromArt').onclick = () => startStampCapture();
       document.getElementById('srNewStamp').onclick = () => startStampCapture();
       document.getElementById('btnStampFillPanel').onclick = () => fillPanelWithStamp();
 
       const fileLib = document.getElementById('fileLoadStampLib');
       const openImagePicker = () => fileLib.click();
       document.getElementById('btnLoadStampFile').onclick = openImagePicker;
-      const oldLoadBtn = document.getElementById('btnLoadStampImg');
+      const oldLoadBtn = __el('btnLoadStampImg');
       if (oldLoadBtn) oldLoadBtn.onclick = openImagePicker;
       fileLib.onchange = e => {
         const f = e.target.files && e.target.files[0];
@@ -7583,7 +8523,7 @@
         e.target.value = '';
       };
 
-      const brushTipBtn = document.getElementById('btnClearStampImg');
+      const brushTipBtn = __el('btnClearStampImg');
       if (brushTipBtn) {
         brushTipBtn.onclick = () => {
           state.stampImageDataUrl = null;
@@ -7670,7 +8610,7 @@
 
     // Window Menu, Palette Shelf & Workspaces
     const PALETTES = [
-      { key: 'mode', label: 'Interaction Mode & Selection', side: 'left' },
+      { key: 'mode', label: 'Selection Actions', side: 'left' },
       { key: 'brush', label: 'Brush Settings', side: 'left' },
       { key: 'panels', label: 'Panel Grid & Frames', side: 'left' },
       { key: 'notes', label: 'Panel Notes', side: 'left' },
@@ -7687,7 +8627,7 @@
       { key: 'all', label: 'Everything', palettes: PALETTES.map(p => p.key) },
       { key: 'canvas', label: 'Canvas Only (Hide All)', palettes: [] }
     ];
-    const SIDE_DEFAULTS = { left: ['mode', 'brush'], right: ['presets', 'color', 'layers'] };
+    const SIDE_DEFAULTS = { left: ['brush', 'mode'], right: ['presets', 'color', 'layers'] };
     const PALETTE_STORE_KEY = 'comicwerx_palettes_v1';
     let openPalettes = new Set(WORKSPACES[0].palettes);
 
@@ -7976,6 +8916,7 @@
     syncMarginCheckboxes();
     renderLayerList();
     initStamps();
+    initToolStrip();
     initSidebarResizers();
     initPalettes();
     updateCanvasSize();

@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.32 (2026-11-29)
+- New fixed tool strip on the left with every tool in one place; duplicate tool buttons removed elsewhere
+- New tools: Lasso Select (vector and bitmap), Select by Colour, Edit Points, Cutter, Paint Bucket, Gradient / Texture fill, Balloon / Text
+- Rectangle and Ellipse: Shift for square or circle, optional Filled
+- Tool options bar shows settings for the active tool only
+- Header decluttered (Tools, Palettes, Undo and Save JSON buttons removed; they are in the menus)
+
 ## v2.31 (2026-11-29)
 - Stamps palette: make a stamp by drawing a loop around any art (Stamp, then +), or load an image file
 - Scatter (random array) per stamp: count, spread, smallest and largest size, random turn, random fade
