@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.34 (2026-11-29)
+- Lasso Select only selects art on the active layer
+
 ## v2.33 (2026-11-29)
 - Detailed colour icons for every tool in the left strip
 - Hover labels with each tool's name and what it does

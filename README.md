@@ -4,7 +4,11 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.33
+## What's new in v2.34
+
+- **Lasso Select only picks art on the active layer.** Choose a layer in the Layers palette first, then lasso. Lines on other layers are left alone.
+
+## Also new in v2.33
 
 - **Detailed colour icons** on every tool in the left strip, so each tool is easy to tell apart at a glance.
 - **Hover labels:** rest the pointer on any tool to see its name and a short explanation of what it does.
