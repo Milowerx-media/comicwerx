@@ -954,6 +954,101 @@
     .menu-entry:hover .menu-check { color: #fff; }
     aside .row > * { min-width: 0; }
     aside input[type="range"] { width: 100%; min-width: 0; }
+    /* Resizable sidebars */
+    .sidebar-resizer {
+      width: 6px;
+      flex-shrink: 0;
+      cursor: col-resize;
+      background: var(--bg-app);
+      touch-action: none;
+      z-index: 5;
+      transition: background 0.12s;
+    }
+    .sidebar-resizer:hover, .sidebar-resizer.dragging { background: var(--accent); }
+    .sidebar-resizer.hidden { display: none; }
+    aside.resizing { transition: none !important; }
+    @media (max-width: 768px) { .sidebar-resizer { display: none !important; } }
+
+    /* Stamp library */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+      gap: 4px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 4px;
+      background: #14171c;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+    .stamp-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      background: #262a34;
+      border: 1px solid #3c4352;
+      border-radius: 4px;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .stamp-cell:hover { border-color: #60a5fa; }
+    .stamp-cell.active { border: 2px solid var(--accent); padding: 2px; background: #1e3a8a; }
+    .stamp-thumb {
+      width: 100%;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 2px;
+      background-color: #ffffff;
+      background-image: linear-gradient(45deg, #e5e7eb 25%, transparent 25%), linear-gradient(-45deg, #e5e7eb 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e5e7eb 75%), linear-gradient(-45deg, transparent 75%, #e5e7eb 75%);
+      background-size: 10px 10px;
+      background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    }
+    .stamp-name {
+      font-size: 10px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .stamp-del {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #fca5a5;
+      font-size: 10px;
+      line-height: 1;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .stamp-cell:hover .stamp-del { display: flex; }
+    .check-row { display: flex !important; align-items: center; gap: 6px; color: var(--text-main) !important; cursor: pointer; margin: 0 !important; }
+    .canvas-toast {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 26;
+      background: rgba(245, 158, 11, 0.95);
+      color: #1f1300;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .canvas-toast.visible { display: block; }
     .shelf-label { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
   </style>
 </head>
@@ -961,7 +1056,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.30</span>
+        Comicwerx <span>v2.31</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1062,6 +1157,7 @@
     <button type="button" class="sr-tool-btn" data-srtool="airbrush" title="Soft Airbrush">Airbrush</button>
     <button type="button" class="sr-tool-btn" data-srtool="texture" title="Texture">Texture</button>
     <button type="button" class="sr-tool-btn" data-srtool="stamp" title="Stamp">Stamp</button>
+    <button type="button" id="srNewStamp" title="New stamp: draw a loop around any art to turn it into a stamp" style="font-weight:700;">+</button>
     <button type="button" class="sr-tool-btn" data-srtool="line" title="Line">Line</button>
     <button type="button" class="sr-tool-btn" data-srtool="eraser" title="Eraser">Eraser</button>
     <span class="tb-divider"></span>
@@ -1084,6 +1180,7 @@
     <button type="button" class="shelf-btn" data-shelf="color" title="Colour &amp; Swatches">Colour</button>
     <button type="button" class="shelf-btn" data-shelf="layers" title="Layers">Layers</button>
     <button type="button" class="shelf-btn" data-shelf="panels" title="Panel Grid &amp; Frames">Grid</button>
+    <button type="button" class="shelf-btn" data-shelf="stamps" title="Stamps">Stamps</button>
     <button type="button" class="shelf-btn" data-shelf="balloons" title="Word Balloons">Balloons</button>
   </div>
 
@@ -1129,8 +1226,8 @@
             <button class="tool-btn" data-tool="eraser">Eraser</button>
           </div>
           <div class="row">
-            <button type="button" id="btnLoadStampImg" style="font-size:11px;padding:3px 6px;" title="Load a PNG/JPG/WebP/SVG stamp image">Load Stamp Image</button>
-            <button type="button" id="btnClearStampImg" style="font-size:11px;padding:3px 6px;" title="Use active brush tip instead of custom stamp image">Use Brush Tip</button>
+            <button type="button" id="btnLoadStampImg" style="font-size:11px;padding:3px 6px;" title="Add a PNG/JPG/WebP/SVG image to your stamp library">Load Stamp Image</button>
+            <button type="button" id="btnClearStampImg" style="font-size:11px;padding:3px 6px;" title="Stamp with the active brush tip instead of a saved stamp">Use Brush Tip</button>
             <button id="btnClearPanelStrokes" class="danger" style="font-size:11px;padding:3px 6px;">Clear Art</button>
           </div>
           <input type="file" id="fileLoadStampImg" accept="image/*" style="display:none" />
@@ -1272,6 +1369,7 @@
         </div>
       </div>
     </aside>
+    <div class="sidebar-resizer" id="resizerLeft" data-side="left" title="Drag to resize. Double-click to reset."></div>
 
     <!-- CENTER STAGE -->
     <div class="viewport-wrap">
@@ -1288,12 +1386,14 @@
         <button type="button" id="floatUndo">Undo</button>
       </div>
 
+      <div class="canvas-toast" id="canvasToast"></div>
       <main class="viewport" id="viewport">
         <canvas id="stage"></canvas>
       </main>
     </div>
 
     <!-- RIGHT SIDEBAR: WORD BALLOONS & SAVED BRUSH PALETTES -->
+    <div class="sidebar-resizer" id="resizerRight" data-side="right" title="Drag to resize. Double-click to reset."></div>
     <aside class="right" id="rightSidebar">
       <div class="sidebar-header-bar">
         <span>Palettes</span>
@@ -1379,6 +1479,50 @@
           </div>
           <div class="sbp-swatches-grid" id="sbpSwatchesGrid"></div>
           <div class="hint" id="swatchStatusMsg" style="display:none;color:#6ee7b7;font-size:10px;"></div>
+        </div>
+      </div>
+
+      <div data-palette="stamps">
+        <div class="section-title">
+          <span>Stamps</span>
+          <div style="display:flex;gap:3px;">
+            <button type="button" id="btnNewStampFromArt" class="primary" style="padding:2px 7px;font-size:11px;" title="Draw a loop around any art to turn it into a stamp">+ New</button>
+            <button type="button" id="btnLoadStampFile" style="padding:2px 6px;font-size:10px;" title="Add an image file as a stamp">Load Image</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <div class="hint" id="stampHint">Click <strong>+ New</strong>, then draw a loop around any art on the page to turn it into a stamp.</div>
+          <div class="stamp-grid" id="stampLibraryGrid"></div>
+          <div id="stampSettings" style="display:flex;flex-direction:column;gap:8px;">
+            <div class="row">
+              <div><label>Size: <span id="stSizeVal">100</span>%</label><input type="range" id="stSize" min="5" max="400" value="100" /></div>
+              <div><label>Rotation: <span id="stRotVal">0</span>°</label><input type="range" id="stRot" min="-180" max="180" value="0" /></div>
+            </div>
+            <div class="row">
+              <div><label>Opacity: <span id="stOpacVal">100</span>%</label><input type="range" id="stOpac" min="5" max="100" value="100" /></div>
+              <div><label>Drag spacing: <span id="stSpacingVal">80</span>%</label><input type="range" id="stSpacing" min="10" max="300" value="80" /></div>
+            </div>
+            <label class="check-row"><input type="checkbox" id="stScatter" /> Scatter (random array)</label>
+            <div id="stScatterBox" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="row">
+                <div><label>Count: <span id="stCountVal">8</span></label><input type="range" id="stCount" min="1" max="40" value="8" /></div>
+                <div><label>Spread: <span id="stSpreadVal">160</span> px</label><input type="range" id="stSpread" min="10" max="600" value="160" /></div>
+              </div>
+              <div class="row">
+                <div><label>Smallest: <span id="stMinVal">30</span>%</label><input type="range" id="stMin" min="5" max="200" value="30" /></div>
+                <div><label>Largest: <span id="stMaxVal">100</span>%</label><input type="range" id="stMax" min="5" max="300" value="100" /></div>
+              </div>
+              <div class="row">
+                <div><label>Random turn: <span id="stRotJVal">180</span>°</label><input type="range" id="stRotJ" min="0" max="180" value="180" /></div>
+                <div><label>Random fade: <span id="stOpacJVal">30</span>%</label><input type="range" id="stOpacJ" min="0" max="90" value="30" /></div>
+              </div>
+            </div>
+            <div class="row" style="align-items:flex-end;">
+              <div><label>Fill amount: <span id="stFillVal">80</span></label><input type="range" id="stFill" min="5" max="400" value="80" /></div>
+              <button type="button" id="btnStampFillPanel" style="flex:0 0 auto;" title="Scatter this stamp all over the selected panel">Fill Panel</button>
+            </div>
+            <div class="hint">Settings are saved with each stamp. Smallest and Largest are relative to Size.</div>
+          </div>
         </div>
       </div>
 
@@ -1506,6 +1650,7 @@
   </div>
 
   <input type="file" id="fileLoadJson" accept=".json" style="display:none" />
+  <input type="file" id="fileLoadStampLib" accept="image/*" style="display:none" />
 
   <!-- RIGHT-CLICK CONTEXT MENU -->
   <div class="context-menu" id="contextMenu"></div>
@@ -3011,6 +3156,7 @@
     }
 
     function getStrokeBounds(st) {
+      if (st.tool === 'stampInst') return getStampInstanceBounds(st);
       const pad = (st.size || 2) / 2 + 2;
       if (st.tool === 'pencil' || st.tool === 'eraser') {
         if (!st.points || !st.points.length) return null;
@@ -3403,6 +3549,10 @@
     }
 
     function drawStroke(st, targetCtx = ctx, offsetX = 0, offsetY = 0, isBitmapLayer = false) {
+      if (st.tool === 'stampInst') {
+        drawStampInstance(st, targetCtx, offsetX, offsetY);
+        return;
+      }
       if (!isBitmapLayer && state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
       const strokeColor = st.tool === 'eraser' ? '#ffffff' : st.color;
       const opacity = (st.opacity !== undefined ? st.opacity : 100) / 100;
@@ -4216,6 +4366,21 @@
       if (!forExport && typeof drawEbookReaderLayer === 'function') {
         drawEbookReaderLayer();
       }
+
+      if (!forExport && stampLassoPts && stampLassoPts.length > 1) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(stampLassoPts[0].x, stampLassoPts[0].y);
+        for (let i = 1; i < stampLassoPts.length; i++) ctx.lineTo(stampLassoPts[i].x, stampLassoPts[i].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(245, 158, 11, 0.12)';
+        ctx.fill();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = Math.max(1.5, 2 / state.zoom);
+        ctx.strokeStyle = '#f59e0b';
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // Copy / Paste / Duplicate System
@@ -4572,6 +4737,14 @@
       const pos = getMousePos(e);
       const hitPad = e.touches ? 15 : 10;
 
+      // Stamp capture: draw a loop around art to make a new stamp
+      if (state.stampCapture) {
+        stampLassoPts = [{ x: pos.x, y: pos.y }];
+        dragging = { type: 'stampLasso' };
+        render();
+        return;
+      }
+
       // 0. 16-Point eBook Lattice Node hit-test
       const ebNodeIdx = hitTestSixteenPointNode(pos, hitPad + 3);
       if (ebNodeIdx !== -1) {
@@ -4760,6 +4933,11 @@
           return;
         }
 
+        if (state.tool === 'stamp' && getActiveStamp()) {
+          beginStampGesture(hitPanel, pos);
+          return;
+        }
+
         ensureDefaultLayers();
         state.selectedStrokeIndices = [];
         syncUI();
@@ -4791,6 +4969,10 @@
       } else {
         state.selectedBalloonId = null;
         state.selectedStrokeIndices = [];
+        if (state.mode === 'sketch' && state.allowDrawInMargin && state.tool === 'stamp' && getActiveStamp()) {
+          beginStampGesture(null, pos);
+          return;
+        }
         if (state.mode === 'sketch' && state.allowDrawInMargin) {
           ensureDefaultLayers();
           syncUI();
@@ -4861,7 +5043,17 @@
       const pos = getMousePos(e);
 
       if (dragging) {
-        if (dragging.type === 'ebookLattice16') {
+        if (dragging.type === 'stampLasso') {
+          const last = stampLassoPts[stampLassoPts.length - 1];
+          if (Math.hypot(pos.x - last.x, pos.y - last.y) > 2) stampLassoPts.push({ x: pos.x, y: pos.y });
+        } else if (dragging.type === 'stampSpray') {
+          const step = getStampStep(dragging.entry);
+          if (Math.hypot(pos.x - dragging.lastX, pos.y - dragging.lastY) >= step) {
+            placeStampsAt(dragging.panel, dragging.entry, pos.x, pos.y);
+            dragging.lastX = pos.x;
+            dragging.lastY = pos.y;
+          }
+        } else if (dragging.type === 'ebookLattice16') {
           const nd = state.ebook.latticeNodes && state.ebook.latticeNodes[dragging.nodeIndex];
           if (nd) {
             nd.x = pos.x;
@@ -5011,6 +5203,18 @@
     }
 
     function handleCanvasEnd() {
+      if (dragging && dragging.type === 'stampLasso') {
+        dragging = null;
+        finishStampCapture();
+        return;
+      }
+      if (dragging && dragging.type === 'stampSpray') {
+        flushStampBitmaps();
+        dragging = null;
+        saveCurrentPageToTimeline();
+        render();
+        return;
+      }
       if (dragging && dragging.type === 'artMarquee' && marqueeBox) {
         const p = dragging.panel;
         const found = [];
@@ -5390,7 +5594,8 @@
         panels: state.panels,
         balloons: state.balloons,
         layers: state.layers,
-        marginStrokes: state.marginStrokes
+        marginStrokes: state.marginStrokes,
+        stampLibrary: state.stampLibrary
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -5887,6 +6092,7 @@
       const reader = new FileReader();
       reader.onload = ev => {
         const data = JSON.parse(ev.target.result);
+        if (Array.isArray(data.stampLibrary)) mergeStampLibrary(data.stampLibrary);
         if (data.page) state.page = data.page;
         if (typeof data.lockPanelsToMargin === 'boolean') state.lockPanelsToMargin = data.lockPanelsToMargin;
         if (typeof data.allowDrawInMargin === 'boolean') state.allowDrawInMargin = data.allowDrawInMargin;
@@ -6622,46 +6828,6 @@
       });
     });
 
-    // Stamp Tool Image Loader
-    const btnLoadStampImg = document.getElementById('btnLoadStampImg');
-    const fileLoadStampImg = document.getElementById('fileLoadStampImg');
-    const btnClearStampImg = document.getElementById('btnClearStampImg');
-
-    if (btnLoadStampImg && fileLoadStampImg) {
-      btnLoadStampImg.onclick = () => fileLoadStampImg.click();
-      fileLoadStampImg.onchange = e => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        const reader = new FileReader();
-        reader.onload = ev => {
-          state.stampImageDataUrl = ev.target.result;
-          state.tool = 'stamp';
-          document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === 'stamp'));
-          setInteractionMode('sketch');
-          const statusEl = document.getElementById('brushImportStatus');
-          if (statusEl) {
-            statusEl.textContent = `Loaded custom stamp image: ${f.name}`;
-            statusEl.style.display = 'block';
-            setTimeout(() => { statusEl.style.display = 'none'; }, 3500);
-          }
-        };
-        reader.readAsDataURL(f);
-        e.target.value = '';
-      };
-    }
-
-    if (btnClearStampImg) {
-      btnClearStampImg.onclick = () => {
-        state.stampImageDataUrl = null;
-        const statusEl = document.getElementById('brushImportStatus');
-        if (statusEl) {
-          statusEl.textContent = 'Stamp tool set to use active brush tip.';
-          statusEl.style.display = 'block';
-          setTimeout(() => { statusEl.style.display = 'none'; }, 3000);
-        }
-      };
-    }
-
     const btnToggleWarpCage = document.getElementById('btnToggleWarpCage');
     if (btnToggleWarpCage) {
       btnToggleWarpCage.onclick = () => {
@@ -6907,6 +7073,601 @@
       if (!forExport) syncSingleRowToolbar();
     };
 
+    // Stamp Library: lasso art into stamps, scatter arrays, fill panel
+    var stampLassoPts = null;
+    var stampImageCache = new Map();
+    var dirtyBitmapPanels = new Set();
+    const STAMP_STORE_KEY = 'comicwerx_stamps_v1';
+    state.stampLibrary = [];
+    state.activeStampId = null;
+    state.stampCapture = false;
+
+    function defaultStampSettings() {
+      return {
+        size: 100,
+        rotation: 0,
+        opacity: 100,
+        spacing: 80,
+        scatter: false,
+        count: 8,
+        spread: 160,
+        minScale: 30,
+        maxScale: 100,
+        rotJitter: 180,
+        opacJitter: 30,
+        fillCount: 80
+      };
+    }
+
+    function getActiveStamp() {
+      return state.stampLibrary.find(s => s.id === state.activeStampId) || null;
+    }
+
+    function getStampImage(stampId) {
+      if (stampImageCache.has(stampId)) return stampImageCache.get(stampId);
+      const entry = state.stampLibrary.find(s => s.id === stampId);
+      if (!entry) return null;
+      const img = new Image();
+      img.onload = () => render();
+      img.src = entry.dataUrl;
+      stampImageCache.set(stampId, img);
+      return img;
+    }
+
+    function getStampInstanceBounds(st) {
+      const w = Math.abs(st.x2 - st.x1);
+      const h = Math.abs(st.y2 - st.y1);
+      const cx = (st.x1 + st.x2) / 2;
+      const cy = (st.y1 + st.y2) / 2;
+      const a = ((st.rotation || 0) * Math.PI) / 180;
+      const ex = Math.abs((w / 2) * Math.cos(a)) + Math.abs((h / 2) * Math.sin(a));
+      const ey = Math.abs((w / 2) * Math.sin(a)) + Math.abs((h / 2) * Math.cos(a));
+      return { x: cx - ex, y: cy - ey, w: Math.max(4, ex * 2), h: Math.max(4, ey * 2) };
+    }
+
+    function drawStampInstance(st, targetCtx, offsetX = 0, offsetY = 0) {
+      const img = getStampImage(st.stampId);
+      if (!img || !img.complete || !img.naturalWidth) return;
+      const w = st.x2 - st.x1;
+      const h = st.y2 - st.y1;
+      targetCtx.save();
+      targetCtx.globalAlpha *= (st.opacity !== undefined ? st.opacity : 100) / 100;
+      targetCtx.translate((st.x1 + st.x2) / 2 + offsetX, (st.y1 + st.y2) / 2 + offsetY);
+      if (st.rotation) targetCtx.rotate((st.rotation * Math.PI) / 180);
+      targetCtx.scale(w < 0 ? -1 : 1, h < 0 ? -1 : 1);
+      targetCtx.drawImage(img, -Math.abs(w) / 2, -Math.abs(h) / 2, Math.abs(w), Math.abs(h));
+      targetCtx.restore();
+    }
+
+    function makeStampInstance(entry, cx, cy, scalePct, rotDeg, opacity) {
+      const w = (entry.w * scalePct) / 100;
+      const h = (entry.h * scalePct) / 100;
+      return {
+        tool: 'stampInst',
+        stampId: entry.id,
+        layerId: state.activeLayerId,
+        color: '#000000',
+        size: 0,
+        x1: cx - w / 2,
+        y1: cy - h / 2,
+        x2: cx + w / 2,
+        y2: cy + h / 2,
+        rotation: Math.round(rotDeg * 10) / 10,
+        opacity: Math.round(opacity)
+      };
+    }
+
+    function randomStampInstance(entry, cx, cy) {
+      const s = entry.settings;
+      const lo = Math.min(s.minScale, s.maxScale);
+      const hi = Math.max(s.minScale, s.maxScale);
+      const scale = (s.size * (lo + Math.random() * (hi - lo))) / 100;
+      const rot = s.rotation + (Math.random() * 2 - 1) * s.rotJitter;
+      const op = s.opacity * (1 - (Math.random() * s.opacJitter) / 100);
+      return makeStampInstance(entry, cx, cy, scale, rot, Math.max(5, op));
+    }
+
+    function commitStampInstances(panel, list) {
+      if (!list.length) return;
+      ensureDefaultLayers();
+      if (panel && state.brushEngine === 'bitmap') {
+        const entryBmp = getPanelBitmapCanvas(panel);
+        const img = getStampImage(list[0].stampId);
+        if (entryBmp && img && img.complete && img.naturalWidth) {
+          list.forEach(inst => drawStampInstance(inst, entryBmp.ctx, -panel.x, -panel.y));
+          dirtyBitmapPanels.add(panel.id);
+          return;
+        }
+      }
+      if (panel) panel.strokes.push(...list);
+      else {
+        if (!Array.isArray(state.marginStrokes)) state.marginStrokes = [];
+        state.marginStrokes.push(...list);
+      }
+    }
+
+    function flushStampBitmaps() {
+      dirtyBitmapPanels.forEach(id => {
+        const p = state.panels.find(item => item.id === id);
+        if (p) syncPanelBitmapDataUrl(p);
+      });
+      dirtyBitmapPanels.clear();
+    }
+
+    function placeStampsAt(panel, entry, x, y) {
+      const s = entry.settings;
+      const list = [];
+      if (s.scatter) {
+        for (let i = 0; i < s.count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const r = (s.spread / 2) * Math.sqrt(Math.random());
+          list.push(randomStampInstance(entry, x + Math.cos(ang) * r, y + Math.sin(ang) * r));
+        }
+      } else {
+        list.push(makeStampInstance(entry, x, y, s.size, s.rotation, s.opacity));
+      }
+      commitStampInstances(panel, list);
+    }
+
+    function getStampStep(entry) {
+      const s = entry.settings;
+      if (s.scatter) return Math.max(10, s.spread * 0.5);
+      const w = (Math.max(entry.w, entry.h) * s.size) / 100;
+      return Math.max(4, (w * s.spacing) / 100);
+    }
+
+    function beginStampGesture(panel, pos) {
+      const entry = getActiveStamp();
+      if (!entry) return;
+      state.selectedStrokeIndices = [];
+      syncUI();
+      pushHistory();
+      dragging = { type: 'stampSpray', panel, entry, lastX: pos.x, lastY: pos.y };
+      placeStampsAt(panel, entry, pos.x, pos.y);
+      render();
+    }
+
+    function fillPanelWithStamp() {
+      const entry = getActiveStamp();
+      const panel = state.panels.find(p => p.id === state.selectedPanelId);
+      if (!entry) { showCanvasToast('Pick a stamp first, or click + New to make one.', 2600); return; }
+      if (!panel) { showCanvasToast('Click a panel first, then press Fill Panel.', 2600); return; }
+      pushHistory();
+      const list = [];
+      for (let i = 0; i < entry.settings.fillCount; i++) {
+        list.push(randomStampInstance(entry, panel.x + Math.random() * panel.w, panel.y + Math.random() * panel.h));
+      }
+      commitStampInstances(panel, list);
+      flushStampBitmaps();
+      saveCurrentPageToTimeline();
+      render();
+    }
+
+    function renderArtOnly(tctx) {
+      ensureDefaultLayers();
+      const drawLayers = (strokes) => {
+        state.layers.forEach(layer => {
+          if (!layer.visible) return;
+          tctx.save();
+          tctx.globalAlpha *= (layer.opacity !== undefined ? layer.opacity : 100) / 100;
+          strokes.forEach(st => {
+            if ((st.layerId || state.layers[0].id) === layer.id) drawStroke(st, tctx, 0, 0, false);
+          });
+          tctx.restore();
+        });
+      };
+      state.panels.forEach(p => {
+        tctx.save();
+        tctx.beginPath();
+        tctx.rect(p.x, p.y, p.w, p.h);
+        tctx.clip();
+        if (p.bitmapDataUrl || panelBitmapCanvases.has(p.id)) {
+          const bmp = getPanelBitmapCanvas(p);
+          if (bmp) tctx.drawImage(bmp.canvas, p.x, p.y);
+        }
+        drawLayers(p.strokes);
+        tctx.restore();
+      });
+      if (state.allowDrawInMargin && Array.isArray(state.marginStrokes)) drawLayers(state.marginStrokes);
+    }
+
+    function trimCanvasToContent(srcCanvas) {
+      const w = srcCanvas.width;
+      const h = srcCanvas.height;
+      const data = srcCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (data[(y * w + x) * 4 + 3] > 8) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX) return null;
+      return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+    }
+
+    function imageToStampDataUrl(source, sx, sy, sw, sh) {
+      const maxDim = 600;
+      const k = Math.min(1, maxDim / Math.max(sw, sh));
+      const out = document.createElement('canvas');
+      out.width = Math.max(1, Math.round(sw * k));
+      out.height = Math.max(1, Math.round(sh * k));
+      out.getContext('2d').drawImage(source, sx, sy, sw, sh, 0, 0, out.width, out.height);
+      return out.toDataURL('image/png');
+    }
+
+    function addStampToLibrary(name, dataUrl, w, h) {
+      const entry = {
+        id: 'st_' + uid(),
+        name: name || `Stamp ${state.stampLibrary.length + 1}`,
+        dataUrl,
+        w: Math.max(2, Math.round(w)),
+        h: Math.max(2, Math.round(h)),
+        settings: defaultStampSettings()
+      };
+      state.stampLibrary.push(entry);
+      if (!persistStampLibrary()) {
+        showCanvasToast('Stamp added, but browser storage is full. Save your project (.json) to keep it.', 4000);
+      }
+      selectStamp(entry.id);
+      return entry;
+    }
+
+    function finishStampCapture() {
+      const pts = stampLassoPts;
+      stampLassoPts = null;
+      state.stampCapture = false;
+      hideCanvasToast();
+      if (!pts || pts.length < 3) {
+        render();
+        showCanvasToast('Draw a loop around the art you want to stamp.', 2500);
+        return;
+      }
+      const m = getMetrics();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      pts.forEach(p => {
+        minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+      });
+      minX = Math.max(0, Math.floor(minX)); minY = Math.max(0, Math.floor(minY));
+      maxX = Math.min(m.fullW, Math.ceil(maxX)); maxY = Math.min(m.fullH, Math.ceil(maxY));
+      const bw = maxX - minX;
+      const bh = maxY - minY;
+      if (bw < 3 || bh < 3) { render(); return; }
+
+      const full = document.createElement('canvas');
+      full.width = m.fullW;
+      full.height = m.fullH;
+      renderArtOnly(full.getContext('2d'));
+
+      const cut = document.createElement('canvas');
+      cut.width = bw;
+      cut.height = bh;
+      const cctx = cut.getContext('2d');
+      cctx.save();
+      cctx.translate(-minX, -minY);
+      cctx.beginPath();
+      cctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) cctx.lineTo(pts[i].x, pts[i].y);
+      cctx.closePath();
+      cctx.clip();
+      cctx.drawImage(full, 0, 0);
+      cctx.restore();
+
+      const box = trimCanvasToContent(cut);
+      render();
+      if (!box) {
+        showCanvasToast('No drawing found inside that loop. Try again with + New.', 3000);
+        return;
+      }
+      const name = prompt('Name this stamp (for example: Snow):', `Stamp ${state.stampLibrary.length + 1}`);
+      if (name === null) return;
+      addStampToLibrary(name.trim(), imageToStampDataUrl(cut, box.x, box.y, box.w, box.h), box.w, box.h);
+      setStampTool();
+      showCanvasToast(`Stamp "${getActiveStamp().name}" saved. Click or drag in a panel to stamp it.`, 3200);
+    }
+
+    function startStampCapture() {
+      state.stampCapture = true;
+      togglePalette('stamps', true);
+      showCanvasToast('Draw a loop around the art you want to turn into a stamp. Press Esc to cancel.');
+    }
+
+    function cancelStampCapture() {
+      if (!state.stampCapture && !stampLassoPts) return;
+      state.stampCapture = false;
+      stampLassoPts = null;
+      if (dragging && dragging.type === 'stampLasso') dragging = null;
+      hideCanvasToast();
+      render();
+    }
+
+    var toastTimer = null;
+    function showCanvasToast(msg, ms) {
+      const el = document.getElementById('canvasToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('visible');
+      if (toastTimer) clearTimeout(toastTimer);
+      if (ms) toastTimer = setTimeout(() => el.classList.remove('visible'), ms);
+    }
+    function hideCanvasToast() {
+      const el = document.getElementById('canvasToast');
+      if (el) el.classList.remove('visible');
+    }
+
+    function setStampTool() {
+      state.tool = 'stamp';
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === 'stamp'));
+      setInteractionMode('sketch');
+      if (typeof syncSingleRowToolbar === 'function') syncSingleRowToolbar();
+    }
+
+    function persistStampLibrary() {
+      try {
+        localStorage.setItem(STAMP_STORE_KEY, JSON.stringify({ stamps: state.stampLibrary, activeId: state.activeStampId }));
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function loadStampLibrary() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STAMP_STORE_KEY) || 'null');
+        if (data && Array.isArray(data.stamps)) {
+          state.stampLibrary = data.stamps.filter(s => s && s.id && s.dataUrl);
+          state.stampLibrary.forEach(s => { s.settings = Object.assign(defaultStampSettings(), s.settings || {}); });
+          if (state.stampLibrary.some(s => s.id === data.activeId)) state.activeStampId = data.activeId;
+        }
+      } catch (e) {}
+    }
+
+    function mergeStampLibrary(list) {
+      list.forEach(s => {
+        if (!s || !s.id || !s.dataUrl) return;
+        if (state.stampLibrary.some(x => x.id === s.id)) return;
+        state.stampLibrary.push({ ...s, settings: Object.assign(defaultStampSettings(), s.settings || {}) });
+      });
+      persistStampLibrary();
+      renderStampLibrary();
+    }
+
+    function selectStamp(id) {
+      state.activeStampId = id;
+      persistStampLibrary();
+      renderStampLibrary();
+      syncStampSettingsUI();
+    }
+
+    function renderStampLibrary() {
+      const grid = document.getElementById('stampLibraryGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      if (!state.stampLibrary.length) {
+        const msg = document.createElement('div');
+        msg.className = 'hint';
+        msg.style.gridColumn = '1 / -1';
+        msg.textContent = 'No stamps yet.';
+        grid.appendChild(msg);
+      }
+      state.stampLibrary.forEach(entry => {
+        const cell = document.createElement('div');
+        cell.className = 'stamp-cell' + (entry.id === state.activeStampId ? ' active' : '');
+        cell.title = `${entry.name}. Click to use, double-click to rename.`;
+        const img = document.createElement('img');
+        img.className = 'stamp-thumb';
+        img.src = entry.dataUrl;
+        img.draggable = false;
+        cell.appendChild(img);
+        const nm = document.createElement('span');
+        nm.className = 'stamp-name';
+        nm.textContent = entry.name;
+        cell.appendChild(nm);
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'stamp-del';
+        del.textContent = '×';
+        del.title = `Delete stamp "${entry.name}"`;
+        del.onclick = ev => {
+          ev.stopPropagation();
+          const used = state.pages.some(pg => (pg.panels || []).some(p => (p.strokes || []).some(st => st.stampId === entry.id)))
+            || state.panels.some(p => p.strokes.some(st => st.stampId === entry.id));
+          const msg = used
+            ? `Delete stamp "${entry.name}"? Copies already placed on your pages will disappear too.`
+            : `Delete stamp "${entry.name}"?`;
+          if (!confirm(msg)) return;
+          state.stampLibrary = state.stampLibrary.filter(s => s.id !== entry.id);
+          stampImageCache.delete(entry.id);
+          if (state.activeStampId === entry.id) state.activeStampId = state.stampLibrary[0]?.id || null;
+          persistStampLibrary();
+          renderStampLibrary();
+          syncStampSettingsUI();
+          render();
+        };
+        cell.appendChild(del);
+        cell.onclick = () => {
+          selectStamp(entry.id);
+          setStampTool();
+        };
+        cell.ondblclick = () => {
+          const nn = prompt('Rename stamp:', entry.name);
+          if (nn && nn.trim()) {
+            entry.name = nn.trim();
+            persistStampLibrary();
+            renderStampLibrary();
+          }
+        };
+        grid.appendChild(cell);
+      });
+    }
+
+    const STAMP_SLIDERS = [
+      ['stSize', 'size'], ['stRot', 'rotation'], ['stOpac', 'opacity'], ['stSpacing', 'spacing'],
+      ['stCount', 'count'], ['stSpread', 'spread'], ['stMin', 'minScale'], ['stMax', 'maxScale'],
+      ['stRotJ', 'rotJitter'], ['stOpacJ', 'opacJitter'], ['stFill', 'fillCount']
+    ];
+
+    function syncStampSettingsUI() {
+      const entry = getActiveStamp();
+      const box = document.getElementById('stampSettings');
+      if (box) box.style.display = entry ? 'flex' : 'none';
+      if (!entry) return;
+      const s = entry.settings;
+      STAMP_SLIDERS.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        const lbl = document.getElementById(id + 'Val');
+        if (el) el.value = String(s[key]);
+        if (lbl) lbl.textContent = String(s[key]);
+      });
+      const chk = document.getElementById('stScatter');
+      if (chk) chk.checked = !!s.scatter;
+      const sb = document.getElementById('stScatterBox');
+      if (sb) sb.style.display = s.scatter ? 'flex' : 'none';
+    }
+
+    function initStamps() {
+      loadStampLibrary();
+      STAMP_SLIDERS.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.oninput = e => {
+          const entry = getActiveStamp();
+          if (!entry) return;
+          entry.settings[key] = Number(e.target.value);
+          const lbl = document.getElementById(id + 'Val');
+          if (lbl) lbl.textContent = String(entry.settings[key]);
+        };
+        el.onchange = () => persistStampLibrary();
+      });
+      const chk = document.getElementById('stScatter');
+      if (chk) {
+        chk.onchange = e => {
+          const entry = getActiveStamp();
+          if (!entry) return;
+          entry.settings.scatter = e.target.checked;
+          persistStampLibrary();
+          syncStampSettingsUI();
+        };
+      }
+      document.getElementById('btnNewStampFromArt').onclick = () => startStampCapture();
+      document.getElementById('srNewStamp').onclick = () => startStampCapture();
+      document.getElementById('btnStampFillPanel').onclick = () => fillPanelWithStamp();
+
+      const fileLib = document.getElementById('fileLoadStampLib');
+      const openImagePicker = () => fileLib.click();
+      document.getElementById('btnLoadStampFile').onclick = openImagePicker;
+      const oldLoadBtn = document.getElementById('btnLoadStampImg');
+      if (oldLoadBtn) oldLoadBtn.onclick = openImagePicker;
+      fileLib.onchange = e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const nw = img.naturalWidth || 100;
+            const nh = img.naturalHeight || 100;
+            const k = Math.min(1, 300 / Math.max(nw, nh));
+            addStampToLibrary(f.name.replace(/\.[^.]+$/, ''), imageToStampDataUrl(img, 0, 0, nw, nh), nw * k, nh * k);
+            setStampTool();
+            togglePalette('stamps', true);
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+        e.target.value = '';
+      };
+
+      const brushTipBtn = document.getElementById('btnClearStampImg');
+      if (brushTipBtn) {
+        brushTipBtn.onclick = () => {
+          state.stampImageDataUrl = null;
+          state.activeStampId = null;
+          persistStampLibrary();
+          renderStampLibrary();
+          syncStampSettingsUI();
+          setStampTool();
+          showCanvasToast('Stamp tool now uses the active brush tip.', 2500);
+        };
+      }
+
+      // Choosing the Stamp tool opens the Stamps palette
+      document.querySelectorAll('[data-srtool="stamp"], .tool-btn[data-tool="stamp"]').forEach(btn => {
+        btn.addEventListener('click', () => togglePalette('stamps', true));
+      });
+
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') cancelStampCapture();
+      });
+
+      renderStampLibrary();
+      syncStampSettingsUI();
+    }
+
+    // Resizable Sidebars (drag the inner edge; double-click to reset)
+    const SIDEBAR_WIDTH_KEY = 'comicwerx_sidebar_widths_v1';
+    const SIDEBAR_DEFAULT_WIDTHS = { left: 274, right: 288 };
+    let sidebarWidths = { ...SIDEBAR_DEFAULT_WIDTHS };
+
+    function applySidebarWidths() {
+      const narrow = window.innerWidth <= 768;
+      const leftEl = document.getElementById('leftSidebar');
+      const rightEl = document.getElementById('rightSidebar');
+      if (leftEl) leftEl.style.width = narrow ? '' : sidebarWidths.left + 'px';
+      if (rightEl) rightEl.style.width = narrow ? '' : sidebarWidths.right + 'px';
+    }
+
+    function initSidebarResizers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SIDEBAR_WIDTH_KEY) || 'null');
+        if (saved && saved.left && saved.right) sidebarWidths = { left: saved.left, right: saved.right };
+      } catch (e) {}
+      applySidebarWidths();
+      window.addEventListener('resize', applySidebarWidths);
+
+      document.querySelectorAll('.sidebar-resizer').forEach(handle => {
+        const side = handle.dataset.side;
+        const aside = document.getElementById(side === 'left' ? 'leftSidebar' : 'rightSidebar');
+        let start = null;
+        handle.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          handle.setPointerCapture(e.pointerId);
+          start = { x: e.clientX, w: aside.getBoundingClientRect().width, fit: pageFitsViewport() };
+          handle.classList.add('dragging');
+          aside.classList.add('resizing');
+        });
+        handle.addEventListener('pointermove', e => {
+          if (!start) return;
+          const dx = e.clientX - start.x;
+          const maxW = Math.max(220, Math.min(600, window.innerWidth * 0.45));
+          const w = Math.round(Math.max(200, Math.min(maxW, side === 'left' ? start.w + dx : start.w - dx)));
+          sidebarWidths[side] = w;
+          aside.style.width = w + 'px';
+        });
+        const end = () => {
+          if (!start) return;
+          const wasFit = start.fit;
+          start = null;
+          handle.classList.remove('dragging');
+          aside.classList.remove('resizing');
+          try { localStorage.setItem(SIDEBAR_WIDTH_KEY, JSON.stringify(sidebarWidths)); } catch (e) {}
+          if (wasFit) fitPageToWindow();
+        };
+        handle.addEventListener('pointerup', end);
+        handle.addEventListener('pointercancel', end);
+        handle.addEventListener('dblclick', () => {
+          sidebarWidths[side] = SIDEBAR_DEFAULT_WIDTHS[side];
+          applySidebarWidths();
+          try { localStorage.setItem(SIDEBAR_WIDTH_KEY, JSON.stringify(sidebarWidths)); } catch (e) {}
+        });
+      });
+    }
+
     // Window Menu, Palette Shelf & Workspaces
     const PALETTES = [
       { key: 'mode', label: 'Interaction Mode & Selection', side: 'left' },
@@ -6917,6 +7678,7 @@
       { key: 'presets', label: 'Brush Presets', side: 'right' },
       { key: 'color', label: 'Colour & Swatches', side: 'right' },
       { key: 'balloons', label: 'Word Balloons', side: 'right' },
+      { key: 'stamps', label: 'Stamps', side: 'right' },
       { key: 'ebook', label: 'PDF eBook Reader', side: 'right' }
     ];
     const WORKSPACES = [
@@ -7022,6 +7784,10 @@
       document.querySelectorAll('.shelf-btn').forEach(btn => {
         btn.classList.toggle('active', isPaletteVisible(btn.dataset.shelf));
       });
+      const rl = document.getElementById('resizerLeft');
+      const rr = document.getElementById('resizerRight');
+      if (rl) rl.classList.toggle('hidden', state.leftCollapsed);
+      if (rr) rr.classList.toggle('hidden', state.rightCollapsed);
     }
 
     function renderWindowMenu() {
@@ -7209,6 +7975,8 @@
     renderColorPalette();
     syncMarginCheckboxes();
     renderLayerList();
+    initStamps();
+    initSidebarResizers();
     initPalettes();
     updateCanvasSize();
     const restoredAutosave = restoreProjectAutosave();
