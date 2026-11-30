@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.37 (2026-11-29)
+- Brush strokes follow smooth curves through every sample
+- Captures all pen and mouse samples; redraws throttled to the screen
+- Finished strokes cached, so drawing no longer stutters on busy pages
+- Smooth slider for Brush and Eraser
+- Pressure and speed width changes eased
+
 ## v2.36 (2026-11-29)
 - Balloon outline opens where the tail joins (speech and shout)
 - Thought balloon bubbles drawn as full circles outside the cloud

@@ -4,7 +4,14 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.36
+## What's new in v2.37
+
+- **Smooth, flowing brush strokes.** Lines now curve through every point instead of joining straight segments.
+- **No more stutter.** The app catches every pen and mouse sample, and finished strokes are remembered instead of redrawn from scratch. A page full of strokes now redraws in about a millisecond instead of about a second.
+- **Smooth slider** on the bar above the page (Brush and Eraser). Raise it for steadier, more flowing lines; lower it for quicker, looser sketching.
+- Pen pressure and speed changes are eased so line width flows instead of jumping.
+
+## Also new in v2.36
 
 - **Seamless balloon tails.** Speech and shout balloons no longer draw a line across the tail. The outline opens where the tail joins, like hand-lettered comics.
 - **Cleaner thought balloons.** The trailing bubbles are now full circles that sit just outside the cloud.
