@@ -4,7 +4,18 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.37
+## What's new in v2.38
+
+- **One simple Panels tool.** Pick Panels on the left strip, then:
+  - **Move:** drag a panel.
+  - **Resize:** drag any of the 8 handles on its corners and edges.
+  - **Add:** drag on empty page space to draw a new panel, or press **+ Panel**.
+  - **Split, Delete and preset layouts** are on the bar above the page.
+- **Snapping.** Panel edges snap to other panels, the margins, the page centre and the gutter gap. Hold **Alt** to turn snapping off.
+- Resizing a panel keeps your drawings where they are instead of stretching them.
+- Apply Layout asks before replacing panels that have art in them.
+
+## Also new in v2.37
 
 - **Smooth, flowing brush strokes.** Lines now curve through every point instead of joining straight segments.
 - **No more stutter.** The app catches every pen and mouse sample, and finished strokes are remembered instead of redrawn from scratch. A page full of strokes now redraws in about a millisecond instead of about a second.
@@ -74,7 +85,7 @@ Press **Esc** to cancel while drawing a loop. Double-click a stamp to rename it.
 - **[** and **]** change brush size. **1** and **2** zoom.
 
 ### Panels and balloons
-- The **Panels** tool moves and resizes panel frames. Use the Grid palette for layouts and splits.
+- The **Panels** tool moves, resizes, adds, splits and deletes panels. Margin options are in the Panel Settings palette.
 - Right-click a panel, a balloon or selected art for quick actions.
 
 ### Saving

@@ -1111,7 +1111,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.37</span>
+        Comicwerx <span>v2.38</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1253,6 +1253,24 @@
     <span class="opt-group" data-for="stamp">
       <button type="button" id="srNewStamp" class="primary" title="Draw a loop around any art to turn it into a stamp">+ New Stamp</button>
     </span>
+    <span class="opt-group" data-for="panels">
+      <button type="button" id="btnAddInset" title="Add a new panel">+ Panel</button>
+      <button type="button" id="btnSplitV" title="Split the selected panel into left and right">Split Left | Right</button>
+      <button type="button" id="btnSplitH" title="Split the selected panel into top and bottom">Split Top / Bottom</button>
+      <button type="button" id="btnDeletePanel" class="danger" title="Delete the selected panel">Delete Panel</button>
+      <span class="tb-divider"></span>
+      <select id="gridPreset" title="Preset page layouts">
+        <option value="1">1 Panel (Splash)</option>
+        <option value="2v">2 Panels (Side by side)</option>
+        <option value="2h">2 Panels (Stacked)</option>
+        <option value="3">3 Panels (Stacked)</option>
+        <option value="4" selected>4 Panels (2×2)</option>
+        <option value="5">5 Panels (Classic)</option>
+        <option value="6">6 Panels (2×3)</option>
+        <option value="9">9 Panels (3×3)</option>
+      </select>
+      <button type="button" id="btnApplyGrid" title="Replace this page's panels with the chosen layout">Apply Layout</button>
+    </span>
     <span class="opt-group" data-for="text">
       <select id="optBalloonType">
         <option value="speech">Speech</option>
@@ -1273,7 +1291,7 @@
     <button type="button" class="shelf-btn" data-shelf="presets" title="Brush Presets">Presets</button>
     <button type="button" class="shelf-btn" data-shelf="color" title="Colour &amp; Swatches">Colour</button>
     <button type="button" class="shelf-btn" data-shelf="layers" title="Layers">Layers</button>
-    <button type="button" class="shelf-btn" data-shelf="panels" title="Panel Grid &amp; Frames">Grid</button>
+    <button type="button" class="shelf-btn" data-shelf="panels" title="Panel Settings (margins)">Panel Settings</button>
     <button type="button" class="shelf-btn" data-shelf="stamps" title="Stamps">Stamps</button>
     <button type="button" class="shelf-btn" data-shelf="balloons" title="Word Balloons">Balloons</button>
   </div>
@@ -1285,7 +1303,7 @@
       <button type="button" class="ts-btn" data-tool="colorSelect" data-name="Select by Colour" data-desc="Click a line to select every line of that same colour on its layer. Shift+click to add more." aria-label="Select by Colour"><svg viewBox="0 0 24 24"><path d="M3.5 20.5L13.5 10.5" stroke="#4b5563" stroke-width="3.2" stroke-linecap="round"/><path d="M11.8 12.2l1.7-1.7" stroke="#f9fafb" stroke-width="3.2" stroke-linecap="round"/><path d="M17 2.2l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#facc15"/><circle cx="20.3" cy="12" r="1.8" fill="#ef4444"/><circle cx="11.5" cy="3.6" r="1.5" fill="#3b82f6"/><circle cx="19.4" cy="17.4" r="1.3" fill="#22c55e"/></svg></button>
       <button type="button" class="ts-btn" data-tool="contour" data-name="Edit Points" data-desc="Click a line to show its points, then drag a point to bend and reshape the line." aria-label="Edit Points"><svg viewBox="0 0 24 24"><path d="M3.2 19.2C7 6.5 14 21 20.8 5.8" fill="none" stroke="#60a5fa" stroke-width="2.2"/><path d="M8 9l7 7.6" stroke="#9ca3af" stroke-width="1"/><circle cx="8" cy="9" r="1.4" fill="#d1d5db"/><circle cx="15" cy="16.6" r="1.4" fill="#d1d5db"/><rect x="1.4" y="17.4" width="3.8" height="3.8" fill="#fff" stroke="#1d4ed8" stroke-width="1.1"/><rect x="9.6" y="11" width="3.8" height="3.8" fill="#f59e0b" stroke="#92400e" stroke-width="1.1"/><rect x="18.9" y="3.9" width="3.8" height="3.8" fill="#fff" stroke="#1d4ed8" stroke-width="1.1"/></svg></button>
       <button type="button" class="ts-btn" data-tool="cutter" data-name="Cutter" data-desc="Draw a loop through art to cut it wherever the loop touches. The cut piece is selected so you can move or delete it." aria-label="Cutter"><svg viewBox="0 0 24 24"><path d="M8.6 9.4L20.5 18.6" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 14.6L20.5 5.4" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round"/><circle cx="5.6" cy="7.3" r="3.1" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="5.6" cy="16.7" r="3.1" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="12" cy="12" r="1.1" fill="#374151"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="panels" data-name="Panels" data-desc="Drag a panel frame to move it. Drag its blue corner square to resize it." aria-label="Panels"><svg viewBox="0 0 24 24"><rect x="3.2" y="2.2" width="17.6" height="19.6" rx="1.2" fill="#f9fafb"/><rect x="5.2" y="4.2" width="6.2" height="6.4" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.1"/><rect x="12.6" y="4.2" width="6.2" height="6.4" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.1"/><rect x="5.2" y="12" width="13.6" height="7.8" fill="#fecaca" stroke="#1e3a8a" stroke-width="1.1"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="panels" data-name="Panels" data-desc="Move, resize and add panels. Drag a panel to move it, drag its handles to resize, drag on empty space to draw a new one. Split, delete and layouts are on the bar above." aria-label="Panels"><svg viewBox="0 0 24 24"><rect x="3.2" y="2.2" width="17.6" height="19.6" rx="1.2" fill="#f9fafb"/><rect x="5.2" y="4.2" width="6.2" height="6.4" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.1"/><rect x="12.6" y="4.2" width="6.2" height="6.4" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.1"/><rect x="5.2" y="12" width="13.6" height="7.8" fill="#fecaca" stroke="#1e3a8a" stroke-width="1.1"/></svg></button>
       <span class="ts-sep"></span>
       <button type="button" class="ts-btn active" data-tool="brush" data-name="Brush" data-desc="Draw freehand. Choose Pencil, Ink, Airbrush, Charcoal, Marker and more on the bar above the page." aria-label="Brush"><svg viewBox="0 0 24 24"><path d="M21 3l-8.2 8.2" stroke="#b45309" stroke-width="3.2" stroke-linecap="round"/><path d="M21 3l-3.5 3.5" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/><path d="M13.7 10.3l-2.3 2.3" stroke="#d1d5db" stroke-width="3.6"/><path d="M10.6 12.3c-2-.3-3.9 1-4.1 3.2-.2 1.8-1.2 3.1-3.2 4 3.7 1.4 8.3.4 9-3 .4-1.7-.3-3.7-1.7-4.2z" fill="#dc2626"/></svg></button>
       <button type="button" class="ts-btn" data-tool="eraser" data-name="Eraser" data-desc="Erase parts of your drawing." aria-label="Eraser"><svg viewBox="0 0 24 24"><path d="M2.8 15.4l8.6-8.6 6.6 6.6-5.2 5.2H6.6z" fill="#f9a8d4" stroke="#9d174d" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.4 6.8l3.2-3.2 6.6 6.6-3.2 3.2z" fill="#60a5fa" stroke="#1e40af" stroke-width="1.1" stroke-linejoin="round"/><path d="M8 20.4h13" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -1391,29 +1409,8 @@
       </div>
 
       <div data-palette="panels">
-        <div class="section-title">Panel Grid &amp; Frame Tools</div>
+        <div class="section-title">Panel Settings</div>
         <div class="control-group">
-          <div class="row">
-            <select id="gridPreset">
-              <option value="1">1 Panel (Splash)</option>
-              <option value="2v">2 Panels (Vertical)</option>
-              <option value="2h">2 Panels (Horizontal)</option>
-              <option value="3">3 Panels (Stacked)</option>
-              <option value="4" selected>4 Panels (2×2 Grid)</option>
-              <option value="5">5 Panels (Classic)</option>
-              <option value="6">6 Panels (2×3 Grid)</option>
-              <option value="9">9 Panels (3×3 Grid)</option>
-            </select>
-            <button id="btnApplyGrid">Apply Grid</button>
-          </div>
-          <div class="row">
-            <button id="btnSplitH">Split Horiz</button>
-            <button id="btnSplitV">Split Vert</button>
-          </div>
-          <div class="row">
-            <button id="btnAddInset">+ Inset Panel</button>
-            <button id="btnDeletePanel" class="danger">Delete Panel</button>
-          </div>
           <div class="margin-toggle-row">
             <label title="Keep panel frames inside the safe margin boundary when moving or resizing">
               <input type="checkbox" id="chkLockPanelsToMargin" checked />
@@ -4485,8 +4482,14 @@
           ctx.fillText(String(idx + 1), p.x + 12, p.y + 9);
 
           if (isSel && state.mode === 'select') {
-            ctx.fillStyle = '#3b82f6';
-            ctx.fillRect(p.x + p.w - 8, p.y + p.h - 8, 16, 16);
+            const hs = Math.max(5, 6 / state.zoom);
+            Object.values(getBoxHandles(p)).forEach(h => {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(h.x - hs, h.y - hs, hs * 2, hs * 2);
+              ctx.lineWidth = Math.max(1.5, 1.5 / state.zoom);
+              ctx.strokeStyle = '#3b82f6';
+              ctx.strokeRect(h.x - hs, h.y - hs, hs * 2, hs * 2);
+            });
           }
         }
       });
@@ -4499,6 +4502,17 @@
         if (artBox) {
           drawSelectionHandles(artBox, '#10b981');
         }
+      }
+
+      if (!forExport && panelDrawBox) {
+        ctx.save();
+        ctx.strokeStyle = '#3b82f6';
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.12)';
+        ctx.lineWidth = Math.max(2, 2 / state.zoom);
+        ctx.setLineDash([6, 4]);
+        ctx.fillRect(panelDrawBox.x, panelDrawBox.y, panelDrawBox.w, panelDrawBox.h);
+        ctx.strokeRect(panelDrawBox.x, panelDrawBox.y, panelDrawBox.w, panelDrawBox.h);
+        ctx.restore();
       }
 
       if (!forExport && marqueeBox) {
@@ -5088,10 +5102,21 @@
       }
 
       // 4. Panel resize handle
-      if (selP && state.mode === 'select' && Math.abs(pos.x - (selP.x + selP.w)) <= hitPad + 3 && Math.abs(pos.y - (selP.y + selP.h)) <= hitPad + 3) {
-        pushHistory();
-        dragging = { type: 'panelResize', panel: selP };
-        return;
+      if (selP && state.mode === 'select') {
+        const ph = hitTestBoxHandle(selP, pos, Math.max(hitPad, 10 / state.zoom));
+        if (ph) {
+          pushHistory();
+          const bmp = (selP.bitmapDataUrl || panelBitmapCanvases.has(selP.id)) ? getPanelBitmapCanvas(selP) : null;
+          let snap = null;
+          if (bmp) {
+            snap = document.createElement('canvas');
+            snap.width = bmp.canvas.width;
+            snap.height = bmp.canvas.height;
+            snap.getContext('2d').drawImage(bmp.canvas, 0, 0);
+          }
+          dragging = { type: 'panelResize8', panel: selP, handle: ph, orig: { x: selP.x, y: selP.y, w: selP.w, h: selP.h }, bmpSnap: snap };
+          return;
+        }
       }
 
       // 5. Hit panel
@@ -5237,6 +5262,14 @@
         if (state.mode === 'sketch' && state.tool === 'balloon') {
           addBalloonAt(state.balloonType || 'speech', pos.x - 85, pos.y - 47);
           togglePalette('balloons', true);
+          return;
+        }
+        if (state.mode === 'select') {
+          state.selectedPanelId = null;
+          dragging = { type: 'panelDraw', startX: pos.x, startY: pos.y };
+          panelDrawBox = { x: pos.x, y: pos.y, w: 0, h: 0 };
+          syncUI();
+          render();
           return;
         }
         if (state.mode === 'sketch' && state.allowDrawInMargin && state.tool === 'stamp' && getActiveStamp()) {
@@ -5443,6 +5476,11 @@
           const p = dragging.panel;
           let targetX = Math.round(pos.x - dragging.ox);
           let targetY = Math.round(pos.y - dragging.oy);
+          if (!e.altKey) {
+            const sb = snapPanelBox({ x: targetX, y: targetY, w: p.w, h: p.h }, p.id, 'move');
+            targetX = sb.x;
+            targetY = sb.y;
+          }
           if (state.lockPanelsToMargin) {
             const m = getMetrics();
             const minX = m.bleedPx + m.marginPx;
@@ -5460,6 +5498,24 @@
             if (st.points) st.points.forEach(pt => { pt.x += dx; pt.y += dy; });
             if (st.x1 !== undefined) { st.x1 += dx; st.y1 += dy; st.x2 += dx; st.y2 += dy; }
           });
+        } else if (dragging.type === 'panelResize8') {
+          const p = dragging.panel;
+          let nb = computeResizedBox(dragging.orig, dragging.handle, pos, 30, 30);
+          if (!e.altKey) nb = snapPanelBox(nb, p.id, dragging.handle);
+          if (state.lockPanelsToMargin) nb = clampBoxToMargin(nb);
+          p.x = nb.x;
+          p.y = nb.y;
+          p.w = nb.w;
+          p.h = nb.h;
+          if (dragging.bmpSnap) reanchorPanelBitmap(p, dragging.bmpSnap, dragging.orig);
+          syncUI();
+        } else if (dragging.type === 'panelDraw') {
+          let x1 = Math.min(dragging.startX, pos.x), y1 = Math.min(dragging.startY, pos.y);
+          let x2 = Math.max(dragging.startX, pos.x), y2 = Math.max(dragging.startY, pos.y);
+          let nb = { x: Math.round(x1), y: Math.round(y1), w: Math.round(x2 - x1), h: Math.round(y2 - y1) };
+          if (!e.altKey) nb = snapPanelBox(nb, null, 'nwse');
+          if (state.lockPanelsToMargin) nb = clampBoxToMargin(nb);
+          panelDrawBox = nb;
         } else if (dragging.type === 'panelResize') {
           const p = dragging.panel;
           let nextW = Math.max(40, Math.round(pos.x - p.x));
@@ -5522,6 +5578,35 @@
         const dr = dragging;
         dragging = null;
         finishGradient(dr);
+        return;
+      }
+      if (dragging && dragging.type === 'panelDraw') {
+        const nb = panelDrawBox;
+        dragging = null;
+        panelDrawBox = null;
+        if (nb && nb.w >= 30 && nb.h >= 30) {
+          pushHistory();
+          const np = { id: uid(), x: nb.x, y: nb.y, w: nb.w, h: nb.h, notes: '', strokes: [] };
+          state.panels.push(np);
+          state.selectedPanelId = np.id;
+          saveCurrentPageToTimeline();
+        }
+        syncUI();
+        render();
+        return;
+      }
+      if (dragging && dragging.type === 'panelResize8') {
+        if (dragging.bmpSnap) syncPanelBitmapDataUrl(dragging.panel);
+        dragging = null;
+        saveCurrentPageToTimeline();
+        syncUI();
+        render();
+        return;
+      }
+      if (dragging && (dragging.type === 'panelMove' || dragging.type === 'panelResize')) {
+        dragging = null;
+        saveCurrentPageToTimeline();
+        render();
         return;
       }
       if (dragging && (dragging.type === 'contourPoint' || dragging.type === 'bitmapMove')) {
@@ -6262,7 +6347,11 @@
       if (p) p.notes = e.target.value;
     };
 
-    document.getElementById('btnApplyGrid').onclick = () => initGrid(document.getElementById('gridPreset').value);
+    document.getElementById('btnApplyGrid').onclick = () => {
+      const hasArt = state.panels.some(p => p.strokes.length || p.bitmapDataUrl) || state.balloons.length;
+      if (hasArt && !confirm('Replace all panels on this page with this layout? Drawings inside the panels will be removed. (Undo can bring them back.)')) return;
+      initGrid(document.getElementById('gridPreset').value);
+    };
     document.getElementById('btnSplitH').onclick = () => splitSelectedPanel('h');
     document.getElementById('btnSplitV').onclick = () => splitSelectedPanel('v');
     document.getElementById('btnAddInset').onclick = () => addInsetPanel();
@@ -7425,13 +7514,74 @@
       if (!forExport && !activeStroke && !dragging) syncSingleRowToolbar();
     };
 
+    // Panel editing helpers: snapping, margin clamp, keep bitmap art in place while resizing
+    var panelDrawBox = null;
+
+    function clampBoxToMargin(b) {
+      const m = getMetrics();
+      const minX = m.bleedPx + m.marginPx, minY = m.bleedPx + m.marginPx;
+      const maxX = m.bleedPx + m.trimW - m.marginPx, maxY = m.bleedPx + m.trimH - m.marginPx;
+      const x1 = Math.max(minX, b.x), y1 = Math.max(minY, b.y);
+      const x2 = Math.min(maxX, b.x + b.w), y2 = Math.min(maxY, b.y + b.h);
+      return { x: x1, y: y1, w: Math.max(30, x2 - x1), h: Math.max(30, y2 - y1) };
+    }
+
+    function snapPanelBox(b, selfId, mode) {
+      const m = getMetrics();
+      const g = m.gutterPx;
+      const thr = Math.max(6, 9 / state.zoom);
+      const xs = [m.bleedPx + m.marginPx, m.bleedPx + m.trimW - m.marginPx, m.bleedPx + m.trimW / 2];
+      const ys = [m.bleedPx + m.marginPx, m.bleedPx + m.trimH - m.marginPx, m.bleedPx + m.trimH / 2];
+      state.panels.forEach(p => {
+        if (p.id === selfId) return;
+        xs.push(p.x, p.x + p.w);
+        ys.push(p.y, p.y + p.h);
+        // Gutter gaps only make sense next to panels that sit beside or above/below this one
+        const overlapY = b.y < p.y + p.h && b.y + b.h > p.y;
+        const overlapX = b.x < p.x + p.w && b.x + b.w > p.x;
+        if (overlapY) xs.push(p.x - g, p.x + p.w + g);
+        if (overlapX) ys.push(p.y - g, p.y + p.h + g);
+      });
+      const nearest = (v, list) => {
+        let best = null, bd = thr;
+        list.forEach(c => { const d = Math.abs(c - v); if (d <= bd) { bd = d; best = c; } });
+        return best;
+      };
+      let { x, y, w, h } = b;
+      if (mode === 'move') {
+        const l = nearest(x, xs), r = nearest(x + w, xs);
+        if (l !== null && (r === null || Math.abs(l - x) <= Math.abs(r - (x + w)))) x = l;
+        else if (r !== null) x = r - w;
+        const t = nearest(y, ys), bo = nearest(y + h, ys);
+        if (t !== null && (bo === null || Math.abs(t - y) <= Math.abs(bo - (y + h)))) y = t;
+        else if (bo !== null) y = bo - h;
+        return { x, y, w, h };
+      }
+      const hd = mode || '';
+      if (hd.includes('w')) { const v = nearest(x, xs); if (v !== null) { w += x - v; x = v; } }
+      if (hd.includes('e')) { const v = nearest(x + w, xs); if (v !== null) w = v - x; }
+      if (hd.includes('n')) { const v = nearest(y, ys); if (v !== null) { h += y - v; y = v; } }
+      if (hd.includes('s')) { const v = nearest(y + h, ys); if (v !== null) h = v - y; }
+      return { x: Math.round(x), y: Math.round(y), w: Math.max(30, Math.round(w)), h: Math.max(30, Math.round(h)) };
+    }
+
+    function reanchorPanelBitmap(p, snap, orig) {
+      const entry = panelBitmapCanvases.get(p.id);
+      if (!entry) return;
+      const w = Math.max(1, Math.round(p.w)), h = Math.max(1, Math.round(p.h));
+      entry.canvas.width = w;
+      entry.canvas.height = h;
+      entry.ctx.clearRect(0, 0, w, h);
+      entry.ctx.drawImage(snap, Math.round(orig.x - p.x), Math.round(orig.y - p.y));
+    }
+
     // Left Tool Strip: lasso, colour select, edit points, cutter, bucket, gradient/texture, shapes, stamp, balloon
     var TOOL_DEFS = {
       lasso: { mode: 'transformArt', sub: 'lasso', name: 'Lasso Select', hint: 'Draw a loop around art on the active layer to select it. Drag inside the box to move it, drag handles to resize. Delete removes it.' },
       colorSelect: { mode: 'transformArt', sub: 'color', name: 'Select by Colour', hint: 'Click a line to select every line of that colour on its layer. Shift+click adds more.' },
       contour: { mode: 'contour', name: 'Edit Points', hint: 'Click a line to show its points, then drag a point to reshape it.' },
       cutter: { mode: 'transformArt', sub: 'cutter', name: 'Cutter', hint: 'Draw a loop through art to cut it. The cut piece is selected so you can move or delete it.' },
-      panels: { mode: 'select', name: 'Panels', hint: 'Drag a panel to move it. Drag its blue corner to resize it.' },
+      panels: { mode: 'select', name: 'Panels', hint: 'Drag a panel to move it, drag its handles to resize, or drag on empty page space to draw a new panel. Edges snap; hold Alt to turn snapping off.' },
       brush: { mode: 'sketch', tool: 'pencil', name: 'Brush' },
       eraser: { mode: 'sketch', tool: 'eraser', name: 'Eraser' },
       line: { mode: 'sketch', tool: 'line', name: 'Line' },
@@ -8875,7 +9025,7 @@
     const PALETTES = [
       { key: 'mode', label: 'Selection Actions', side: 'left' },
       { key: 'brush', label: 'Brush Settings', side: 'left' },
-      { key: 'panels', label: 'Panel Grid & Frames', side: 'left' },
+      { key: 'panels', label: 'Panel Settings', side: 'left' },
       { key: 'notes', label: 'Panel Notes', side: 'left' },
       { key: 'layers', label: 'Layers', side: 'right' },
       { key: 'presets', label: 'Brush Presets', side: 'right' },

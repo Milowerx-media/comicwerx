@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.38 (2026-11-29)
+- Panels tool: 8 resize handles, drag on empty space to draw a new panel
+- Panel buttons (+ Panel, Split, Delete, layouts) on the tool options bar
+- Snapping to panels, margins, centre and gutters (Alt to turn off)
+- Resizing keeps bitmap art in place; Apply Layout confirms first
+
 ## v2.37 (2026-11-29)
 - Brush strokes follow smooth curves through every sample
 - Captures all pen and mouse samples; redraws throttled to the screen
