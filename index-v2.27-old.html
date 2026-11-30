@@ -938,30 +938,13 @@
       color: var(--text-muted);
       line-height: 1.4;
     }
-    /* Window menu, palette close buttons & shelf */
-    .palette-hidden { display: none !important; }
-    .pal-close {
-      padding: 0 6px;
-      font-size: 13px;
-      line-height: 16px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-muted);
-      margin-left: 2px;
-    }
-    .pal-close:hover { color: #fff; background: var(--bg-hover); border-color: var(--border); }
-    .menu-check { display: inline-block; width: 16px; color: var(--accent); font-weight: 700; }
-    .menu-entry:hover .menu-check { color: #fff; }
-    aside .row > * { min-width: 0; }
-    aside input[type="range"] { width: 100%; min-width: 0; }
-    .shelf-label { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
   </style>
 </head>
 <body>
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.30</span>
+        Comicwerx <span>v2.27</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1002,7 +985,7 @@
         <button class="menu-trigger" type="button">View</button>
         <div class="menu-dropdown">
           <button class="menu-entry" id="menuToggleLeftBar"><span>Toggle Left Tools Sidebar</span><span class="menu-shortcut">Alt+[</span></button>
-          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Right Palettes Sidebar</span><span class="menu-shortcut">Alt+]</span></button>
+          <button class="menu-entry" id="menuToggleRightBar"><span>Toggle Right Palettes &amp; Balloons Sidebar</span><span class="menu-shortcut">Alt+]</span></button>
           <button class="menu-entry" id="menuToggleAllBars"><span>Full Canvas Focus (Collapse Both)</span><span class="menu-shortcut">Tab</span></button>
           <div class="menu-sep"></div>
           <button class="menu-entry" id="menuZoomIn"><span>Zoom In</span><span class="menu-shortcut">2 / Ctrl++</span></button>
@@ -1014,17 +997,11 @@
           <button class="menu-entry" id="menuToggleBlue"><span>Toggle Non-Photo Blue Lines</span></button>
         </div>
       </div>
-
-      <!-- WINDOW MENU (built by script) -->
-      <div class="menu-item">
-        <button class="menu-trigger" type="button">Window</button>
-        <div class="menu-dropdown" id="windowMenuDropdown"></div>
-      </div>
     </div>
 
     <div class="header-actions">
       <button id="btnToggleLeftTop" title="Show/Hide Left Tools Panel (Alt+[)">Tools</button>
-      <button id="btnToggleRightTop" title="Show/Hide Right Palettes Panel (Alt+])">Palettes</button>
+      <button id="btnToggleRightTop" title="Show/Hide Right Balloons Panel (Alt+])">Balloons</button>
       <button id="btnFocusCanvas" title="Collapse/Expand Both Sidebars (Tab)">Full Canvas</button>
       <button id="btnPageSetup" class="hide-mobile" title="Configure exact page dimensions">
         Page: <strong id="pageSpecBadge">6.625 × 10.25 in @ 150 DPI</strong>
@@ -1077,14 +1054,6 @@
     <span class="tb-divider"></span>
     <button type="button" id="srUndo" title="Undo">Undo</button>
     <button type="button" id="srRedo" title="Redo">Redo</button>
-    <span class="tb-divider"></span>
-    <span class="shelf-label">Palettes:</span>
-    <button type="button" class="shelf-btn" data-shelf="brush" title="Brush Settings">Brush</button>
-    <button type="button" class="shelf-btn" data-shelf="presets" title="Brush Presets">Presets</button>
-    <button type="button" class="shelf-btn" data-shelf="color" title="Colour &amp; Swatches">Colour</button>
-    <button type="button" class="shelf-btn" data-shelf="layers" title="Layers">Layers</button>
-    <button type="button" class="shelf-btn" data-shelf="panels" title="Panel Grid &amp; Frames">Grid</button>
-    <button type="button" class="shelf-btn" data-shelf="balloons" title="Word Balloons">Balloons</button>
   </div>
 
   <div class="workspace">
@@ -1095,7 +1064,7 @@
         <button type="button" class="collapse-btn" id="btnCollapseLeft" title="Collapse Left Sidebar">◀ Hide</button>
       </div>
 
-      <div data-palette="mode">
+      <div>
         <div class="section-title">Interaction Mode</div>
         <div class="control-group">
           <div class="row">
@@ -1113,7 +1082,7 @@
         </div>
       </div>
 
-      <div data-palette="brush">
+      <div>
         <div class="section-title">Brush Engine &amp; Drawing Tools</div>
         <div class="control-group">
           <div class="engine-toggle" id="brushEngineToggle">
@@ -1189,7 +1158,7 @@
           <div>
             <div class="row" style="justify-content:space-between;margin-bottom:4px;">
               <label style="margin:0;">Color Palette (Saved Swatches)</label>
-              <div style="display:flex;align-items:center;gap:4px;flex:0 0 auto;">
+              <div style="display:flex;align-items:center;gap:4px;flex:0;">
                 <input type="color" id="customColor" value="#4da6ff" style="width:28px;height:22px;padding:0;border:none;cursor:pointer;" title="Pick Color" />
                 <button type="button" id="btnSaveColorSwatch" style="padding:2px 6px;font-size:10px;white-space:nowrap;">+ Save Color</button>
               </div>
@@ -1202,7 +1171,7 @@
         </div>
       </div>
 
-      <div id="artSelectionInspector" data-palette="mode" style="display:none;">
+      <div id="artSelectionInspector" style="display:none;">
         <div class="section-title">
           <span>Selected Drawing</span>
           <button id="btnDeleteArtSelection" class="danger" style="padding:2px 6px;">Delete</button>
@@ -1226,7 +1195,7 @@
         </div>
       </div>
 
-      <div data-palette="panels">
+      <div>
         <div class="section-title">Panel Grid &amp; Frame Tools</div>
         <div class="control-group">
           <div class="row">
@@ -1263,7 +1232,7 @@
         </div>
       </div>
 
-      <div id="panelInspector" data-palette="notes">
+      <div id="panelInspector">
         <div class="section-title">Selected Panel Notes</div>
         <div class="control-group">
           <div class="hint" id="activePanelLabel">Panel #1 selected</div>
@@ -1276,7 +1245,7 @@
     <!-- CENTER STAGE -->
     <div class="viewport-wrap">
       <button type="button" class="edge-tab left-tab" id="edgeExpandLeft" style="display:none;">▶ Tools</button>
-      <button type="button" class="edge-tab right-tab" id="edgeExpandRight" style="display:none;">Palettes ◀</button>
+      <button type="button" class="edge-tab right-tab" id="edgeExpandRight" style="display:none;">Balloons ◀</button>
 
       <!-- Floating Quick Bar for Full-Canvas / Mobile Sketching -->
       <div class="floating-sketch-bar" id="floatingSketchBar">
@@ -1296,11 +1265,11 @@
     <!-- RIGHT SIDEBAR: WORD BALLOONS & SAVED BRUSH PALETTES -->
     <aside class="right" id="rightSidebar">
       <div class="sidebar-header-bar">
-        <span>Palettes</span>
+        <span>Layers, Palettes &amp; Balloons</span>
         <button type="button" class="collapse-btn" id="btnCollapseRight" title="Collapse Right Sidebar">Hide ▶</button>
       </div>
 
-      <div data-palette="layers">
+      <div>
         <div class="section-title">
           <span>Layers</span>
           <div style="display:flex;gap:3px;">
@@ -1318,7 +1287,7 @@
         </div>
       </div>
 
-      <div data-palette="presets">
+      <div>
         <div class="section-title">
           <span>Saved Brush Palettes</span>
           <div style="display:flex;gap:3px;">
@@ -1344,7 +1313,7 @@
         </div>
       </div>
 
-      <div data-palette="color">
+      <div>
         <div class="section-title">
           <span>Colour &amp; Swatches</span>
           <div style="display:flex;gap:3px;">
@@ -1382,7 +1351,7 @@
         </div>
       </div>
 
-      <div data-palette="balloons">
+      <div>
         <div class="section-title">Dial-In Word Balloons</div>
         <div class="control-group">
           <div class="tool-grid" style="grid-template-columns:repeat(2,1fr);">
@@ -1397,7 +1366,7 @@
         </div>
       </div>
 
-      <div id="balloonInspector" data-palette="balloons" style="display:none;">
+      <div id="balloonInspector" style="display:none;">
         <div class="section-title">
           <span>Balloon Inspector</span>
           <button id="btnDeleteBalloon" class="danger" style="padding:2px 6px;">Delete</button>
@@ -1453,7 +1422,7 @@
           </div>
         </div>
       </div>
-      <div data-palette="ebook">
+      <div>
         <div class="section-title">
           <span>Dynamic PDF eBook &amp; 16-Pt Lattice</span>
           <div style="display:flex;gap:3px;">
@@ -1671,13 +1640,11 @@
       const bothCollapsed = state.leftCollapsed && state.rightCollapsed;
       btnFocus.classList.toggle('active', bothCollapsed);
       btnFocus.textContent = bothCollapsed ? 'Show Panels' : 'Full Canvas';
-      floatBar.classList.toggle('visible', state.leftCollapsed && window.innerWidth <= 768);
-      if (typeof syncPaletteUI === 'function') { try { syncPaletteUI(); } catch (e) {} }
+      floatBar.classList.toggle('visible', state.leftCollapsed);
     }
 
     function toggleLeftSidebar(forceState) {
       state.leftCollapsed = typeof forceState === 'boolean' ? forceState : !state.leftCollapsed;
-      if (!state.leftCollapsed) ensureSideHasPalettes('left');
       if (window.innerWidth <= 768 && !state.leftCollapsed) {
         state.rightCollapsed = true;
       }
@@ -1686,7 +1653,6 @@
 
     function toggleRightSidebar(forceState) {
       state.rightCollapsed = typeof forceState === 'boolean' ? forceState : !state.rightCollapsed;
-      if (!state.rightCollapsed) ensureSideHasPalettes('right');
       if (window.innerWidth <= 768 && !state.rightCollapsed) {
         state.leftCollapsed = true;
       }
@@ -1695,14 +1661,8 @@
 
     function toggleBothSidebars() {
       const targetCollapse = !(state.leftCollapsed && state.rightCollapsed);
-      if (targetCollapse) {
-        state.leftCollapsed = true;
-        state.rightCollapsed = true;
-      } else {
-        if (!sideHasOpenPalette('left') && !sideHasOpenPalette('right')) ensureSideHasPalettes('right');
-        state.leftCollapsed = !sideHasOpenPalette('left');
-        state.rightCollapsed = !sideHasOpenPalette('right');
-      }
+      state.leftCollapsed = targetCollapse;
+      state.rightCollapsed = targetCollapse;
       applySidebarState();
       if (targetCollapse) {
         setTimeout(fitPageToWindow, 180);
@@ -1743,7 +1703,7 @@
     };
     document.getElementById('floatAddBalloon').onclick = () => {
       addBalloon('speech');
-      togglePalette('balloons', true);
+      toggleRightSidebar(false);
     };
     document.getElementById('floatUndo').onclick = () => undo();
 
@@ -3005,7 +2965,7 @@
 
       document.getElementById('pageSpecBadge').textContent =
         `${state.page.width} × ${state.page.height} ${state.page.unit} @ ${state.page.dpi} DPI`;
-      if (typeof render === 'function' && Array.isArray(state.panels) && state.panels.length > 0) {
+      if (typeof render === 'function' && state.panels && state.panels.length > 0) {
         render();
       }
     }
@@ -4912,7 +4872,7 @@
             const orig = dragging.origStrokes[i];
             const target = dragging.panel.strokes[stIdx];
             if (orig.points) {
-              target.points = orig.points.map(pt => ({ ...pt, x: pt.x + dx, y: pt.y + dy }));
+              target.points = orig.points.map(pt => ({ x: pt.x + dx, y: pt.y + dy }));
             }
             if (orig.x1 !== undefined) {
               target.x1 = orig.x1 + dx;
@@ -4931,7 +4891,6 @@
             const target = dragging.panel.strokes[stIdx];
             if (orig.points) {
               target.points = orig.points.map(pt => ({
-                ...pt,
                 x: nb.x + (pt.x - ob.x) * sx,
                 y: nb.y + (pt.y - ob.y) * sy
               }));
@@ -5111,7 +5070,7 @@
         render();
         items = [
           { header: 'Word Balloon Actions' },
-          { label: 'Edit Dialogue Text', action: () => { togglePalette('balloons', true); document.getElementById('balloonText').focus(); document.getElementById('balloonText').select(); } },
+          { label: 'Edit Dialogue Text', action: () => { toggleRightSidebar(false); document.getElementById('balloonText').focus(); document.getElementById('balloonText').select(); } },
           { label: 'Copy Balloon (Ctrl+C)', action: () => copySelectedElement() },
           { label: 'Duplicate Balloon (Ctrl+D)', action: () => duplicateSelectedElement() },
           { sep: true },
@@ -5135,11 +5094,6 @@
           { header: 'Selected Drawing Actions' },
           { label: 'Copy Drawing (Ctrl+C)', action: () => copySelectedElement() },
           { label: 'Duplicate Drawing (Ctrl+D)', action: () => duplicateSelectedElement() },
-          { sep: true },
-          { label: 'Flip Horizontal', action: () => document.getElementById('btnFlipArtH').click() },
-          { label: 'Flip Vertical', action: () => document.getElementById('btnFlipArtV').click() },
-          { label: 'Toggle 6-Point Warp', action: () => document.getElementById('btnToggleWarpCage').click() },
-          { label: 'Flatten to Bitmap', action: () => document.getElementById('btnFlattenToBitmap').click() },
           { sep: true },
           { label: 'Delete Drawing', danger: true, action: () => deleteSelectedItem() }
         ];
@@ -5372,7 +5326,7 @@
           syncUI();
           render();
         }
-      } else if (state.mode === 'select' && state.selectedPanelId && state.panels.length > 1) {
+      } else if (state.selectedPanelId && state.panels.length > 1) {
         deleteSelectedPanel();
       }
     }
@@ -6699,6 +6653,116 @@
       };
     }
 
+    // Proper Tool Bar Wiring
+    function syncToolbarState() {
+      const mSketch = document.getElementById('tbModeSketch');
+      const mArt = document.getElementById('tbModeTransformArt');
+      const mSel = document.getElementById('tbModeSelect');
+      if (mSketch) mSketch.classList.toggle('active', state.mode === 'sketch');
+      if (mArt) mArt.classList.toggle('active', state.mode === 'transformArt');
+      if (mSel) mSel.classList.toggle('active', state.mode === 'select');
+
+      document.querySelectorAll('.tb-tool-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tbtool === state.tool);
+      });
+
+      const tbType = document.getElementById('tbBrushType');
+      const tbSz = document.getElementById('tbSize');
+      const tbSzVal = document.getElementById('tbSizeVal');
+      const tbHard = document.getElementById('tbHard');
+      const tbHardVal = document.getElementById('tbHardVal');
+      const tbFlow = document.getElementById('tbFlow');
+      const tbFlowVal = document.getElementById('tbFlowVal');
+      const tbCol = document.getElementById('tbColor');
+
+      if (tbType) tbType.value = state.brushType || 'pencil';
+      if (tbSz) tbSz.value = String(state.brushSize);
+      if (tbSzVal) tbSzVal.textContent = String(state.brushSize);
+      if (tbHard) tbHard.value = String(state.brushHardness);
+      if (tbHardVal) tbHardVal.textContent = String(state.brushHardness);
+      if (tbFlow) tbFlow.value = String(state.brushFlow);
+      if (tbFlowVal) tbFlowVal.textContent = String(state.brushFlow);
+      if (tbCol) tbCol.value = state.color;
+    }
+
+    const __origSyncBrushSlidersForTb = syncBrushSliders;
+    syncBrushSliders = function() {
+      __origSyncBrushSlidersForTb();
+      syncToolbarState();
+    };
+
+    const __origSetInteractionModeForTb = setInteractionMode;
+    setInteractionMode = function(mode) {
+      __origSetInteractionModeForTb(mode);
+      syncToolbarState();
+    };
+
+    document.getElementById('tbModeSketch').onclick = () => setInteractionMode('sketch');
+    document.getElementById('tbModeTransformArt').onclick = () => setInteractionMode('transformArt');
+    document.getElementById('tbModeSelect').onclick = () => setInteractionMode('select');
+
+    document.querySelectorAll('.tb-tool-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.tool = btn.dataset.tbtool;
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === state.tool));
+        setInteractionMode('sketch');
+        syncToolbarState();
+      };
+    });
+
+    document.getElementById('tbBrushType').onchange = e => {
+      const t = e.target.value;
+      state.brushType = t;
+      state.brushTipDataUrl = null;
+      const defs = (typeof BRUSH_MEDIUM_DEFAULTS !== 'undefined') ? BRUSH_MEDIUM_DEFAULTS[t] : null;
+      if (defs) {
+        state.brushHardness = defs.hardness;
+        state.brushSoftness = 100 - defs.hardness;
+        state.brushFlow = defs.flow;
+        state.brushGrain = defs.grain;
+        state.brushTaper = defs.taper;
+        state.brushSpacing = defs.spacing;
+      }
+      syncBrushSliders();
+      setInteractionMode('sketch');
+    };
+
+    document.getElementById('tbSize').oninput = e => {
+      state.brushSize = Number(e.target.value);
+      syncBrushSliders();
+      renderBrushPalette();
+    };
+
+    document.getElementById('tbHard').oninput = e => {
+      state.brushHardness = Number(e.target.value);
+      state.brushSoftness = 100 - state.brushHardness;
+      syncBrushSliders();
+    };
+
+    document.getElementById('tbFlow').oninput = e => {
+      state.brushFlow = Number(e.target.value);
+      syncBrushSliders();
+    };
+
+    document.getElementById('tbColor').oninput = e => {
+      state.color = e.target.value;
+      sbpHsv = hexToHsv(state.color);
+      const cc = document.getElementById('customColor');
+      if (cc) cc.value = state.color;
+      renderColorPalette();
+      syncSbpColorPanel();
+      syncToolbarState();
+    };
+
+    document.getElementById('tbSplitH').onclick = () => splitSelectedPanel('h');
+    document.getElementById('tbSplitV').onclick = () => splitSelectedPanel('v');
+    document.getElementById('tbAddInset').onclick = () => addInsetPanel();
+    document.getElementById('tbAddSpeech').onclick = () => addBalloon('speech');
+    document.getElementById('tbAddCaption').onclick = () => addBalloon('caption');
+    document.getElementById('tbUndo').onclick = () => undo();
+    document.getElementById('tbRedo').onclick = () => redo();
+    document.getElementById('tbDelete').onclick = () => deleteSelectedItem();
+
     // Wire PDF eBook Loader, Auto-Repagination on Resize, and 16-Point Lattice Controls
     const btnLoadEbookPdf = document.getElementById('btnLoadEbookPdf');
     const fileLoadEbookPdf = document.getElementById('fileLoadEbookPdf');
@@ -6907,201 +6971,27 @@
       if (!forExport) syncSingleRowToolbar();
     };
 
-    // Window Menu, Palette Shelf & Workspaces
-    const PALETTES = [
-      { key: 'mode', label: 'Interaction Mode & Selection', side: 'left' },
-      { key: 'brush', label: 'Brush Settings', side: 'left' },
-      { key: 'panels', label: 'Panel Grid & Frames', side: 'left' },
-      { key: 'notes', label: 'Panel Notes', side: 'left' },
-      { key: 'layers', label: 'Layers', side: 'right' },
-      { key: 'presets', label: 'Brush Presets', side: 'right' },
-      { key: 'color', label: 'Colour & Swatches', side: 'right' },
-      { key: 'balloons', label: 'Word Balloons', side: 'right' },
-      { key: 'ebook', label: 'PDF eBook Reader', side: 'right' }
-    ];
-    const WORKSPACES = [
-      { key: 'draw', label: 'Drawing (Presets, Colour, Layers)', palettes: ['presets', 'color', 'layers'] },
-      { key: 'layout', label: 'Page Layout (Grid, Notes, Balloons)', palettes: ['panels', 'notes', 'balloons', 'layers'] },
-      { key: 'all', label: 'Everything', palettes: PALETTES.map(p => p.key) },
-      { key: 'canvas', label: 'Canvas Only (Hide All)', palettes: [] }
-    ];
-    const SIDE_DEFAULTS = { left: ['mode', 'brush'], right: ['presets', 'color', 'layers'] };
-    const PALETTE_STORE_KEY = 'comicwerx_palettes_v1';
-    let openPalettes = new Set(WORKSPACES[0].palettes);
-
-    function loadPaletteLayout() {
-      try {
-        const arr = JSON.parse(localStorage.getItem(PALETTE_STORE_KEY) || 'null');
-        if (Array.isArray(arr)) openPalettes = new Set(arr.filter(k => PALETTES.some(p => p.key === k)));
-      } catch (e) {}
+    // Boot
+    loadPalettes();
+    syncBrushSliders();
+    renderBrushPalette();
+    renderColorPalette();
+    syncMarginCheckboxes();
+    renderLayerList();
+    applySidebarState();
+    updateCanvasSize();
+    const restoredAutosave = restoreProjectAutosave();
+    if (!restoredAutosave || !Array.isArray(state.panels) || state.panels.length === 0) {
+      initGrid('4');
+    } else {
+      syncMarginCheckboxes();
+      renderLayerList();
+      renderPageTimeline();
+      syncUI();
+      updateCanvasSize();
     }
-
-    function savePaletteLayout() {
-      try { localStorage.setItem(PALETTE_STORE_KEY, JSON.stringify([...openPalettes])); } catch (e) {}
-    }
-
-    function paletteSide(key) {
-      const p = PALETTES.find(item => item.key === key);
-      return p ? p.side : 'right';
-    }
-
-    function sideHasOpenPalette(side) {
-      return PALETTES.some(p => p.side === side && openPalettes.has(p.key));
-    }
-
-    function isPaletteVisible(key) {
-      const side = paletteSide(key);
-      const collapsed = side === 'left' ? state.leftCollapsed : state.rightCollapsed;
-      return openPalettes.has(key) && !collapsed;
-    }
-
-    function pageFitsViewport() {
-      return canvas.offsetWidth <= viewport.clientWidth && canvas.offsetHeight <= viewport.clientHeight;
-    }
-
-    function applyPaletteClasses() {
-      document.querySelectorAll('[data-palette]').forEach(el => {
-        el.classList.toggle('palette-hidden', !openPalettes.has(el.dataset.palette));
-      });
-      savePaletteLayout();
-      syncPaletteUI();
-    }
-
-    // Opens or closes sidebars to match which palettes are open (only for the given sides)
-    function applyPalettes(sides = ['left', 'right']) {
-      const wasFit = pageFitsViewport();
-      const prevL = state.leftCollapsed;
-      const prevR = state.rightCollapsed;
-      applyPaletteClasses();
-      if (sides.includes('left')) state.leftCollapsed = !sideHasOpenPalette('left');
-      if (sides.includes('right')) state.rightCollapsed = !sideHasOpenPalette('right');
-      applySidebarState();
-      if (wasFit && (prevL !== state.leftCollapsed || prevR !== state.rightCollapsed)) {
-        setTimeout(fitPageToWindow, 200);
-      }
-    }
-
-    function ensureSideHasPalettes(side) {
-      if (sideHasOpenPalette(side)) return;
-      SIDE_DEFAULTS[side].forEach(k => openPalettes.add(k));
-      applyPaletteClasses();
-    }
-
-    function togglePalette(key, force) {
-      const willOpen = typeof force === 'boolean' ? force : !isPaletteVisible(key);
-      const side = paletteSide(key);
-      if (willOpen) openPalettes.add(key);
-      else openPalettes.delete(key);
-      applyPalettes([side]);
-      if (willOpen && window.innerWidth <= 768) {
-        // Phones: only one slide-over drawer at a time
-        state.leftCollapsed = side !== 'left';
-        state.rightCollapsed = side !== 'right';
-        applySidebarState();
-      }
-      if (willOpen) {
-        const el = document.querySelector(`[data-palette="${key}"]:not(#artSelectionInspector):not(#balloonInspector)`);
-        if (el) setTimeout(() => el.scrollIntoView({ block: 'nearest' }), 180);
-      }
-    }
-
-    function setWorkspace(key) {
-      const ws = WORKSPACES.find(w => w.key === key);
-      if (!ws) return;
-      openPalettes = new Set(ws.palettes);
-      applyPalettes(['left', 'right']);
-      if (window.innerWidth <= 768) {
-        state.leftCollapsed = true;
-        state.rightCollapsed = true;
-        applySidebarState();
-      }
-    }
-
-    function syncPaletteUI() {
-      renderWindowMenu();
-      document.querySelectorAll('.shelf-btn').forEach(btn => {
-        btn.classList.toggle('active', isPaletteVisible(btn.dataset.shelf));
-      });
-    }
-
-    function renderWindowMenu() {
-      const dd = document.getElementById('windowMenuDropdown');
-      if (!dd) return;
-      dd.innerHTML = '';
-      const addHeader = text => {
-        const h = document.createElement('div');
-        h.className = 'context-header';
-        h.textContent = text;
-        dd.appendChild(h);
-      };
-      const addEntry = (label, right, onClick, checked) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'menu-entry';
-        const left = document.createElement('span');
-        if (checked !== undefined) {
-          const chk = document.createElement('span');
-          chk.className = 'menu-check';
-          chk.textContent = checked ? '✓' : '';
-          left.appendChild(chk);
-        }
-        left.appendChild(document.createTextNode(label));
-        btn.appendChild(left);
-        if (right) {
-          const sc = document.createElement('span');
-          sc.className = 'menu-shortcut';
-          sc.textContent = right;
-          btn.appendChild(sc);
-        }
-        btn.onclick = ev => {
-          ev.stopPropagation();
-          onClick();
-        };
-        dd.appendChild(btn);
-      };
-
-      addHeader('Workspaces');
-      WORKSPACES.forEach(ws => addEntry(ws.label, '', () => { setWorkspace(ws.key); closeAllMenus(); }));
-      const sep = document.createElement('div');
-      sep.className = 'menu-sep';
-      dd.appendChild(sep);
-      addHeader('Palettes');
-      PALETTES.forEach(p => addEntry(p.label, p.side === 'left' ? 'Left' : 'Right', () => togglePalette(p.key), isPaletteVisible(p.key)));
-    }
-
-    function initPalettes() {
-      loadPaletteLayout();
-      // Close (x) button on each palette header
-      document.querySelectorAll('[data-palette]').forEach(el => {
-        if (el.id === 'artSelectionInspector' || el.id === 'balloonInspector') return;
-        const title = el.querySelector(':scope > .section-title');
-        if (!title) return;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pal-close';
-        btn.textContent = '×';
-        btn.title = 'Close palette (reopen from the Window menu or toolbar shelf)';
-        btn.onclick = ev => {
-          ev.stopPropagation();
-          togglePalette(el.dataset.palette, false);
-        };
-        const group = title.querySelector(':scope > div');
-        (group || title).appendChild(btn);
-      });
-      document.querySelectorAll('.shelf-btn').forEach(btn => {
-        btn.onclick = () => togglePalette(btn.dataset.shelf);
-      });
-      if (window.innerWidth <= 768) {
-        state.leftCollapsed = true;
-        state.rightCollapsed = true;
-      } else {
-        state.leftCollapsed = !sideHasOpenPalette('left');
-        state.rightCollapsed = !sideHasOpenPalette('right');
-      }
-      applyPaletteClasses();
-      applySidebarState();
-    }
-
+    fitPageToWindow();
+    render();
     // Autosave Multi-Page Comic Project to Browser Storage (localStorage)
     const AUTOSAVE_PROJECT_KEY = 'comicwerx_autosave_project_v1';
     let autosaveTimer = null;
@@ -7201,29 +7091,6 @@
     window.addEventListener('beforeunload', () => {
       saveProjectAutosave();
     });
-
-    // Boot
-    loadPalettes();
-    syncBrushSliders();
-    renderBrushPalette();
-    renderColorPalette();
-    syncMarginCheckboxes();
-    renderLayerList();
-    initPalettes();
-    updateCanvasSize();
-    const restoredAutosave = restoreProjectAutosave();
-    if (!restoredAutosave || !Array.isArray(state.panels) || state.panels.length === 0) {
-      initGrid('4');
-    } else {
-      syncMarginCheckboxes();
-      renderLayerList();
-      renderPageTimeline();
-      syncUI();
-      updateCanvasSize();
-    }
-    fitPageToWindow();
-    render();
-
 
   </script>
 </body>
