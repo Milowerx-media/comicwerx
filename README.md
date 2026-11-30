@@ -4,7 +4,12 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.32
+## What's new in v2.33
+
+- **Detailed colour icons** on every tool in the left strip, so each tool is easy to tell apart at a glance.
+- **Hover labels:** rest the pointer on any tool to see its name and a short explanation of what it does.
+
+## Also new in v2.32
 
 - **Tool strip on the left.** Every tool now lives in one fixed strip that stays on screen all the time, even in Full Canvas. Tools are no longer repeated in the toolbar, sidebars or floating bar.
 - **Lasso Select:** draw a loop around any art to select it, including bitmap art. Drag inside the box to move it, use the handles to resize, Delete to remove.

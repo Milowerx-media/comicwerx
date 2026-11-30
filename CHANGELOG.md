@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.33 (2026-11-29)
+- Detailed colour icons for every tool in the left strip
+- Hover labels with each tool's name and what it does
+
 ## v2.32 (2026-11-29)
 - New fixed tool strip on the left with every tool in one place; duplicate tool buttons removed elsewhere
 - New tools: Lasso Select (vector and bitmap), Select by Colour, Edit Points, Cutter, Paint Bucket, Gradient / Texture fill, Balloon / Text

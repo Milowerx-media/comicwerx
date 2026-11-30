@@ -1074,8 +1074,25 @@
       flex-shrink: 0;
     }
     .ts-btn:hover { background: var(--bg-hover); border-color: var(--border); }
-    .ts-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .ts-btn svg { width: 20px; height: 20px; pointer-events: none; }
+    .ts-btn.active { background: rgba(59, 130, 246, 0.3); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .ts-btn svg { width: 24px; height: 24px; pointer-events: none; }
+    .ts-tip {
+      position: fixed;
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      gap: 3px;
+      max-width: 240px;
+      padding: 7px 10px;
+      background: #0b0d10;
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      pointer-events: none;
+    }
+    .ts-tip.visible { display: flex; }
+    .ts-tip strong { font-size: 12px; color: #fff; }
+    .ts-tip span { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
     .ts-sep { width: 24px; height: 1px; background: var(--border); margin: 4px 0; flex-shrink: 0; }
     .opt-group { display: none; align-items: center; gap: 6px; flex-shrink: 0; }
     .opt-group.show { display: inline-flex; }
@@ -1091,7 +1108,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.32</span>
+        Comicwerx <span>v2.33</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1257,21 +1274,21 @@
   <div class="workspace">
     <!-- LEFT TOOL STRIP (always visible) -->
     <nav class="tool-strip" id="toolStrip" aria-label="Tools">
-      <button type="button" class="ts-btn" data-tool="lasso" title="Lasso Select"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11c0-3.9 3.1-6 7-6s7 2.1 7 5.5-3.1 5.5-7 5.5c-1.3 0-2.6-.2-3.7-.7"/><path d="M8.3 15.3c-1.2.4-2 1.3-2 2.4 0 1.2 1 2.3 2.4 2.3"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="colorSelect" title="Select by Colour (same colour on the layer)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l10-10"/><path d="M15 3l1 2.5L18.5 6.5 16 7.5 15 10l-1-2.5L11.5 6.5 14 5.5z" fill="currentColor"/><circle cx="19" cy="15" r="2" fill="currentColor"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="contour" title="Edit Points (reshape lines)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18C7 8 13 20 20 6"/><rect x="2.5" y="16.5" width="3" height="3" fill="currentColor"/><rect x="10.5" y="11" width="3" height="3" fill="currentColor"/><rect x="18.5" y="4.5" width="3" height="3" fill="currentColor"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="cutter" title="Cutter (lasso cut)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.4L20 17M8.2 15.6L20 7"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="panels" title="Panels (move and resize frames)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="18" height="8"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="lasso" data-name="Lasso Select" data-desc="Draw a loop around art to select it. Drag inside the box to move it, use the handles to resize, press Delete to remove." aria-label="Lasso Select"><svg viewBox="0 0 24 24"><path d="M12 3.5c-4.6 0-8.3 2.4-8.3 5.3s3.7 5.3 8.3 5.3 8.3-2.4 8.3-5.3-3.7-5.3-8.3-5.3z" fill="none" stroke="#c8913f" stroke-width="2.3"/><path d="M12 3.5c-4.6 0-8.3 2.4-8.3 5.3s3.7 5.3 8.3 5.3 8.3-2.4 8.3-5.3-3.7-5.3-8.3-5.3z" fill="none" stroke="#f6dba8" stroke-width=".8" stroke-dasharray="1.6 1.6"/><path d="M7.6 13.4c-1.7 1-2.3 2.5-1.6 3.9.8 1.7 2.8 2.4 2.8 4.2" fill="none" stroke="#c8913f" stroke-width="2.1" stroke-linecap="round"/><circle cx="7.7" cy="13.3" r="1.8" fill="#9a6224"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="colorSelect" data-name="Select by Colour" data-desc="Click a line to select every line of that same colour on its layer. Shift+click to add more." aria-label="Select by Colour"><svg viewBox="0 0 24 24"><path d="M3.5 20.5L13.5 10.5" stroke="#4b5563" stroke-width="3.2" stroke-linecap="round"/><path d="M11.8 12.2l1.7-1.7" stroke="#f9fafb" stroke-width="3.2" stroke-linecap="round"/><path d="M17 2.2l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#facc15"/><circle cx="20.3" cy="12" r="1.8" fill="#ef4444"/><circle cx="11.5" cy="3.6" r="1.5" fill="#3b82f6"/><circle cx="19.4" cy="17.4" r="1.3" fill="#22c55e"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="contour" data-name="Edit Points" data-desc="Click a line to show its points, then drag a point to bend and reshape the line." aria-label="Edit Points"><svg viewBox="0 0 24 24"><path d="M3.2 19.2C7 6.5 14 21 20.8 5.8" fill="none" stroke="#60a5fa" stroke-width="2.2"/><path d="M8 9l7 7.6" stroke="#9ca3af" stroke-width="1"/><circle cx="8" cy="9" r="1.4" fill="#d1d5db"/><circle cx="15" cy="16.6" r="1.4" fill="#d1d5db"/><rect x="1.4" y="17.4" width="3.8" height="3.8" fill="#fff" stroke="#1d4ed8" stroke-width="1.1"/><rect x="9.6" y="11" width="3.8" height="3.8" fill="#f59e0b" stroke="#92400e" stroke-width="1.1"/><rect x="18.9" y="3.9" width="3.8" height="3.8" fill="#fff" stroke="#1d4ed8" stroke-width="1.1"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="cutter" data-name="Cutter" data-desc="Draw a loop through art to cut it wherever the loop touches. The cut piece is selected so you can move or delete it." aria-label="Cutter"><svg viewBox="0 0 24 24"><path d="M8.6 9.4L20.5 18.6" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/><path d="M8.6 14.6L20.5 5.4" stroke="#9ca3af" stroke-width="2.4" stroke-linecap="round"/><circle cx="5.6" cy="7.3" r="3.1" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="5.6" cy="16.7" r="3.1" fill="none" stroke="#ef4444" stroke-width="2.4"/><circle cx="12" cy="12" r="1.1" fill="#374151"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="panels" data-name="Panels" data-desc="Drag a panel frame to move it. Drag its blue corner square to resize it." aria-label="Panels"><svg viewBox="0 0 24 24"><rect x="3.2" y="2.2" width="17.6" height="19.6" rx="1.2" fill="#f9fafb"/><rect x="5.2" y="4.2" width="6.2" height="6.4" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="1.1"/><rect x="12.6" y="4.2" width="6.2" height="6.4" fill="#fde68a" stroke="#1e3a8a" stroke-width="1.1"/><rect x="5.2" y="12" width="13.6" height="7.8" fill="#fecaca" stroke="#1e3a8a" stroke-width="1.1"/></svg></button>
       <span class="ts-sep"></span>
-      <button type="button" class="ts-btn active" data-tool="brush" title="Brush"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L10.5 13.5"/><path d="M9.5 13c-2 0-3.5 1.5-3.5 3.3 0 1.4-.8 2.5-2.5 3.2 3.5 1 7.5 0 8.3-2.8.4-1.6-.6-3.7-2.3-3.7z" fill="currentColor"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="eraser" title="Eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l5 5-9.5 9.5H6L3.5 16z"/><path d="M10 9l5 5"/><path d="M10.5 18.5H20"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="line" title="Line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19L19 5"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="box" title="Rectangle / Square (Shift)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="1"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="oval" title="Ellipse / Circle (Shift)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="bucket" title="Paint Bucket"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10l7-7 7 7-7 7z"/><path d="M5 10h14"/><path d="M20 14c0 1.5-1 2.5-1 3.5a1 1 0 002 0c0-1-1-2-1-3.5z" fill="currentColor"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="gradient" title="Gradient / Texture fill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9 4.5v15M14 4.5v15" stroke-dasharray="1.5 2"/><path d="M3.5 19.5L20.5 4.5" stroke-width="1.2"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="stamp" title="Stamp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4l-1 3h-4L9 7z"/><path d="M4 13h16v3H4z"/><path d="M6 19h12"/></svg></button>
-      <button type="button" class="ts-btn" data-tool="text" title="Balloon / Text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H10l-4 4v-4H4z"/><path d="M9 8h6M12 8v5"/></svg></button>
+      <button type="button" class="ts-btn active" data-tool="brush" data-name="Brush" data-desc="Draw freehand. Choose Pencil, Ink, Airbrush, Charcoal, Marker and more on the bar above the page." aria-label="Brush"><svg viewBox="0 0 24 24"><path d="M21 3l-8.2 8.2" stroke="#b45309" stroke-width="3.2" stroke-linecap="round"/><path d="M21 3l-3.5 3.5" stroke="#d97706" stroke-width="3.2" stroke-linecap="round"/><path d="M13.7 10.3l-2.3 2.3" stroke="#d1d5db" stroke-width="3.6"/><path d="M10.6 12.3c-2-.3-3.9 1-4.1 3.2-.2 1.8-1.2 3.1-3.2 4 3.7 1.4 8.3.4 9-3 .4-1.7-.3-3.7-1.7-4.2z" fill="#dc2626"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="eraser" data-name="Eraser" data-desc="Erase parts of your drawing." aria-label="Eraser"><svg viewBox="0 0 24 24"><path d="M2.8 15.4l8.6-8.6 6.6 6.6-5.2 5.2H6.6z" fill="#f9a8d4" stroke="#9d174d" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.4 6.8l3.2-3.2 6.6 6.6-3.2 3.2z" fill="#60a5fa" stroke="#1e40af" stroke-width="1.1" stroke-linejoin="round"/><path d="M8 20.4h13" stroke="#9ca3af" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="line" data-name="Line" data-desc="Click and drag to draw a straight line." aria-label="Line"><svg viewBox="0 0 24 24"><path d="M5 19L19 5" stroke="#60a5fa" stroke-width="2.4" stroke-linecap="round"/><circle cx="5" cy="19" r="2.4" fill="#fff" stroke="#1d4ed8" stroke-width="1.2"/><circle cx="19" cy="5" r="2.4" fill="#fff" stroke="#1d4ed8" stroke-width="1.2"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="box" data-name="Rectangle" data-desc="Drag to draw a rectangle. Hold Shift for a perfect square. Tick Filled on the bar above for a solid shape." aria-label="Rectangle"><svg viewBox="0 0 24 24"><rect x="3.2" y="5.2" width="17.6" height="13.6" rx="1" fill="#bfdbfe" stroke="#2563eb" stroke-width="2"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="oval" data-name="Ellipse" data-desc="Drag to draw an ellipse. Hold Shift for a perfect circle. Tick Filled on the bar above for a solid shape." aria-label="Ellipse"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="#bbf7d0" stroke="#16a34a" stroke-width="2"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="bucket" data-name="Paint Bucket" data-desc="Click inside a closed shape to fill it with the active colour. Click a fill to recolour it." aria-label="Paint Bucket"><svg viewBox="0 0 24 24"><g transform="rotate(-32 10.5 13)"><path d="M4.5 8h12l-1.6 11.2a1.6 1.6 0 01-1.6 1.4H7.7a1.6 1.6 0 01-1.6-1.4z" fill="#d1d5db" stroke="#374151" stroke-width="1.2"/><ellipse cx="10.5" cy="8" rx="6" ry="1.9" fill="#ef4444" stroke="#374151" stroke-width="1.2"/><path d="M6 8c0-3 2-5 4.5-5s4.5 2 4.5 5" fill="none" stroke="#6b7280" stroke-width="1.1"/></g><path d="M19.6 12.6c0 2.1-1.7 3.3-1.7 4.8a1.7 1.7 0 003.4 0c0-1.5-1.7-2.7-1.7-4.8z" fill="#ef4444"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="gradient" data-name="Gradient / Texture" data-desc="Drag across a shape or a fill to set a gradient from the active colour to the To colour. Add halftone, hatching or grain on the bar above." aria-label="Gradient / Texture"><svg viewBox="0 0 24 24"><defs><linearGradient id="tsGradFill" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#fbcfe8"/></linearGradient><pattern id="tsDotFill" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".65" fill="rgba(0,0,0,0.4)"/></pattern></defs><rect x="3" y="4" width="18" height="16" rx="2" fill="url(#tsGradFill)" stroke="#e5e7eb" stroke-width="1"/><path d="M13 4h6a2 2 0 012 2v12a2 2 0 01-2 2h-6z" fill="url(#tsDotFill)"/><path d="M6.5 16.5L17.5 7.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="6.5" cy="16.5" r="1.8" fill="#7c3aed" stroke="#fff" stroke-width="1.1"/><circle cx="17.5" cy="7.5" r="1.8" fill="#fbcfe8" stroke="#fff" stroke-width="1.1"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="stamp" data-name="Stamp" data-desc="Click or drag to stamp. Press + New Stamp on the bar above, then loop around any art to make your own stamp." aria-label="Stamp"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="4.6" rx="3.4" ry="2.5" fill="#dc2626"/><rect x="10.5" y="6.6" width="3" height="4.2" fill="#92400e"/><rect x="4.8" y="10.8" width="14.4" height="3.8" rx=".6" fill="#d97706"/><rect x="4.2" y="14.6" width="15.6" height="2.1" fill="#374151"/><path d="M6 20h12" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 1.6"/></svg></button>
+      <button type="button" class="ts-btn" data-tool="text" data-name="Balloon / Text" data-desc="Click to place a speech, thought, shout or caption balloon. Type its words in the Balloons palette." aria-label="Balloon / Text"><svg viewBox="0 0 24 24"><path d="M4 4h16a1.6 1.6 0 011.6 1.6v9.2a1.6 1.6 0 01-1.6 1.6h-9l-4.6 4.1v-4.1H4a1.6 1.6 0 01-1.6-1.6V5.6A1.6 1.6 0 014 4z" fill="#fff" stroke="#111827" stroke-width="1.2"/><path d="M8.2 7.6h7.6M12 7.6v6" stroke="#2563eb" stroke-width="2" stroke-linecap="round"/></svg></button>
     </nav>
 
     <!-- LEFT SIDEBAR: DRAWING & PANELS -->
@@ -1676,6 +1693,8 @@
 
   <input type="file" id="fileLoadJson" accept=".json" style="display:none" />
   <input type="file" id="fileLoadStampLib" accept="image/*" style="display:none" />
+
+  <div class="ts-tip" id="tsTip"><strong id="tsTipName"></strong><span id="tsTipDesc"></span></div>
 
   <!-- RIGHT-CLICK CONTEXT MENU -->
   <div class="context-menu" id="contextMenu"></div>
@@ -7982,8 +8001,25 @@
     }
 
     function initToolStrip() {
+      const tip = document.getElementById('tsTip');
+      let tipTimer = null;
+      const hideTip = () => { if (tipTimer) clearTimeout(tipTimer); tip.classList.remove('visible'); };
       document.querySelectorAll('.ts-btn').forEach(btn => {
-        btn.onclick = () => setStripTool(btn.dataset.tool);
+        btn.onclick = () => { hideTip(); setStripTool(btn.dataset.tool); };
+        btn.addEventListener('pointerenter', e => {
+          if (e.pointerType === 'touch') return;
+          if (tipTimer) clearTimeout(tipTimer);
+          tipTimer = setTimeout(() => {
+            document.getElementById('tsTipName').textContent = btn.dataset.name || '';
+            document.getElementById('tsTipDesc').textContent = btn.dataset.desc || '';
+            const r = btn.getBoundingClientRect();
+            tip.classList.add('visible');
+            const top = Math.min(window.innerHeight - tip.offsetHeight - 8, Math.max(8, r.top + r.height / 2 - tip.offsetHeight / 2));
+            tip.style.left = (r.right + 8) + 'px';
+            tip.style.top = top + 'px';
+          }, 120);
+        });
+        btn.addEventListener('pointerleave', hideTip);
       });
       const filledChk = document.getElementById('optShapeFilled');
       if (filledChk) filledChk.onchange = e => { state.shapeFilled = e.target.checked; };
