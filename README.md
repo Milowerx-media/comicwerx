@@ -4,7 +4,12 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.35
+## What's new in v2.36
+
+- **Seamless balloon tails.** Speech and shout balloons no longer draw a line across the tail. The outline opens where the tail joins, like hand-lettered comics.
+- **Cleaner thought balloons.** The trailing bubbles are now full circles that sit just outside the cloud.
+
+## Also new in v2.35
 
 - **Comic lettering fonts for balloons.** Select a balloon and pick a font in the Balloon Inspector: Comic Sans, Comic Neue, Bangers, Luckiest Guy, Permanent Marker, Kalam, Patrick Hand, Gochi Hand, Architects Daughter, Walter Turncoat, Bubblegum Sans, Chewy, Special Elite, Creepster, Chalkboard and Impact.
 - New balloons use the last font you picked.

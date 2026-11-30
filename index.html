@@ -1111,7 +1111,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.35</span>
+        Comicwerx <span>v2.36</span>
       </div>
 
       <!-- FILE MENU -->
@@ -3317,6 +3317,8 @@
     function drawBalloon(b, isSelected, forExport = false) {
       ctx.save();
       const { cx, cy, tipX, tipY, midX, midY, nx, ny } = getTailGeometry(b);
+      let tailPath = null;
+      const thoughtDots = [];
 
       if (b.type === 'speech' || b.type === 'shout') {
         const baseSpread = Math.min(b.w, b.h) * 0.16;
@@ -3325,35 +3327,24 @@
         const p2x = cx - nx * baseSpread;
         const p2y = cy - ny * baseSpread;
 
-        ctx.beginPath();
-        ctx.moveTo(p1x, p1y);
-        ctx.quadraticCurveTo(midX + nx * (baseSpread * 0.25), midY + ny * (baseSpread * 0.25), tipX, tipY);
-        ctx.quadraticCurveTo(midX - nx * (baseSpread * 0.25), midY - ny * (baseSpread * 0.25), p2x, p2y);
-        ctx.closePath();
-        ctx.fillStyle = '#ffffff';
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#111827';
-        ctx.stroke();
+        tailPath = new Path2D();
+        tailPath.moveTo(p1x, p1y);
+        tailPath.quadraticCurveTo(midX + nx * (baseSpread * 0.25), midY + ny * (baseSpread * 0.25), tipX, tipY);
+        tailPath.quadraticCurveTo(midX - nx * (baseSpread * 0.25), midY - ny * (baseSpread * 0.25), p2x, p2y);
+        tailPath.closePath();
       } else if (b.type === 'thought') {
-        const steps = [0.45, 0.72, 0.94];
+        const steps = [0.62, 0.8, 0.95];
         const radii = [9, 6, 3.5];
         steps.forEach((t, idx) => {
           const bx = (1 - t) * (1 - t) * cx + 2 * (1 - t) * t * midX + t * t * tipX;
           const by = (1 - t) * (1 - t) * cy + 2 * (1 - t) * t * midY + t * t * tipY;
-          ctx.beginPath();
-          ctx.arc(bx, by, radii[idx], 0, Math.PI * 2);
-          ctx.fillStyle = '#ffffff';
-          ctx.fill();
-          ctx.lineWidth = 2;
-          ctx.strokeStyle = '#111827';
-          ctx.stroke();
+          thoughtDots.push({ x: bx, y: by, r: radii[idx] });
         });
       }
 
-      ctx.beginPath();
+      const bodyPath = new Path2D();
       if (b.type === 'caption') {
-        ctx.rect(b.x, b.y, b.w, b.h);
+        bodyPath.rect(b.x, b.y, b.w, b.h);
       } else if (b.type === 'shout') {
         const spikes = 16;
         const rx = b.w / 2;
@@ -3363,10 +3354,10 @@
           const mult = i % 2 === 0 ? 1.08 : 0.88;
           const px = cx + Math.cos(ang) * rx * mult;
           const py = cy + Math.sin(ang) * ry * mult;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+          if (i === 0) bodyPath.moveTo(px, py);
+          else bodyPath.lineTo(px, py);
         }
-        ctx.closePath();
+        bodyPath.closePath();
       } else if (b.type === 'thought') {
         const bumps = 12;
         const rx = b.w / 2;
@@ -3381,19 +3372,31 @@
           const ym = cy + Math.sin(am) * (ry * 1.15);
           const x2 = cx + Math.cos(a2) * rx;
           const y2 = cy + Math.sin(a2) * ry;
-          if (i === 0) ctx.moveTo(x1, y1);
-          ctx.quadraticCurveTo(xm, ym, x2, y2);
+          if (i === 0) bodyPath.moveTo(x1, y1);
+          bodyPath.quadraticCurveTo(xm, ym, x2, y2);
         }
-        ctx.closePath();
+        bodyPath.closePath();
       } else {
-        ctx.ellipse(cx, cy, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
+        bodyPath.ellipse(cx, cy, b.w / 2, b.h / 2, 0, 0, Math.PI * 2);
       }
 
-      ctx.fillStyle = b.type === 'caption' ? '#fef9c3' : '#ffffff';
-      ctx.fill();
-      ctx.lineWidth = 2.5;
+      // Stroke body and tail wide, then fill both on top: the outline opens where the tail joins
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = '#111827';
-      ctx.stroke();
+      ctx.lineWidth = 5;
+      if (tailPath) ctx.stroke(tailPath);
+      ctx.stroke(bodyPath);
+      ctx.fillStyle = b.type === 'caption' ? '#fef9c3' : '#ffffff';
+      if (tailPath) ctx.fill(tailPath);
+      ctx.fill(bodyPath);
+      thoughtDots.forEach(d => {
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
 
       ctx.fillStyle = '#111827';
       const bf = getBalloonFont(b.font);

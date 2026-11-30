@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.36 (2026-11-29)
+- Balloon outline opens where the tail joins (speech and shout)
+- Thought balloon bubbles drawn as full circles outside the cloud
+
 ## v2.35 (2026-11-29)
 - Balloon font choice with 16 comic and lettering fonts
 - All capitals can be switched off per balloon
