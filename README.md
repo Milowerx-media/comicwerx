@@ -4,7 +4,19 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.38
+## What's new in v2.39
+
+- **Imported brushes now look like the originals.** Before, every imported brush came out as a plain round line.
+  - **Photoshop (.abr):** reads each preset's real diameter, hardness, angle, roundness, spacing, scatter, size and angle jitter, and pen pressure for size and opacity. Picture-tip brushes use their actual tip image.
+  - **Krita (.kpp, .bundle):** reads Krita's compressed preset data. Tip size, softness (fade), roundness, angle, opacity, flow, pressure curves, random rotation, scatter and follow-direction all carry over. Picture tips inside a .bundle or embedded in the preset are used.
+  - **Tip images (.png, .gbr)** can be imported on their own, or dropped together with Krita presets so they find the tips they need.
+- If a Krita preset uses a tip image that is not inside the file, the import message names it so you can add it.
+- Brush palette thumbnails show each brush's tip shape, and hovering a brush lists its settings.
+- Brush size now goes up to 300 px.
+
+Not every effect can be copied: Photoshop dual brush, wet edges and pattern textures, and Krita colour-smudge and watercolour mixing, are approximated.
+
+## Also new in v2.38
 
 - **One simple Panels tool.** Pick Panels on the left strip, then:
   - **Move:** drag a panel.

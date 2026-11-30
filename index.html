@@ -1111,7 +1111,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.38</span>
+        Comicwerx <span>v2.39</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1206,7 +1206,7 @@
     <span class="opt-tool-name" id="optToolName">Brush</span>
     <span class="tb-divider"></span>
     <span class="opt-group" data-for="brush">
-      <select id="brushPresetType" title="Brush medium">
+      <select id="brushPresetType" title="Brush medium" onchange="state.brushDyn = null; state.brushTipId = null; state.brushTipDataUrl = null;">
         <option value="pencil">Pencil</option>
         <option value="gpen">Ink (G-Pen)</option>
         <option value="soft">Airbrush</option>
@@ -1218,7 +1218,7 @@
     </span>
     <span class="opt-group" data-for="brush eraser line box oval">
       <span class="opt-label">Size:<strong id="srSizeVal" style="color:var(--text-main);margin-left:2px;">3</strong></span>
-      <input type="range" id="srSizeSlider" min="1" max="80" value="3" title="Size" />
+      <input type="range" id="srSizeSlider" min="1" max="300" value="3" title="Size" />
       <span class="opt-label">Hard:<strong id="srHardVal" style="color:var(--text-main);margin-left:2px;">75</strong>%</span>
       <input type="range" id="srHardSlider" min="0" max="100" value="75" title="Hardness" />
     </span>
@@ -1332,7 +1332,7 @@
           </div>
           <div>
             <label>Brush Size: <span id="brushSizeVal">3</span> px</label>
-            <input type="range" id="brushSize" min="1" max="80" value="3" />
+            <input type="range" id="brushSize" min="1" max="300" value="3" />
           </div>
 
           <div class="row">
@@ -1480,7 +1480,7 @@
             <button type="button" id="btnClearTabBrushes" class="danger" style="padding:2px 5px;font-size:10px;white-space:nowrap;" title="Delete all brushes in the current tab">Clear Tab</button>
           </div>
         </div>
-        <input type="file" id="fileImportBrushes" accept=".abr,.kpp,.gbr,.bundle,.tbr,.xml,.zip" multiple style="display:none" />
+        <input type="file" id="fileImportBrushes" accept=".abr,.kpp,.gbr,.png,.bundle,.tbr,.xml,.zip" multiple style="display:none" />
         <div class="control-group" id="brushPaletteDropzone" style="transition:border-color 0.12s, background 0.12s;">
           <div class="brush-tabs-bar" id="brushSourceTabs">
             <button type="button" class="brush-tab-btn active" data-btab="sbp">SBP</button>
@@ -1803,6 +1803,8 @@
       brushGrain: 35,
       brushTaper: 65,
       brushTipDataUrl: null,
+      brushTipId: null,
+      brushDyn: null,
       stampImageDataUrl: null,
       brushSpacing: 0.10,
       brushTab: 'sbp',
@@ -2321,7 +2323,7 @@
     function getTipCanvas(tipDataUrl, color, tool) {
       if (!tipDataUrl) return null;
       const effectiveColor = tool === 'eraser' ? '#ffffff' : color;
-      const cacheKey = tipDataUrl.slice(0, 64) + '_' + effectiveColor + '_' + tipDataUrl.length;
+      const cacheKey = hashString(tipDataUrl) + '_' + effectiveColor;
       if (tipImageCache.has(cacheKey)) return tipImageCache.get(cacheKey);
 
       const img = new Image();
@@ -2820,72 +2822,543 @@
       return entries;
     }
 
-    async function importBrushFiles(fileList) {
-      let importedCount = 0;
-      for (const file of fileList) {
-        const lower = file.name.toLowerCase();
-        const buf = await file.arrayBuffer();
-        const u8 = new Uint8Array(buf);
-        let newPresets = [];
+    // ===== Faithful brush importers (Photoshop .abr v6+, Krita .kpp / .bundle / .gbr / .png tips, Storyboard Pro) =====
+    // Each returns presets: { name, size, hardness, opacity, flow, grain, spacing, brushType, tip: {w,h,alpha} | null, tipName, dyn }
 
-        if (lower.endsWith('.abr')) {
-          newPresets = parseAbrBytes(u8, file.name).map(p => ({ ...p, source: 'psd' }));
-        } else if (lower.endsWith('.kpp')) {
-          newPresets = parseKppBytes(u8, file.name).map(p => ({ ...p, source: 'krita' }));
-        } else if (lower.endsWith('.gbr')) {
-          const g = parseGbrBytes(u8, file.name.replace(/\.gbr$/i, ''));
-          if (g) newPresets = [{ ...g, source: 'krita' }];
-        } else if (lower.endsWith('.bundle') || lower.endsWith('.zip')) {
-          const entries = await extractZipEntries(u8);
-          for (const ent of entries) {
-            if (ent.name.toLowerCase().endsWith('.kpp')) {
-              newPresets.push(...parseKppBytes(ent.data, ent.name.split('/').pop()).map(p => ({ ...p, source: 'krita' })));
-            } else if (ent.name.toLowerCase().endsWith('.gbr')) {
-              const g = parseGbrBytes(ent.data, ent.name.split('/').pop().replace(/\.gbr$/i, ''));
-              if (g) newPresets.push({ ...g, source: 'krita' });
+    function bxClamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    // --- Photoshop descriptor + sample reader (ABR version 6 and later) ---
+    function readAbrV6(u8) {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const sub = dv.getUint16(2, false);
+      const samples = new Map();
+      let descRoot = null;
+      let pos = 4;
+      const rleDecode = (start, h, rowBytes) => {
+        const counts = [];
+        let p = start;
+        for (let i = 0; i < h; i++) { counts.push(dv.getUint16(p, false)); p += 2; }
+        const out = new Uint8Array(rowBytes * h);
+        let o = 0;
+        for (let r = 0; r < h; r++) {
+          const end = p + counts[r];
+          const rowEnd = (r + 1) * rowBytes;
+          while (p < end && o < rowEnd) {
+            const n = (u8[p++] << 24) >> 24;
+            if (n >= 0) { for (let k = 0; k <= n && o < rowEnd; k++) out[o++] = u8[p++]; }
+            else if (n > -128) { const v = u8[p++]; for (let k = 0; k < 1 - n && o < rowEnd; k++) out[o++] = v; }
+          }
+          p = end;
+          o = rowEnd;
+        }
+        return out;
+      };
+      while (pos + 12 <= u8.length) {
+        const sig = String.fromCharCode(u8[pos], u8[pos + 1], u8[pos + 2], u8[pos + 3]);
+        const tag = String.fromCharCode(u8[pos + 4], u8[pos + 5], u8[pos + 6], u8[pos + 7]);
+        if (sig !== '8BIM' && sig !== '8B64') break;
+        const len = dv.getUint32(pos + 8, false);
+        const start = pos + 12;
+        const end = Math.min(u8.length, start + len);
+        if (tag === 'samp') {
+          let p = start;
+          while (p + 4 <= end) {
+            const size = dv.getUint32(p, false);
+            const itemStart = p + 4;
+            const next = itemStart + ((size + 3) & ~3);
+            try {
+              const keyLen = u8[itemStart];
+              let uuid = '';
+              for (let k = 0; k < keyLen; k++) uuid += String.fromCharCode(u8[itemStart + 1 + k]);
+              let q = itemStart + 37 + (sub === 1 ? 10 : 264);
+              const top = dv.getInt32(q, false), left = dv.getInt32(q + 4, false);
+              const bottom = dv.getInt32(q + 8, false), right = dv.getInt32(q + 12, false);
+              const depth = dv.getUint16(q + 16, false);
+              const comp = u8[q + 18];
+              q += 19;
+              const w = right - left, h = bottom - top;
+              const bpp = depth >> 3;
+              if (w > 0 && h > 0 && w <= 5000 && h <= 5000 && (bpp === 1 || bpp === 2)) {
+                const raw = comp ? rleDecode(q, h, w * bpp) : u8.slice(q, q + w * h * bpp);
+                const alpha = new Uint8Array(w * h);
+                for (let i = 0; i < w * h; i++) alpha[i] = raw[i * bpp];
+                samples.set(uuid, { w, h, alpha });
+              }
+            } catch (e) {}
+            if (next <= p) break;
+            p = next;
+          }
+        } else if (tag === 'desc') {
+          try { descRoot = readPsDescriptor(u8, start + 4); } catch (e) { descRoot = null; }
+        }
+        pos = start + len;
+      }
+      return { sub, samples, descRoot };
+    }
+
+    function readPsDescriptor(u8, start) {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      let p = start;
+      const u32 = () => { const v = dv.getUint32(p, false); p += 4; return v; };
+      const i32 = () => { const v = dv.getInt32(p, false); p += 4; return v; };
+      const f64 = () => { const v = dv.getFloat64(p, false); p += 8; return v; };
+      const ostype = () => { const s = String.fromCharCode(u8[p], u8[p + 1], u8[p + 2], u8[p + 3]); p += 4; return s; };
+      const ustr = () => { const n = u32(); let s = ''; for (let i = 0; i < n; i++) { const c = dv.getUint16(p, false); p += 2; if (c) s += String.fromCharCode(c); } return s; };
+      const key = () => { const n = u32(); if (n === 0) return ostype(); let s = ''; for (let i = 0; i < n; i++) s += String.fromCharCode(u8[p + i]); p += n; return s; };
+      let guard = 0;
+      const value = type => {
+        if (++guard > 500000) throw new Error('descriptor too large');
+        switch (type) {
+          case 'Objc': case 'GlbO': return descriptor();
+          case 'VlLs': { const n = u32(); const arr = []; for (let i = 0; i < n; i++) arr.push(value(ostype())); return arr; }
+          case 'doub': return f64();
+          case 'UntF': { const unit = ostype(); return { unit, v: f64() }; }
+          case 'UnFl': { const unit = ostype(); const n = u32(); const arr = []; for (let i = 0; i < n; i++) arr.push(f64()); return { unit, arr }; }
+          case 'TEXT': return ustr();
+          case 'enum': { key(); return key(); }
+          case 'long': return i32();
+          case 'comp': { p += 8; return 0; }
+          case 'bool': return !!u8[p++];
+          case 'type': case 'GlbC': { ustr(); return key(); }
+          case 'alis': case 'tdta': case 'Pth ': { const n = u32(); p += n; return null; }
+          case 'obj ': {
+            const n = u32();
+            for (let i = 0; i < n; i++) {
+              const t = ostype();
+              if (t === 'prop') { ustr(); key(); key(); }
+              else if (t === 'Clss') { ustr(); key(); }
+              else if (t === 'Enmr') { ustr(); key(); key(); key(); }
+              else if (t === 'rele') { ustr(); key(); u32(); }
+              else if (t === 'Idnt' || t === 'indx') { u32(); }
+              else if (t === 'name') { ustr(); key(); ustr(); }
+              else throw new Error('reference ' + t);
+            }
+            return null;
+          }
+          default: throw new Error('type ' + type);
+        }
+      };
+      const descriptor = () => {
+        const obj = {};
+        ustr();
+        obj._class = key();
+        const n = u32();
+        for (let i = 0; i < n; i++) {
+          const k = key();
+          obj[k] = value(ostype());
+        }
+        return obj;
+      };
+      return descriptor();
+    }
+
+    function abrPresetsFromFile(u8, fileName) {
+      const base = fileName.replace(/\.abr$/i, '');
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const version = u8.length >= 2 ? dv.getUint16(0, false) : 0;
+      if (version !== 6 && version !== 7 && version !== 10) return null;
+      const { samples, descRoot } = readAbrV6(u8);
+      const out = [];
+      const list = descRoot && Array.isArray(descRoot.Brsh) ? descRoot.Brsh : null;
+      const num = (o, d) => (o && typeof o.v === 'number' ? o.v : (typeof o === 'number' ? o : d));
+      if (list) {
+        list.forEach((p, i) => {
+          const b = p.Brsh || {};
+          const sampled = b._class === 'sampledBrush';
+          const tip = sampled ? samples.get(b.sampledData) || null : null;
+          const tipDyn = p.useTipDynamics !== false;
+          const paintDyn = p.usePaintDynamics !== false;
+          const szCtl = p.szVr && p.szVr.bVTy;
+          const angCtl = p.angleDynamics && p.angleDynamics.bVTy;
+          const scat = p.useScatter ? (p.scatterDynamics || {}) : null;
+          const hardness = sampled ? 100 : bxClamp(Math.round(num(b.Hrdn, 100)), 0, 100);
+          out.push({
+            name: (p['Nm  '] || b['Nm  '] || `${base} ${i + 1}`).slice(0, 40),
+            size: bxClamp(Math.round(num(b.Dmtr, 20)), 1, 500),
+            hardness,
+            opacity: 100,
+            flow: 100,
+            grain: p.useTexture ? 45 : (p.Nose ? 25 : 0),
+            spacing: b.Intr === false ? 1 : bxClamp(num(b.Spcn, 25) / 100, 0.01, 10),
+            brushType: !tip && hardness < 30 ? 'soft' : 'round',
+            tip,
+            dyn: {
+              noTaper: true,
+              tipAngle: num(b.Angl, 0),
+              tipRoundness: bxClamp(num(b.Rndn, 100) / 100, 0.05, 1),
+              flipX: !!b.flipX,
+              flipY: !!b.flipY,
+              pressureSize: tipDyn && szCtl === 2,
+              minSize: tipDyn && szCtl === 2 ? bxClamp(num(p.minimumDiameter, 0) / 100, 0, 1) : 1,
+              sizeJitter: tipDyn ? bxClamp(num(p.szVr && p.szVr.jitter, 0) / 100, 0, 1) : 0,
+              angleJitter: tipDyn ? bxClamp(num(p.angleDynamics && p.angleDynamics.jitter, 0) / 100, 0, 1) * 360 : 0,
+              followDirection: tipDyn && (angCtl === 6 || angCtl === 7),
+              scatter: scat ? bxClamp(num(scat.jitter, num(p.Sctr, 0)) / 100, 0, 10) : 0,
+              scatterBothAxes: !!(p.useScatter && p.bothAxes),
+              count: scat ? bxClamp(Math.round(num(p['Cnt '], 1)), 1, 16) : 1,
+              pressureOpacity: paintDyn && ((p.opVr && p.opVr.bVTy === 2) || (p.prVr && p.prVr.bVTy === 2)),
+              opacityJitter: paintDyn ? bxClamp(num(p.opVr && p.opVr.jitter, 0) / 100, 0, 1) : 0
+            }
+          });
+        });
+      } else {
+        let i = 1;
+        samples.forEach(tip => {
+          out.push({ name: `${base} ${i++}`, size: bxClamp(Math.max(tip.w, tip.h), 2, 500), hardness: 100, opacity: 100, flow: 100, grain: 0, spacing: 0.25, brushType: 'round', tip, dyn: { noTaper: true } });
+        });
+      }
+      return out;
+    }
+
+    // --- Krita ---
+    async function readPngTextChunks(u8) {
+      const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+      const out = {};
+      if (u8.length < 8 || u8[1] !== 0x50 || u8[2] !== 0x4e || u8[3] !== 0x47) return out;
+      let pos = 8;
+      while (pos + 8 <= u8.length) {
+        const len = dv.getUint32(pos, false);
+        const type = String.fromCharCode(u8[pos + 4], u8[pos + 5], u8[pos + 6], u8[pos + 7]);
+        const data = u8.subarray(pos + 8, pos + 8 + len);
+        pos += 12 + len;
+        if (type === 'tEXt' || type === 'zTXt' || type === 'iTXt') {
+          const z = data.indexOf(0);
+          if (z < 0) continue;
+          const k = new TextDecoder('latin1').decode(data.subarray(0, z));
+          let body = data.subarray(z + 1);
+          let compressed = false;
+          if (type === 'zTXt') { body = body.subarray(1); compressed = true; }
+          if (type === 'iTXt') {
+            compressed = body[0] === 1;
+            let q = 2;
+            q = body.indexOf(0, q) + 1;
+            q = body.indexOf(0, q) + 1;
+            body = body.subarray(q);
+          }
+          try {
+            if (compressed) {
+              const ds = new DecompressionStream('deflate');
+              const w = ds.writable.getWriter();
+              w.write(body);
+              w.close();
+              body = new Uint8Array(await new Response(ds.readable).arrayBuffer());
+            }
+            out[k] = new TextDecoder('utf-8').decode(body);
+          } catch (e) {}
+        }
+        if (type === 'IEND') break;
+      }
+      return out;
+    }
+
+    function kritaParams(xml) {
+      const params = {};
+      const re = /<param\b([^>]*)>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/param>/g;
+      let m;
+      while ((m = re.exec(xml)) !== null) {
+        const nm = (m[1].match(/name="([^"]*)"/) || [])[1];
+        if (nm) params[nm] = m[2] !== undefined ? m[2] : (m[3] || '');
+      }
+      return params;
+    }
+
+    function xmlAttrs(tagText) {
+      const a = {};
+      const re = /([A-Za-z_:][\w:.-]*)="([^"]*)"/g;
+      let m;
+      while ((m = re.exec(tagText)) !== null) a[m[1]] = m[2];
+      return a;
+    }
+
+    function curveStartY(sensorXml) {
+      const c = (sensorXml || '').match(/<curve>([^<]*)<\/curve>/);
+      if (!c) return 0;
+      const first = c[1].split(';')[0].split(',');
+      return bxClamp(parseFloat(first[1]) || 0, 0, 1);
+    }
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64.replace(/\s+/g, ''));
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    async function kppPresetFromFile(u8, fileName, tipFiles) {
+      const texts = await readPngTextChunks(u8);
+      const xml = texts.preset;
+      if (!xml) return null;
+      const presetTag = (xml.match(/<Preset\b[^>]*>/) || [''])[0];
+      const pa = xmlAttrs(presetTag);
+      const name = (pa.name || fileName.replace(/\.kpp$/i, '')).replace(/^[a-z]\)_/i, '').replace(/_/g, ' ').slice(0, 40);
+      const paintop = pa.paintopid || 'paintbrush';
+      const P = kritaParams(xml);
+      const on = k => String(P[k]).toLowerCase() === 'true';
+      const val = (k, d) => (P[k] !== undefined && !isNaN(parseFloat(P[k])) ? parseFloat(P[k]) : d);
+
+      // Embedded resources (Krita 5 presets carry their brush tips inside)
+      const embedded = {};
+      const resRe = /<resource\b([^>]*)>(?:<!\[CDATA\[([\s\S]*?)\]\]>|([^<]*))<\/resource>/g;
+      let rm;
+      while ((rm = resRe.exec(xml)) !== null) {
+        const ra = xmlAttrs(rm[1]);
+        const data = (rm[2] || rm[3] || '').trim();
+        if (ra.filename && data) {
+          try { embedded[ra.filename.split('/').pop().toLowerCase()] = b64ToBytes(data); } catch (e) {}
+        }
+      }
+
+      const bd = P.brush_definition || '';
+      const brushTag = (bd.match(/<Brush\b[^>]*>/) || [''])[0];
+      const ba = xmlAttrs(brushTag);
+      const mgTag = (bd.match(/<MaskGenerator\b[^>]*>/) || [''])[0];
+      const mg = xmlAttrs(mgTag);
+      const btype = ba.type || 'auto_brush';
+
+      let size = 20, hardness = 100, roundness = 1, tip = null, tipName = '', grain = 0, brushType = 'round';
+      const spacing = bxClamp(parseFloat(ba.spacing) || 0.1, 0.01, 10);
+      const angleDeg = ((parseFloat(ba.angle) || 0) * 180) / Math.PI;
+      if (btype === 'auto_brush') {
+        size = bxClamp(Math.round(parseFloat(mg.diameter) || 20), 1, 500);
+        roundness = bxClamp(parseFloat(mg.ratio) || 1, 0.05, 1);
+        const fade = Math.min(parseFloat(mg.hfade) || 1, parseFloat(mg.vfade) || 1);
+        hardness = mg.id === 'gaussian' || mg.id === 'gauss' ? 15 : (mg.id === 'soft' ? 35 : bxClamp(Math.round(fade * 100), 0, 100));
+        if (hardness < 30) brushType = 'soft';
+        if (mg.type === 'rect') brushType = 'flat';
+        const density = parseFloat(ba.density);
+        if (!isNaN(density) && density < 1) grain = Math.round((1 - density) * 100);
+        if ((parseFloat(ba.randomness) || 0) > 0) grain = Math.max(grain, Math.round(parseFloat(ba.randomness) * 100));
+      } else {
+        tipName = (ba.filename || P.requiredBrushFile || '').split('/').pop();
+        const bytes = embedded[tipName.toLowerCase()] || (tipFiles && tipFiles.get(tipName.toLowerCase()));
+        if (bytes) tip = await decodeTipBytes(bytes, tipName, ba.ColorAsMask !== '0');
+        const scale = parseFloat(ba.scale) || 1;
+        size = tip ? bxClamp(Math.round(Math.max(tip.w, tip.h) * scale), 1, 500) : bxClamp(Math.round(40 * scale), 1, 500);
+        if (!tip) grain = 55;
+      }
+
+      if (paintop !== 'paintbrush' && !tip) grain = Math.max(grain, 30);
+      const sizeSensor = P.SizeSensor || '';
+      const opSensor = P.OpacitySensor || '';
+      const rotSensor = P.RotationSensor || '';
+      return {
+        name,
+        size,
+        hardness,
+        opacity: Math.round(bxClamp(val('OpacityValue', 1), 0.05, 1) * 100),
+        flow: Math.round(bxClamp(val('FlowValue', 1), 0.05, 1) * 100),
+        grain: on('Texture/Pattern/Enabled') ? Math.max(grain, 45) : grain,
+        spacing,
+        brushType,
+        tip,
+        tipName: tip ? tipName : '',
+        missingTip: !tip && btype !== 'auto_brush' ? tipName : '',
+        eraser: on('EraserMode') || P.CompositeOp === 'erase',
+        dyn: {
+          noTaper: true,
+          tipAngle: angleDeg,
+          tipRoundness: roundness,
+          pressureSize: on('PressureSize') && /pressure/.test(sizeSensor),
+          minSize: on('PressureSize') && /pressure/.test(sizeSensor) ? curveStartY(sizeSensor) : 1,
+          sizeJitter: on('PressureSize') && /fuzzy/.test(sizeSensor) ? 0.4 : 0,
+          pressureOpacity: on('PressureOpacity') && /pressure/.test(opSensor),
+          angleJitter: on('PressureRotation') && /fuzzy/.test(rotSensor) ? bxClamp(val('RotationValue', 1), 0, 1) * 360 : 0,
+          followDirection: on('PressureRotation') && /drawingangle/.test(rotSensor),
+          scatter: on('PressureScatter') ? bxClamp(val('ScatterValue', 0), 0, 10) : 0,
+          scatterBothAxes: on('Scattering/AxisX'),
+          count: 1
+        }
+      };
+    }
+
+    // GBR (GIMP/Krita) or PNG tip bytes -> {w,h,alpha}
+    async function decodeTipBytes(bytes, name, pngAsMask) {
+      if (bytes.length > 24 && String.fromCharCode(bytes[20], bytes[21], bytes[22], bytes[23]) === 'GIMP') {
+        const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        const hdr = dv.getUint32(0, false), w = dv.getUint32(8, false), h = dv.getUint32(12, false), bpp = dv.getUint32(16, false);
+        if (w > 0 && h > 0 && w <= 5000 && h <= 5000 && (bpp === 1 || bpp === 4)) {
+          const alpha = new Uint8Array(w * h);
+          for (let i = 0; i < w * h; i++) {
+            if (bpp === 1) alpha[i] = bytes[hdr + i];
+            else {
+              const r = bytes[hdr + i * 4], g = bytes[hdr + i * 4 + 1], b = bytes[hdr + i * 4 + 2], a = bytes[hdr + i * 4 + 3];
+              alpha[i] = Math.round(((255 - (r * 0.3 + g * 0.59 + b * 0.11)) * a) / 255) || a;
             }
           }
-        } else if (lower.endsWith('.tbr') || lower.endsWith('.xml')) {
-          const txt = new TextDecoder('utf-8').decode(u8);
-          newPresets = parseStoryboardProBrushes(txt, file.name).map(p => ({ ...p, source: 'sbp' }));
+          return { w, h, alpha };
         }
+        return null;
+      }
+      if (bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 && typeof createImageBitmap === 'function') {
+        try {
+          const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
+          const c = document.createElement('canvas');
+          c.width = bmp.width;
+          c.height = bmp.height;
+          const x = c.getContext('2d');
+          x.drawImage(bmp, 0, 0);
+          const d = x.getImageData(0, 0, c.width, c.height).data;
+          const alpha = new Uint8Array(c.width * c.height);
+          let anyTransparent = false;
+          for (let i = 0; i < alpha.length; i++) if (d[i * 4 + 3] < 250) { anyTransparent = true; break; }
+          for (let i = 0; i < alpha.length; i++) {
+            const lum = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11;
+            const a = d[i * 4 + 3];
+            alpha[i] = anyTransparent && !pngAsMask ? a : Math.round(((255 - lum) * a) / 255);
+          }
+          return { w: c.width, h: c.height, alpha };
+        } catch (e) {}
+      }
+      return null;
+    }
 
-        let targetTab = null;
-        newPresets.forEach(p => {
-          const src = p.source || 'custom';
-          if (!targetTab) targetTab = src;
-          state.savedBrushes.push({
-            id: uid(),
-            name: p.name,
-            size: p.size,
-            softness: p.softness || 0,
-            opacity: p.opacity || 100,
-            spacing: p.spacing || 0.12,
-            tipDataUrl: p.tipDataUrl || null,
-            source: src
-          });
-          importedCount++;
-        });
-        if (targetTab) setBrushTab(targetTab);
+    // Tip pixels -> compact PNG stored once in the tip library
+    function tipToDataUrl(tip, maxDim = 192) {
+      const c = document.createElement('canvas');
+      c.width = tip.w;
+      c.height = tip.h;
+      const x = c.getContext('2d');
+      const img = x.createImageData(tip.w, tip.h);
+      for (let i = 0; i < tip.w * tip.h; i++) img.data[i * 4 + 3] = tip.alpha[i];
+      x.putImageData(img, 0, 0);
+      const k = Math.min(1, maxDim / Math.max(tip.w, tip.h));
+      if (k >= 1) return c.toDataURL('image/png');
+      const o = document.createElement('canvas');
+      o.width = Math.max(1, Math.round(tip.w * k));
+      o.height = Math.max(1, Math.round(tip.h * k));
+      const ox = o.getContext('2d');
+      ox.imageSmoothingQuality = 'high';
+      ox.drawImage(c, 0, 0, o.width, o.height);
+      return o.toDataURL('image/png');
+    }
+
+    function hashString(s) {
+      let h1 = 0x811c9dc5, h2 = 0x01000193;
+      for (let i = 0; i < s.length; i += 7) {
+        const c = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 16777619);
+        h2 = Math.imul(h2 ^ (c + i), 2246822507);
+      }
+      return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) + s.length.toString(36);
+    }
+
+
+    // Tip library: each tip image is stored once and referenced by id from presets and strokes
+    state.tipLibrary = {};
+    try { state.tipLibrary = JSON.parse(localStorage.getItem('comicwerx_tips_v1') || '{}') || {}; } catch (e) { state.tipLibrary = {}; }
+    function persistTipLibrary() {
+      try { localStorage.setItem('comicwerx_tips_v1', JSON.stringify(state.tipLibrary)); return true; } catch (e) { return false; }
+    }
+    function addTipToLibrary(dataUrl) {
+      const id = 'tip_' + hashString(dataUrl);
+      if (!state.tipLibrary[id]) {
+        state.tipLibrary[id] = dataUrl;
+        persistTipLibrary();
+      }
+      return id;
+    }
+
+    function legacyPresetToNew(p) {
+      const hardness = p.hardness !== undefined ? p.hardness : Math.max(0, 100 - (p.softness || 0));
+      return { ...p, hardness, flow: p.flow !== undefined ? p.flow : 85, grain: p.grain || 0, brushType: p.brushType || (hardness < 30 ? 'soft' : 'round'), dyn: null };
+    }
+
+    async function importBrushFiles(fileList) {
+      const statusEl = document.getElementById('brushImportStatus');
+      const files = [];
+      for (const file of fileList) files.push({ name: file.name, u8: new Uint8Array(await file.arrayBuffer()) });
+      const expanded = [];
+      for (const f of files) {
+        const isZip = f.u8[0] === 0x50 && f.u8[1] === 0x4b;
+        if (isZip) {
+          const entries = await extractZipEntries(f.u8);
+          entries.forEach(e => expanded.push({ name: e.name.split('/').pop(), u8: e.data, from: f.name }));
+        } else {
+          expanded.push(f);
+        }
+      }
+      const tipFiles = new Map();
+      expanded.forEach(f => { if (/\.(png|gbr)$/i.test(f.name)) tipFiles.set(f.name.toLowerCase(), f.u8); });
+
+      const results = [];
+      const missing = new Set();
+      const usedTips = new Set();
+      for (const f of expanded) {
+        const lower = f.name.toLowerCase();
+        try {
+          if (lower.endsWith('.abr')) {
+            const ps = abrPresetsFromFile(f.u8, f.name);
+            if (ps && ps.length) ps.forEach(p => results.push({ ...p, source: 'psd' }));
+            else parseAbrBytes(f.u8, f.name).forEach(p => results.push({ ...legacyPresetToNew(p), source: 'psd' }));
+          } else if (lower.endsWith('.kpp')) {
+            const p = await kppPresetFromFile(f.u8, f.name, tipFiles);
+            if (p) {
+              results.push({ ...p, source: 'krita' });
+              if (p.missingTip) missing.add(p.missingTip);
+              if (p.tipName) usedTips.add(p.tipName.toLowerCase());
+            }
+          } else if (lower.endsWith('.tbr') || lower.endsWith('.xml')) {
+            parseStoryboardProBrushes(new TextDecoder('utf-8').decode(f.u8), f.name).forEach(p => results.push({ ...legacyPresetToNew(p), source: 'sbp' }));
+          }
+        } catch (err) {
+          console.warn('Brush import failed for', f.name, err);
+        }
+      }
+      // Tip images dropped on their own (not inside a bundle, not used by a preset) become brushes too
+      for (const f of expanded) {
+        if (f.from || !/\.(png|gbr)$/i.test(f.name) || usedTips.has(f.name.toLowerCase())) continue;
+        const tip = await decodeTipBytes(f.u8, f.name, true);
+        if (!tip) continue;
+        let spacing = 0.25;
+        if (/\.gbr$/i.test(f.name) && f.u8.length > 28) spacing = bxClamp(new DataView(f.u8.buffer, f.u8.byteOffset).getUint32(24, false) / 100, 0.01, 10);
+        results.push({ name: f.name.replace(/\.(png|gbr)$/i, '').slice(0, 40), size: bxClamp(Math.max(tip.w, tip.h), 2, 300), hardness: 100, opacity: 100, flow: 100, grain: 0, spacing, brushType: 'round', tip, dyn: { noTaper: true }, source: 'krita' });
       }
 
-      if (importedCount > 0) {
-        persistPalettes();
-        const last = state.savedBrushes[state.savedBrushes.length - 1];
-        state.brushSize = last.size;
-        state.brushSoftness = last.softness || 0;
-        state.brushOpacity = last.opacity || 100;
-        state.brushTipDataUrl = last.tipDataUrl || null;
-        state.brushSpacing = last.spacing || 0.12;
-        syncBrushSliders();
-        renderBrushPalette();
-        setInteractionMode('sketch');
+      let targetTab = null;
+      let lastPreset = null;
+      results.forEach(p => {
+        let tipId = null;
+        if (p.tip) tipId = addTipToLibrary(tipToDataUrl(p.tip));
+        else if (p.tipDataUrl) tipId = addTipToLibrary(p.tipDataUrl);
+        const bp = {
+          id: uid(),
+          name: p.name,
+          size: p.size,
+          hardness: p.hardness,
+          softness: 100 - p.hardness,
+          opacity: p.opacity || 100,
+          flow: p.flow !== undefined ? p.flow : 100,
+          grain: p.grain || 0,
+          taper: p.dyn && p.dyn.noTaper ? 0 : (p.taper !== undefined ? p.taper : 65),
+          spacing: p.spacing || 0.1,
+          brushType: p.brushType || 'round',
+          tipId,
+          dyn: p.dyn || null,
+          eraser: !!p.eraser,
+          source: p.source || 'custom'
+        };
+        state.savedBrushes.push(bp);
+        lastPreset = bp;
+        if (!targetTab) targetTab = bp.source;
+      });
 
-        const statusEl = document.getElementById('brushImportStatus');
-        statusEl.textContent = `Imported ${importedCount} brush${importedCount > 1 ? 'es' : ''} into your Brush Palette.`;
+      if (!results.length) {
+        statusEl.textContent = 'No brushes could be read from that file.';
         statusEl.style.display = 'block';
-        setTimeout(() => { statusEl.style.display = 'none'; }, 4000);
+        setTimeout(() => { statusEl.style.display = 'none'; }, 5000);
+        return;
       }
+      if (targetTab) setBrushTab(targetTab);
+      persistPalettes();
+      if (lastPreset) applyBrushPreset(lastPreset);
+      let msg = `Imported ${results.length} brush${results.length > 1 ? 'es' : ''}.`;
+      if (missing.size) {
+        const names = [...missing].slice(0, 4).join(', ');
+        msg += ` ${missing.size} tip image${missing.size > 1 ? 's were' : ' was'} not inside the file (${names}${missing.size > 4 ? ', ...' : ''}). Those brushes use a stand-in texture. Import the matching .bundle, or drop the tip files together with the presets, for the exact look.`;
+      }
+      statusEl.textContent = msg;
+      statusEl.style.display = 'block';
+      setTimeout(() => { statusEl.style.display = 'none'; }, missing.size ? 12000 : 5000);
     }
 
     const DEFAULT_BRUSHES = [
@@ -2994,6 +3467,45 @@
       btn.onclick = () => setBrushTab(btn.dataset.btab);
     });
 
+    function describeBrushPreset(bp) {
+      const parts = [`${bp.name}`, `Size ${bp.size}px, hardness ${bp.hardness ?? 75}%, flow ${bp.flow ?? 85}%, opacity ${bp.opacity || 100}%, spacing ${Math.round((bp.spacing || 0.1) * 100)}%`];
+      const d = bp.dyn;
+      if (bp.tipId || bp.tipDataUrl) parts.push('Picture tip');
+      if (d) {
+        const extra = [];
+        if (d.pressureSize) extra.push('pressure size');
+        if (d.pressureOpacity) extra.push('pressure opacity');
+        if (d.tipAngle) extra.push(`angle ${Math.round(d.tipAngle)}°`);
+        if (d.tipRoundness && d.tipRoundness < 0.99) extra.push(`roundness ${Math.round(d.tipRoundness * 100)}%`);
+        if (d.followDirection) extra.push('follows stroke direction');
+        if (d.angleJitter) extra.push('random angle');
+        if (d.sizeJitter) extra.push('random size');
+        if (d.scatter) extra.push('scatter');
+        if (extra.length) parts.push(extra.join(', '));
+      }
+      return parts.join('\n');
+    }
+
+    function applyBrushPreset(bp) {
+      state.brushType = bp.brushType || (bp.hardness !== undefined && bp.hardness < 25 ? 'soft' : 'pencil');
+      state.brushSize = bp.size;
+      state.brushHardness = bp.hardness !== undefined ? bp.hardness : Math.max(0, 100 - (bp.softness || 0));
+      state.brushSoftness = 100 - state.brushHardness;
+      state.brushOpacity = bp.opacity || 100;
+      state.brushFlow = bp.flow !== undefined ? bp.flow : 85;
+      state.brushGrain = bp.grain !== undefined ? bp.grain : (state.brushType === 'pencil' ? 35 : 0);
+      state.brushTaper = bp.taper !== undefined ? bp.taper : 65;
+      state.brushTipDataUrl = bp.tipDataUrl || null;
+      state.brushTipId = bp.tipId || null;
+      state.brushDyn = bp.dyn ? { ...bp.dyn } : null;
+      state.brushSpacing = bp.spacing || 0.10;
+      const wantTool = bp.eraser ? 'eraser' : (state.tool === 'eraser' ? 'eraser' : 'brush');
+      if (typeof setStripTool === 'function' && (state.mode !== 'sketch' || !['pencil', 'eraser'].includes(state.tool) || bp.eraser)) setStripTool(wantTool);
+      syncBrushSliders();
+      renderBrushPalette();
+      setInteractionMode('sketch');
+    }
+
     function renderBrushPalette() {
       const container = document.getElementById('brushPresetList');
       if (!container) return;
@@ -3025,7 +3537,7 @@
         cell.type = 'button';
         const isCurrent = bp.size === state.brushSize && (bp.hardness ?? 75) === state.brushHardness && (bp.opacity || 100) === state.brushOpacity;
         cell.className = 'sbp-preset-cell' + (isCurrent ? ' active' : '');
-        cell.title = `${bp.name} — Size: ${bp.size}px, Hardness: ${bp.hardness ?? 75}%, Flow: ${bp.flow ?? 85}%, Opacity: ${bp.opacity || 100}%`;
+        cell.title = describeBrushPreset(bp);
 
         const del = document.createElement('span');
         del.className = 'sbp-del-x';
@@ -3042,13 +3554,26 @@
 
         const dotWrap = document.createElement('div');
         dotWrap.className = 'sbp-dot-wrap';
-        const dot = document.createElement('span');
-        dot.className = 'sbp-dot';
-        const px = Math.max(2, Math.min(18, Math.round((bp.size / 40) * 16) + 2));
-        dot.style.width = px + 'px';
-        dot.style.height = px + 'px';
-        dot.style.opacity = String(Math.max(0.25, (bp.opacity || 100) / 100));
-        dotWrap.appendChild(dot);
+        const tipUrl = (bp.tipId && state.tipLibrary[bp.tipId]) || bp.tipDataUrl || null;
+        if (tipUrl) {
+          const ti = document.createElement('img');
+          ti.src = tipUrl;
+          ti.alt = '';
+          ti.draggable = false;
+          ti.style.cssText = 'max-width:24px;max-height:20px;filter:invert(1);';
+          if (bp.dyn && bp.dyn.tipAngle) ti.style.transform = `rotate(${bp.dyn.tipAngle}deg)`;
+          dotWrap.appendChild(ti);
+        } else {
+          const dot = document.createElement('span');
+          dot.className = 'sbp-dot';
+          const px = Math.max(2, Math.min(18, Math.round((bp.size / 40) * 16) + 2));
+          dot.style.width = px + 'px';
+          dot.style.height = Math.max(2, Math.round(px * ((bp.dyn && bp.dyn.tipRoundness) || 1))) + 'px';
+          if (bp.dyn && bp.dyn.tipAngle) dot.style.transform = `rotate(${bp.dyn.tipAngle}deg)`;
+          if ((bp.hardness ?? 75) < 40) dot.style.boxShadow = '0 0 6px 2px rgba(255,255,255,0.55)';
+          dot.style.opacity = String(Math.max(0.25, (bp.opacity || 100) / 100));
+          dotWrap.appendChild(dot);
+        }
         cell.appendChild(dotWrap);
 
         const lbl = document.createElement('span');
@@ -3057,21 +3582,7 @@
         lbl.textContent = numericMatch ? numericMatch[1] : String(bp.name || bp.size);
         cell.appendChild(lbl);
 
-        cell.onclick = () => {
-          state.brushType = bp.brushType || (bp.hardness !== undefined && bp.hardness < 25 ? 'soft' : 'pencil');
-          state.brushSize = bp.size;
-          state.brushHardness = bp.hardness !== undefined ? bp.hardness : Math.max(0, 100 - (bp.softness || 0));
-          state.brushSoftness = 100 - state.brushHardness;
-          state.brushOpacity = bp.opacity || 100;
-          state.brushFlow = bp.flow !== undefined ? bp.flow : 85;
-          state.brushGrain = bp.grain !== undefined ? bp.grain : (state.brushType === 'pencil' ? 35 : 0);
-          state.brushTaper = bp.taper !== undefined ? bp.taper : 65;
-          state.brushTipDataUrl = bp.tipDataUrl || null;
-          state.brushSpacing = bp.spacing || 0.10;
-          syncBrushSliders();
-          renderBrushPalette();
-          setInteractionMode('sketch');
-        };
+        cell.onclick = () => applyBrushPreset(bp);
         container.appendChild(cell);
       });
     }
@@ -3570,7 +4081,7 @@
       return { canvas: strokeTempCanvas, ctx: strokeTempCtx };
     }
 
-    function computePointWidths(points, baseSize, taperAmt, brushType) {
+    function computePointWidths(points, baseSize, taperAmt, brushType, dyn) {
       const n = points.length;
       if (n === 0) return [];
       if (points.every(p => typeof p.w === 'number')) return points.map(p => Math.max(0.8, p.w));
@@ -3603,6 +4114,17 @@
         }
         return cnt ? sum / cnt : null;
       });
+
+      if (dyn) {
+        return points.map((pt, i) => {
+          let f = 1;
+          if (dyn.pressureSize && smPress[i] !== null) {
+            const mn = typeof dyn.minSize === 'number' ? dyn.minSize : 0;
+            f = mn + (1 - mn) * Math.pow(smPress[i], 0.9);
+          }
+          return Math.max(0.8, baseSize * f);
+        });
+      }
 
       return points.map((pt, i) => {
         const hasRealPressure = smPress[i] !== null;
@@ -3735,25 +4257,36 @@
 
       if (!st.points || st.points.length === 0) return;
 
+      const dyn = st.dyn || null;
+      const tipUrl = (st.tipId && state.tipLibrary && state.tipLibrary[st.tipId]) || st.tipDataUrl || null;
+      const tipEntry = tipUrl ? getTipCanvas(tipUrl, strokeColor, st.tool) : null;
+      const tipReady = !!(tipEntry && tipEntry.ready && tipEntry.tinted);
+      const useDyn = !!(dyn || tipUrl);
+
       // For soft/airbrush strokes, use a tighter spacing so the feather blends seamlessly like an airbrush
       const isSoftAirbrush = brushType === 'soft' || hardness <= 20;
-      const spacingRatio = isSoftAirbrush
-        ? Math.min(0.06, Math.max(0.025, (st.spacing || 0.08) * 0.5))
-        : Math.max(0.03, Math.min(0.12, st.spacing || 0.09));
+      const spacingRatio = useDyn
+        ? (isSoftAirbrush && !tipUrl ? Math.min(0.06, Math.max(0.02, st.spacing || 0.05)) : Math.max(0.01, Math.min(10, st.spacing || 0.1)))
+        : (isSoftAirbrush
+          ? Math.min(0.06, Math.max(0.025, (st.spacing || 0.08) * 0.5))
+          : Math.max(0.03, Math.min(0.12, st.spacing || 0.09)));
       const effType = st.tool === 'eraser' ? 'round' : brushType;
       const effGrain = st.tool === 'eraser' ? 0 : (isSoftAirbrush ? Math.min(20, grain) : grain);
-      const featherScale = isSoftAirbrush ? 1.45 : (1.0 + ((100 - hardness) / 100) * 0.25);
-      const stampAlpha = isSoftAirbrush
+      const featherScale = tipUrl ? 1 : (isSoftAirbrush ? 1.45 : (1.0 + ((100 - hardness) / 100) * 0.25));
+      const stampAlpha = tipUrl
+        ? Math.max(0.03, Math.min(1, flow))
+        : isSoftAirbrush
         ? Math.max(0.03, Math.min(0.45, flow * 0.18))
         : Math.max(0.05, Math.min(1.0, flow * (brushType === 'marker' ? 0.42 : 0.85)));
 
       const isLive = (typeof activeStroke !== 'undefined') && st === activeStroke;
-      const sig = isLive ? null : strokeSignature(st);
+      const sig = isLive ? null : strokeSignature(st) + (tipUrl ? (tipReady ? '|T' : '|P') : '');
       let raster = isLive ? null : strokeRasterCache.get(st);
 
       if (!raster || raster.sig !== sig) {
-        const baseWidths = computePointWidths(st.points, st.size, taper, brushType);
-        const path = splineStrokePath(st.points, baseWidths);
+        const baseWidths = computePointWidths(st.points, st.size, dyn && dyn.noTaper ? 0 : taper, brushType, dyn);
+        const pressArr = st.points.map(p => (typeof p.pressure === 'number' && p.pressure > 0 && p.pressure !== 0.5 ? p.pressure : 1));
+        const path = splineStrokePath(st.points, baseWidths, pressArr);
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity, maxW = 0;
         path.pts.forEach((p, i) => {
           if (p.x < minX) minX = p.x;
@@ -3762,7 +4295,7 @@
           if (p.y > maxY) maxY = p.y;
           if (path.w[i] > maxW) maxW = path.w[i];
         });
-        const pad = Math.ceil((maxW * featherScale) / 2 + 3);
+        const pad = Math.ceil((maxW * featherScale) / 2 + maxW * ((dyn && dyn.scatter) || 0) * 1.1 + 3);
         const left = Math.floor(minX - pad);
         const top = Math.floor(minY - pad);
         const bw = Math.max(1, Math.ceil(maxX + pad) - left);
@@ -3778,7 +4311,7 @@
           buf.height = bh;
         }
         const bctx = buf.getContext('2d');
-        const stampImg = getProceduralBrushStamp(effType, strokeColor, hardness, effGrain);
+        const stampImg = tipReady ? tipEntry.tinted : getProceduralBrushStamp(effType, strokeColor, hardness, effGrain);
         bctx.save();
         bctx.translate(-left, -top);
         bctx.globalAlpha = stampAlpha;
@@ -3804,9 +4337,48 @@
         }
       };
 
+        // Imported brushes: picture tips, angle, roundness, follow direction, jitter, scatter, pressure opacity
+        const dynStamp = (x, y, sz, segAngle, seedIdx, pr) => {
+          const d = dyn || {};
+          const count = d.count > 1 ? d.count : 1;
+          for (let c = 0; c < count; c++) {
+            const j = k => hashNoise2D(seedIdx * 1.913 + c * 13.7, k * 7.31);
+            const s = sz * (1 - (d.sizeJitter || 0) * j(1));
+            let ang = ((d.tipAngle || 0) * Math.PI) / 180 + (d.followDirection ? segAngle : 0);
+            if (d.angleJitter) ang += ((d.angleJitter * Math.PI) / 180) * (j(2) - 0.5) * 2;
+            let px = x, py = y;
+            const sc = d.scatter || 0;
+            if (sc > 0) {
+              const off = (j(3) * 2 - 1) * sc * sz;
+              if (d.scatterBothAxes) { px += (j(4) * 2 - 1) * sc * sz; py += off; }
+              else { px += -Math.sin(segAngle) * off; py += Math.cos(segAngle) * off; }
+            }
+            let a = stampAlpha;
+            if (d.pressureOpacity) a *= Math.max(0.05, pr);
+            if (d.opacityJitter) a *= 1 - d.opacityJitter * j(5);
+            let w, h;
+            if (tipReady) {
+              const k = s / Math.max(stampImg.width, stampImg.height);
+              w = stampImg.width * k;
+              h = stampImg.height * k;
+            } else {
+              w = h = s * featherScale;
+            }
+            h *= d.tipRoundness || 1;
+            bctx.save();
+            bctx.globalAlpha = a;
+            bctx.translate(px, py);
+            if (ang) bctx.rotate(ang);
+            if (d.flipX || d.flipY) bctx.scale(d.flipX ? -1 : 1, d.flipY ? -1 : 1);
+            bctx.drawImage(stampImg, -w / 2, -h / 2, w, h);
+            bctx.restore();
+          }
+        };
+        const stampFn = useDyn ? dynStamp : drawStampAt;
         const P = path.pts;
         const W = path.w;
-        drawStampAt(P[0].x, P[0].y, W[0], 0, 1);
+        const PR = path.pr;
+        stampFn(P[0].x, P[0].y, W[0], 0, 1, PR[0]);
         let carry = 0;
         let stampCounter = 2;
         for (let i = 1; i < P.length; i++) {
@@ -3821,7 +4393,7 @@
           while (dist <= segLen) {
             const t = dist / segLen;
             const sw = w0 + (w1 - w0) * t;
-            drawStampAt(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t, sw, segAngle, stampCounter++);
+            stampFn(p0.x + (p1.x - p0.x) * t, p0.y + (p1.y - p0.y) * t, sw, segAngle, stampCounter++, PR[i - 1] + (PR[i] - PR[i - 1]) * t);
             dist += Math.max(0.5, sw * spacingRatio);
           }
           carry = segLen - (dist - Math.max(0.5, w1 * spacingRatio));
@@ -3867,14 +4439,16 @@
         if (typeof p[i].w === 'number') sw += p[i].w;
       }
       return [p.length, sx.toFixed(2), sy.toFixed(2), sw.toFixed(2), st.size, st.color, st.tool, st.flow, st.hardness,
-        st.grain, st.taper, st.brushType, st.spacing, st.softness].join('|');
+        st.grain, st.taper, st.brushType, st.spacing, st.softness, st.tipId || '', st.dyn ? JSON.stringify(st.dyn) : ''].join('|');
     }
 
-    function splineStrokePath(points, widths) {
+    function splineStrokePath(points, widths, press) {
       const n = points.length;
-      if (n < 3) return { pts: points.map(p => ({ x: p.x, y: p.y })), w: widths.slice() };
+      const pr = press || points.map(() => 1);
+      if (n < 3) return { pts: points.map(p => ({ x: p.x, y: p.y })), w: widths.slice(), pr: pr.slice() };
       const outP = [];
       const outW = [];
+      const outR = [];
       for (let i = 0; i < n - 1; i++) {
         const p0 = points[Math.max(0, i - 1)];
         const p1 = points[i];
@@ -3888,11 +4462,13 @@
             y: 0.5 * (2 * p1.y + (-p0.y + p2.y) * t + (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 + (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3)
           });
           outW.push(widths[i] + (widths[i + 1] - widths[i]) * t);
+          outR.push(pr[i] + (pr[i + 1] - pr[i]) * t);
         }
       }
       outP.push({ x: points[n - 1].x, y: points[n - 1].y });
       outW.push(widths[n - 1]);
-      return { pts: outP, w: outW };
+      outR.push(pr[n - 1]);
+      return { pts: outP, w: outW, pr: outR };
     }
 
     function addStrokeSample(stroke, x, y, pressure, t) {
@@ -5243,6 +5819,8 @@
           grain: state.brushGrain,
           taper: state.brushTaper,
           tipDataUrl: state.brushTipDataUrl,
+          tipId: state.brushTipId || null,
+          dyn: state.brushDyn ? { ...state.brushDyn } : null,
           stampImageDataUrl: state.stampImageDataUrl,
           spacing: state.brushSpacing,
           points: [{ x: pos.x, y: pos.y, pressure: initPressure1 }],
@@ -5296,6 +5874,8 @@
             grain: state.brushGrain,
             taper: state.brushTaper,
             tipDataUrl: state.brushTipDataUrl,
+          tipId: state.brushTipId || null,
+          dyn: state.brushDyn ? { ...state.brushDyn } : null,
             spacing: state.brushSpacing,
             points: [{ x: pos.x, y: pos.y, pressure: initPressure2 }],
             x1: pos.x,
@@ -6024,7 +6604,8 @@
         balloons: state.balloons,
         layers: state.layers,
         marginStrokes: state.marginStrokes,
-        stampLibrary: state.stampLibrary
+        stampLibrary: state.stampLibrary,
+        tipLibrary: state.tipLibrary
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -6316,6 +6897,8 @@
         grain: state.brushGrain,
         taper: state.brushTaper,
         tipDataUrl: state.brushTipDataUrl,
+          tipId: state.brushTipId || null,
+          dyn: state.brushDyn ? { ...state.brushDyn } : null,
         spacing: state.brushSpacing,
         source: state.brushTab || 'sbp'
       });
@@ -6528,6 +7111,7 @@
       reader.onload = ev => {
         const data = JSON.parse(ev.target.result);
         if (Array.isArray(data.stampLibrary)) mergeStampLibrary(data.stampLibrary);
+        if (data.tipLibrary && typeof data.tipLibrary === 'object') { Object.assign(state.tipLibrary, data.tipLibrary); persistTipLibrary(); }
         if (data.page) state.page = data.page;
         if (typeof data.lockPanelsToMargin === 'boolean') state.lockPanelsToMargin = data.lockPanelsToMargin;
         if (typeof data.allowDrawInMargin === 'boolean') state.allowDrawInMargin = data.allowDrawInMargin;
@@ -7810,7 +8394,7 @@
         }
         const needW = !src.points.every(p => typeof p.w === 'number');
         const brushType = src.brushType || (src.softness > 40 ? 'soft' : 'pencil');
-        const widths = needW ? computePointWidths(src.points, src.size, src.taper !== undefined ? src.taper : 65, brushType) : null;
+        const widths = needW ? computePointWidths(src.points, src.size, src.taper !== undefined ? src.taper : 65, brushType, src.dyn) : null;
         const pts = densifyPoints(src.points.map((p, i) => ({ ...p, w: widths ? widths[i] : p.w })), 2);
         const flags = pts.map(p => pointInPolygon(p.x, p.y, poly));
         if (flags.every(f => f)) {

@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.39 (2026-11-30)
+- Photoshop ABR v6+ reader: preset descriptors (diameter, hardness, angle, roundness, spacing, scatter, jitter, pressure) linked to sampled tips
+- Krita KPP reader: compressed preset data, auto-brush shape, pressure curves, rotation, scatter; tips from bundles, embedded resources or dropped files
+- Brush engine draws picture tips with angle, roundness, follow-direction, jitter, scatter and pressure opacity
+- Tip library stores each tip once; saved with projects
+- Brush thumbnails show tip shapes; size up to 300 px
+
 ## v2.38 (2026-11-29)
 - Panels tool: 8 resize handles, drag on empty space to draw a new panel
 - Panel buttons (+ Panel, Split, Delete, layouts) on the tool options bar
