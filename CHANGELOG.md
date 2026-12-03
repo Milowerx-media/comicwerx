@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.40 (2026-12-03)
+- Opening the Panels palette switches to panel editing
+- Resize squares on every panel; any panel can be resized directly
+- + New Panel fills the largest empty space, or splits the largest panel when the page is full
+- Split, Delete and layouts moved into the Panels palette
+
 ## v2.39 (2026-11-30)
 - Photoshop ABR v6+ reader: preset descriptors (diameter, hardness, angle, roundness, spacing, scatter, jitter, pressure) linked to sampled tips
 - Krita KPP reader: compressed preset data, auto-brush shape, pressure curves, rotation, scatter; tips from bundles, embedded resources or dropped files

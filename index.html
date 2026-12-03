@@ -1111,7 +1111,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.39</span>
+        Comicwerx <span>v2.40</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1253,24 +1253,6 @@
     <span class="opt-group" data-for="stamp">
       <button type="button" id="srNewStamp" class="primary" title="Draw a loop around any art to turn it into a stamp">+ New Stamp</button>
     </span>
-    <span class="opt-group" data-for="panels">
-      <button type="button" id="btnAddInset" title="Add a new panel">+ Panel</button>
-      <button type="button" id="btnSplitV" title="Split the selected panel into left and right">Split Left | Right</button>
-      <button type="button" id="btnSplitH" title="Split the selected panel into top and bottom">Split Top / Bottom</button>
-      <button type="button" id="btnDeletePanel" class="danger" title="Delete the selected panel">Delete Panel</button>
-      <span class="tb-divider"></span>
-      <select id="gridPreset" title="Preset page layouts">
-        <option value="1">1 Panel (Splash)</option>
-        <option value="2v">2 Panels (Side by side)</option>
-        <option value="2h">2 Panels (Stacked)</option>
-        <option value="3">3 Panels (Stacked)</option>
-        <option value="4" selected>4 Panels (2×2)</option>
-        <option value="5">5 Panels (Classic)</option>
-        <option value="6">6 Panels (2×3)</option>
-        <option value="9">9 Panels (3×3)</option>
-      </select>
-      <button type="button" id="btnApplyGrid" title="Replace this page's panels with the chosen layout">Apply Layout</button>
-    </span>
     <span class="opt-group" data-for="text">
       <select id="optBalloonType">
         <option value="speech">Speech</option>
@@ -1291,7 +1273,7 @@
     <button type="button" class="shelf-btn" data-shelf="presets" title="Brush Presets">Presets</button>
     <button type="button" class="shelf-btn" data-shelf="color" title="Colour &amp; Swatches">Colour</button>
     <button type="button" class="shelf-btn" data-shelf="layers" title="Layers">Layers</button>
-    <button type="button" class="shelf-btn" data-shelf="panels" title="Panel Settings (margins)">Panel Settings</button>
+    <button type="button" class="shelf-btn" data-shelf="panels" title="Panels: add, move, resize">Panels</button>
     <button type="button" class="shelf-btn" data-shelf="stamps" title="Stamps">Stamps</button>
     <button type="button" class="shelf-btn" data-shelf="balloons" title="Word Balloons">Balloons</button>
   </div>
@@ -1409,8 +1391,31 @@
       </div>
 
       <div data-palette="panels">
-        <div class="section-title">Panel Settings</div>
+        <div class="section-title">Panels</div>
         <div class="control-group">
+          <div class="hint">Every panel shows white squares. <strong>Drag a square</strong> to resize, <strong>drag inside a panel</strong> to move it, or <strong>drag on empty page space</strong> to draw a new panel.</div>
+          <button type="button" id="btnAddInset" class="primary" style="width:100%;" title="Add a new panel in empty space, or split the largest panel if the page is full">+ New Panel</button>
+          <div class="row">
+            <button type="button" id="btnSplitV" title="Split the selected panel into left and right">Split Left | Right</button>
+            <button type="button" id="btnSplitH" title="Split the selected panel into top and bottom">Split Top / Bottom</button>
+          </div>
+          <button type="button" id="btnDeletePanel" class="danger" style="width:100%;" title="Delete the selected panel">Delete Selected Panel</button>
+          <div class="row" style="align-items:flex-end;">
+            <div>
+              <label>Page layout</label>
+              <select id="gridPreset" title="Preset page layouts" style="width:100%;">
+                <option value="1">1 Panel (Splash)</option>
+                <option value="2v">2 Panels (Side by side)</option>
+                <option value="2h">2 Panels (Stacked)</option>
+                <option value="3">3 Panels (Stacked)</option>
+                <option value="4" selected>4 Panels (2×2)</option>
+                <option value="5">5 Panels (Classic)</option>
+                <option value="6">6 Panels (2×3)</option>
+                <option value="9">9 Panels (3×3)</option>
+              </select>
+            </div>
+            <button type="button" id="btnApplyGrid" style="flex:0 0 auto;" title="Replace this page's panels with the chosen layout">Apply</button>
+          </div>
           <div class="margin-toggle-row">
             <label title="Keep panel frames inside the safe margin boundary when moving or resizing">
               <input type="checkbox" id="chkLockPanelsToMargin" checked />
@@ -5057,10 +5062,10 @@
           ctx.textBaseline = 'middle';
           ctx.fillText(String(idx + 1), p.x + 12, p.y + 9);
 
-          if (isSel && state.mode === 'select') {
-            const hs = Math.max(5, 6 / state.zoom);
+          if (state.mode === 'select') {
+            const hs = Math.max(5, (isSel ? 7 : 6) / state.zoom);
             Object.values(getBoxHandles(p)).forEach(h => {
-              ctx.fillStyle = '#ffffff';
+              ctx.fillStyle = isSel ? '#3b82f6' : '#ffffff';
               ctx.fillRect(h.x - hs, h.y - hs, hs * 2, hs * 2);
               ctx.lineWidth = Math.max(1.5, 1.5 / state.zoom);
               ctx.strokeStyle = '#3b82f6';
@@ -5678,9 +5683,15 @@
       }
 
       // 4. Panel resize handle
-      if (selP && state.mode === 'select') {
-        const ph = hitTestBoxHandle(selP, pos, Math.max(hitPad, 10 / state.zoom));
+      const handlePanels = state.mode === 'select'
+        ? [selP, ...[...state.panels].reverse().filter(p => p !== selP)].filter(Boolean)
+        : [];
+      for (const hp of handlePanels) {
+        const ph = hitTestBoxHandle(hp, pos, Math.max(hitPad, 10 / state.zoom));
         if (ph) {
+          const selP = hp;
+          state.selectedPanelId = hp.id;
+          syncUI();
           pushHistory();
           const bmp = (selP.bitmapDataUrl || panelBitmapCanvases.has(selP.id)) ? getPanelBitmapCanvas(selP) : null;
           let snap = null;
@@ -6488,32 +6499,70 @@
       render();
     }
 
-    function addInsetPanel() {
-      pushHistory();
+    // Largest empty rectangle on the page (keeping the gutter from other panels)
+    function findFreePanelSlot() {
       const m = getMetrics();
-      const iw = Math.round(m.trimW * 0.3);
-      const ih = Math.round(m.trimH * 0.22);
-      let ix = Math.round(m.fullW * 0.35);
-      let iy = Math.round(m.fullH * 0.35);
-      if (state.lockPanelsToMargin) {
-        const minX = m.bleedPx + m.marginPx;
-        const minY = m.bleedPx + m.marginPx;
-        const maxX = m.bleedPx + m.trimW - m.marginPx - iw;
-        const maxY = m.bleedPx + m.trimH - m.marginPx - ih;
-        ix = Math.max(minX, Math.min(Math.max(minX, maxX), ix));
-        iy = Math.max(minY, Math.min(Math.max(minY, maxY), iy));
+      const cell = 8;
+      const x0 = m.bleedPx + m.marginPx, y0 = m.bleedPx + m.marginPx;
+      const x1 = m.bleedPx + m.trimW - m.marginPx, y1 = m.bleedPx + m.trimH - m.marginPx;
+      const cols = Math.max(1, Math.floor((x1 - x0) / cell));
+      const rows = Math.max(1, Math.floor((y1 - y0) / cell));
+      const g = m.gutterPx;
+      const heights = new Array(cols).fill(0);
+      let best = null;
+      for (let r = 0; r < rows; r++) {
+        const cy = y0 + r * cell;
+        for (let c = 0; c < cols; c++) {
+          const cx = x0 + c * cell;
+          const blocked = state.panels.some(p => cx + cell > p.x - g && cx < p.x + p.w + g && cy + cell > p.y - g && cy < p.y + p.h + g);
+          heights[c] = blocked ? 0 : heights[c] + 1;
+        }
+        const stack = [];
+        for (let c = 0; c <= cols; c++) {
+          const h = c < cols ? heights[c] : 0;
+          let start = c;
+          while (stack.length && stack[stack.length - 1].h >= h) {
+            const top = stack.pop();
+            const area = top.h * (c - top.start);
+            if (top.h > 0 && (!best || area > best.area)) best = { area, c0: top.start, c1: c, rh: top.h, r };
+            start = top.start;
+          }
+          stack.push({ h, start });
+        }
       }
-      const inset = {
-        id: uid(),
-        x: ix,
-        y: iy,
-        w: iw,
-        h: ih,
-        notes: 'Inset panel',
-        strokes: []
-      };
-      state.panels.push(inset);
-      state.selectedPanelId = inset.id;
+      if (!best) return null;
+      const w = (best.c1 - best.c0) * cell, h = best.rh * cell;
+      if (w < 60 || h < 60) return null;
+      const raw = { x: Math.round(x0 + best.c0 * cell), y: Math.round(y0 + (best.r - best.rh + 1) * cell), w: Math.round(w), h: Math.round(h) };
+      return typeof snapPanelBox === 'function' ? snapPanelBox(raw, null, 'nwse') : raw;
+    }
+
+    function addInsetPanel() {
+      const box = findFreePanelSlot();
+      if (!box) {
+        // Page is full: split the selected (or largest) panel along its longer side so the new panel keeps a clean gutter
+        const target = [...state.panels].sort((a, b) => b.w * b.h - a.w * a.h)[0];
+        if (!target) return;
+        state.selectedPanelId = target.id;
+        const before = state.panels.length;
+        splitSelectedPanel(target.w >= target.h ? 'v' : 'h');
+        if (state.panels.length > before) {
+          const idx = state.panels.findIndex(p => p.id === target.id);
+          state.selectedPanelId = state.panels[idx + 1].id;
+        }
+        if (state.mode !== 'select' && typeof setStripTool === 'function') setStripTool('panels');
+        saveCurrentPageToTimeline();
+        syncUI();
+        render();
+        if (typeof showCanvasToast === 'function') showCanvasToast('The page was full, so the largest panel was split in two. Drag the squares to resize.', 3500);
+        return;
+      }
+      pushHistory();
+      const np = { id: uid(), x: box.x, y: box.y, w: box.w, h: box.h, notes: '', strokes: [] };
+      state.panels.push(np);
+      state.selectedPanelId = np.id;
+      if (state.mode !== 'select' && typeof setStripTool === 'function') setStripTool('panels');
+      saveCurrentPageToTimeline();
       syncUI();
       render();
     }
@@ -8220,6 +8269,7 @@
         state.tool = d.tool;
         setInteractionMode('sketch');
       }
+      if (id === 'panels' && !isPaletteVisible('panels')) togglePalette('panels', true);
       if (id === 'stamp') {
         togglePalette('stamps', true);
         if (!state.stampLibrary.length) showCanvasToast('Press "+ New Stamp" on the bar above, then draw a loop around your art.', 3800);
@@ -9609,7 +9659,7 @@
     const PALETTES = [
       { key: 'mode', label: 'Selection Actions', side: 'left' },
       { key: 'brush', label: 'Brush Settings', side: 'left' },
-      { key: 'panels', label: 'Panel Settings', side: 'left' },
+      { key: 'panels', label: 'Panels (add, move, resize)', side: 'left' },
       { key: 'notes', label: 'Panel Notes', side: 'left' },
       { key: 'layers', label: 'Layers', side: 'right' },
       { key: 'presets', label: 'Brush Presets', side: 'right' },
@@ -9688,6 +9738,9 @@
 
     function togglePalette(key, force) {
       const willOpen = typeof force === 'boolean' ? force : !isPaletteVisible(key);
+      if (key === 'panels' && willOpen && state.mode !== 'select' && typeof setStripTool === 'function') {
+        setTimeout(() => setStripTool('panels'), 0);
+      }
       const side = paletteSide(key);
       if (willOpen) openPalettes.add(key);
       else openPalettes.delete(key);

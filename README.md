@@ -4,7 +4,16 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.39
+## What's new in v2.40
+
+- **Panel editing is one click away.** Open **Window > Panels** (or the **Panels** shelf button, or the Panels tool on the left strip) and every panel gets resize squares on its corners and edges.
+  - **Resize:** drag any white square. The selected panel's squares are blue.
+  - **Move:** drag inside a panel.
+  - **Add:** drag on empty page space to draw a panel.
+- **+ New Panel button** in the Panels palette. It puts the new panel in the largest empty space on the page. If the page is full, it splits the largest panel in two with a proper gutter, so you can keep pressing it for more panels.
+- Split, Delete and page layouts now live in the Panels palette.
+
+## Also new in v2.39
 
 - **Imported brushes now look like the originals.** Before, every imported brush came out as a plain round line.
   - **Photoshop (.abr):** reads each preset's real diameter, hardness, angle, roundness, spacing, scatter, size and angle jitter, and pen pressure for size and opacity. Picture-tip brushes use their actual tip image.
@@ -97,7 +106,7 @@ Press **Esc** to cancel while drawing a loop. Double-click a stamp to rename it.
 - **[** and **]** change brush size. **1** and **2** zoom.
 
 ### Panels and balloons
-- The **Panels** tool moves, resizes, adds, splits and deletes panels. Margin options are in the Panel Settings palette.
+- Open **Window > Panels** to move, resize, add, split and delete panels. Every panel shows resize squares while it is open.
 - Right-click a panel, a balloon or selected art for quick actions.
 
 ### Saving
