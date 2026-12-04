@@ -1355,7 +1355,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.42</span>
+        Comicwerx <span>v2.43</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1898,40 +1898,6 @@
           </div>
         </div>
       </div>
-      <div data-palette="ebook">
-        <div class="section-title">
-          <span>Dynamic PDF eBook &amp; 16-Pt Lattice</span>
-          <div style="display:flex;gap:3px;">
-            <button type="button" id="btnLoadEbookPdf" style="padding:2px 6px;font-size:10px;">Load PDF</button>
-            <button type="button" id="btnToggleEbookReader" style="padding:2px 6px;font-size:10px;">Reader</button>
-          </div>
-        </div>
-        <input type="file" id="fileLoadEbookPdf" accept="application/pdf,.pdf" style="display:none" />
-        <div class="control-group" id="ebookLatticeCard">
-          <div class="row">
-            <button type="button" id="btnEbookPrevPage" style="font-size:11px;padding:3px 6px;">◀ Prev</button>
-            <span id="ebookPageIndicator" style="font-size:11px;font-weight:700;text-align:center;flex:1.4;">Page 1 / 1</span>
-            <button type="button" id="btnEbookNextPage" style="font-size:11px;padding:3px 6px;">Next ▶</button>
-          </div>
-          <div class="row">
-            <div>
-              <label>Font Size: <span id="ebookFontVal">16</span>px</label>
-              <input type="range" id="ebookFontSize" min="11" max="28" value="16" />
-            </div>
-            <div>
-              <label>Line Height: <span id="ebookLineVal">1.55</span></label>
-              <input type="range" id="ebookLineHeight" min="115" max="210" value="155" />
-            </div>
-          </div>
-          <div class="row">
-            <button type="button" id="btnToggle16PtLattice" style="font-size:11px;padding:3px 6px;">16-Pt Lattice</button>
-            <button type="button" id="btnReset16PtLattice" style="font-size:11px;padding:3px 6px;">Reset 16-Pt</button>
-          </div>
-          <div class="hint" id="ebookStatusHint">
-            Load a PDF to flow text like an eBook. Resizing auto-repaginates pages; drag any of the 16 lattice points (4×4) to warp.
-          </div>
-        </div>
-      </div>
     </aside>
   </div>
 
@@ -2019,6 +1985,105 @@
         <button class="primary" id="btnApplyPageSetup">Apply Dimensions</button>
       </div>
     </div>
+  </div>
+
+  <!-- FLOATING PDF READER (v2.43) -->
+  <style>
+    #pdfWin {
+      position: fixed; z-index: 900; display: none; flex-direction: column;
+      top: 52px; right: 12px; width: 380px; height: 70vh;
+      min-width: 240px; min-height: 220px;
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.55); overflow: hidden; user-select: none;
+    }
+    #pdfWin.open { display: flex; }
+    #pdfWin.docked { border-radius: 8px; box-shadow: 0 6px 22px rgba(0,0,0,0.45); }
+    #pdfWin.docked #pdfResize { cursor: ew-resize; height: 100%; width: 8px; background: transparent; }
+    #pdfWin.docked #pdfResizeR { display: none; }
+    #pdfWin.docked #pdfDockBtn { color: var(--accent); border-color: var(--accent); }
+    #pdfWin .pdf-head {
+      display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+      background: var(--bg-card); border-bottom: 1px solid var(--border);
+      cursor: grab; touch-action: none; font-size: 12px; font-weight: 700;
+    }
+    #pdfWin .pdf-head:active { cursor: grabbing; }
+    #pdfWin .pdf-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text-main); }
+    #pdfWin button {
+      background: var(--bg-hover); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 5px; font-size: 11px; padding: 3px 7px; cursor: pointer; line-height: 1.2;
+    }
+    #pdfWin button:hover { border-color: var(--accent); }
+    #pdfWin button:disabled { opacity: 0.4; cursor: default; }
+    #pdfWin .pdf-bar {
+      display: flex; align-items: center; gap: 4px; padding: 5px 8px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border); font-size: 11px; color: var(--text-muted);
+    }
+    #pdfWin .pdf-bar .grow { flex: 1; }
+    #pdfWin #pdfPageInput {
+      width: 38px; background: var(--bg-app); color: var(--text-main); border: 1px solid var(--border);
+      border-radius: 4px; font-size: 11px; padding: 2px 3px; text-align: center;
+    }
+    #pdfScroll {
+      flex: 1; overflow: auto; background: #3a3f4b; padding: 10px;
+      -webkit-overflow-scrolling: touch; overscroll-behavior: contain; user-select: text;
+    }
+    #pdfScroll .pdf-page {
+      position: relative; margin: 0 auto 10px; background: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+    }
+    #pdfScroll .pdf-page canvas { display: block; width: 100%; height: 100%; }
+    #pdfScroll .pdf-page .pdf-num {
+      position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #777;
+      background: rgba(255,255,255,0.8); padding: 0 4px; border-radius: 3px;
+    }
+    #pdfScroll .pdf-text {
+      background: #fff; color: #222; padding: 18px; border-radius: 4px;
+      font: 14px/1.55 Georgia, serif; white-space: pre-wrap; word-wrap: break-word;
+    }
+    #pdfEmpty {
+      height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; color: #cfd5df; font-size: 12px; text-align: center; padding: 20px;
+      border: 2px dashed rgba(255,255,255,0.25); border-radius: 8px;
+    }
+    #pdfWin.dragover #pdfScroll { outline: 3px dashed var(--accent); outline-offset: -6px; }
+    #pdfResize {
+      position: absolute; left: 0; bottom: 0; width: 18px; height: 18px; cursor: nesw-resize;
+      touch-action: none; background: linear-gradient(225deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%);
+    }
+    #pdfResizeR {
+      position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize;
+      touch-action: none; background: linear-gradient(135deg, transparent 50%, var(--text-muted) 50%, var(--text-muted) 58%, transparent 58%, transparent 70%, var(--text-muted) 70%, var(--text-muted) 78%, transparent 78%);
+    }
+  </style>
+  <div id="pdfWin" aria-label="PDF Reader">
+    <div class="pdf-head" id="pdfHead">
+      <span class="pdf-title" id="pdfTitle">PDF Reader</span>
+      <button type="button" id="pdfOpenBtn" title="Open a PDF file">Open PDF</button>
+      <button type="button" id="pdfDockBtn" title="Dock beside the page / float freely">⇥</button>
+      <button type="button" id="pdfCloseBtn" title="Close the reader">✕</button>
+    </div>
+    <div class="pdf-bar">
+      <button type="button" id="pdfPrev" title="Previous page">◀</button>
+      <input id="pdfPageInput" type="text" inputmode="numeric" value="0" title="Go to page" />
+      <span id="pdfPageCount">/ 0</span>
+      <button type="button" id="pdfNext" title="Next page">▶</button>
+      <span class="grow"></span>
+      <button type="button" id="pdfZoomOut" title="Zoom out">−</button>
+      <span id="pdfZoomVal" style="min-width:38px;text-align:center;">Fit</span>
+      <button type="button" id="pdfZoomIn" title="Zoom in">+</button>
+      <button type="button" id="pdfFit" title="Fit page width to the window">Fit</button>
+    </div>
+    <div id="pdfScroll">
+      <div id="pdfEmpty">
+        <div style="font-size:30px;">📄</div>
+        <div>Open a PDF (a script, reference sheet or comic) to read it here while you draw.</div>
+        <button type="button" id="pdfEmptyOpen">Open PDF</button>
+        <div style="opacity:0.7;">You can also drop a PDF file onto this window.</div>
+      </div>
+    </div>
+    <div id="pdfResize" title="Drag to resize"></div>
+    <div id="pdfResizeR" title="Drag to resize"></div>
+    <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display:none" />
   </div>
 
   <script src="sketchwerx-brush-engine.js"></script>
@@ -5410,7 +5475,7 @@
         drawBalloon(b, b.id === state.selectedBalloonId, forExport);
       });
 
-      if (!forExport && typeof drawEbookReaderLayer === 'function') {
+      if (false && !forExport && typeof drawEbookReaderLayer === 'function') {
         drawEbookReaderLayer();
       }
 
@@ -10127,7 +10192,7 @@
     // 3. Drag a palette onto another to dock as tabs; drag a tab out or press ↗ to undock  4. Page centred between them
     var studio = null;
     const STUDIO_STORE_KEY = 'comicwerx_studio_layout_v1';
-    const STUDIO_ORDER = ['layers', 'brush', 'color', 'presets', 'stamps', 'balloons', 'panels', 'notes', 'mode', 'ebook'];
+    const STUDIO_ORDER = ['layers', 'brush', 'color', 'presets', 'stamps', 'balloons', 'panels', 'notes', 'mode'];
     const STUDIO_LABELS = {
       layers: 'Layers', brush: 'Tool Properties', color: 'Color Editor', presets: 'Brushes', stamps: 'Stamps',
       balloons: 'Balloons', panels: 'Panels', notes: 'Panel Notes', mode: 'Selection', ebook: 'PDF Reader'
@@ -10495,6 +10560,7 @@
         if (rack.classList.contains('dock-top')) t = Math.round(rr.height + 12);
         if (rack.classList.contains('dock-bottom')) b = Math.round(rr.height + 18);
         if (anyColumn && !narrow) r = Math.max(r, 276) + (rack.classList.contains('dock-right') ? rr.width + 8 : 0);
+        if (typeof window.__pdfDockWidth === 'function') { const pw = window.__pdfDockWidth(r); if (pw) r += pw + 10; }
         st.setProperty('--studio-lpad', l + 'px');
         st.setProperty('--studio-rpad', r + 'px');
         st.setProperty('--studio-tpad', t + 'px');
@@ -10732,8 +10798,7 @@
       { key: 'presets', label: 'Brush Presets', side: 'right' },
       { key: 'color', label: 'Colour & Swatches', side: 'right' },
       { key: 'balloons', label: 'Word Balloons', side: 'right' },
-      { key: 'stamps', label: 'Stamps', side: 'right' },
-      { key: 'ebook', label: 'PDF eBook Reader', side: 'right' }
+      { key: 'stamps', label: 'Stamps', side: 'right' }
     ];
     const WORKSPACES = [
       { key: 'draw', label: 'Drawing (Presets, Colour, Layers)', palettes: ['presets', 'color', 'layers'] },
@@ -10907,6 +10972,12 @@
       addHeader('Palettes');
       const studioOn = document.body.classList.contains('studio');
       PALETTES.forEach(p => addEntry(studioOn && STUDIO_LABELS[p.key] ? STUDIO_LABELS[p.key] : p.label, studioOn ? '' : (p.side === 'left' ? 'Left' : 'Right'), () => togglePalette(p.key), isPaletteVisible(p.key)));
+      const sep2 = document.createElement('div');
+      sep2.className = 'menu-sep';
+      dd.appendChild(sep2);
+      addHeader('Reference');
+      addEntry('PDF Reader', '', () => { closeAllMenus(); if (window.pdfReader) pdfReader.toggle(); }, !!(window.pdfReader && pdfReader.isOpen()));
+      addEntry('Open PDF...', '', () => { closeAllMenus(); if (window.pdfReader) pdfReader.openFile(); });
     }
 
     function initPalettes() {
@@ -11071,6 +11142,321 @@
     render();
 
 
+
+    // Floating PDF Reader (v2.43): sits beside the page, never on the drawing canvas
+    var pdfReader = (() => {
+      const PDFJS_VER = '4.10.38';
+      const PDFJS_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/build/pdf.min.mjs`;
+      const WORKER_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/build/pdf.worker.min.mjs`;
+      const STORE = 'comicwerx_pdfwin_v1';
+      const win = document.getElementById('pdfWin');
+      const scroll = document.getElementById('pdfScroll');
+      const empty = document.getElementById('pdfEmpty');
+      const titleEl = document.getElementById('pdfTitle');
+      const pageInput = document.getElementById('pdfPageInput');
+      const pageCount = document.getElementById('pdfPageCount');
+      const zoomVal = document.getElementById('pdfZoomVal');
+      const fileInput = document.getElementById('pdfFileInput');
+      let pdfjsLib = null, doc = null, pages = [], zoom = 0, curPage = 1, renderToken = 0, observer = null;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
+
+      let docked = saved.docked !== false;
+      let dockW = saved.dockW || 360;
+      function persist() {
+        try {
+          const r = win.getBoundingClientRect();
+          saved = { open: win.classList.contains('open'), docked, dockW, left: r.left, top: r.top, w: r.width, h: r.height };
+          localStorage.setItem(STORE, JSON.stringify(saved));
+        } catch (e) {}
+      }
+      const canDock = () => window.innerWidth > 768 && document.body.classList.contains('studio');
+      const isDocked = () => docked && isOpen() && canDock();
+      // Called by the studio layout: reserve a column right of the page, left of the palettes
+      window.__pdfDockWidth = rightOffset => {
+        if (!isDocked()) return 0;
+        const w = Math.max(240, Math.min(dockW, window.innerWidth * 0.45));
+        const topbar = document.getElementById('topbar');
+        const top = (topbar ? topbar.getBoundingClientRect().bottom : 40) + 8;
+        const bb = parseFloat(getComputedStyle(document.body).getPropertyValue('--bottom-bar-h')) || 46;
+        Object.assign(win.style, { left: 'auto', right: (rightOffset - 4) + 'px', top: top + 'px', width: w + 'px', height: Math.max(220, window.innerHeight - top - bb - 14) + 'px' });
+        return w;
+      };
+      function relayoutStudio() {
+        if (typeof studio !== 'undefined' && studio && studio.sync) studio.sync();
+      }
+      function clampIntoView() {
+        const r = win.getBoundingClientRect();
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const w = Math.min(r.width, vw - 8), h = Math.min(r.height, vh - 8);
+        const left = Math.max(4, Math.min(r.left, vw - w - 4));
+        const top = Math.max(4, Math.min(r.top, vh - h - 4));
+        Object.assign(win.style, { left: left + 'px', top: top + 'px', right: 'auto', width: w + 'px', height: h + 'px' });
+      }
+      function defaultPlace() {
+        // Float on the right, just inside the right-hand palette column so it stays off the page
+        const vw = window.innerWidth, vh = window.innerHeight;
+        const cs = getComputedStyle(document.documentElement);
+        let rpad = parseFloat(getComputedStyle(document.body).getPropertyValue('--studio-rpad')) || parseFloat(cs.getPropertyValue('--studio-rpad')) || 0;
+        const topbar = document.getElementById('topbar');
+        const top = (topbar ? topbar.getBoundingClientRect().bottom : 40) + 8;
+        const w = Math.max(260, Math.min(400, vw * 0.32));
+        const h = Math.max(240, Math.min(vh - top - 60, vh * 0.78));
+        let left = vw - rpad - w - 10;
+        if (left < vw * 0.45) left = vw - w - 10;
+        Object.assign(win.style, { left: left + 'px', top: top + 'px', right: 'auto', width: w + 'px', height: h + 'px' });
+      }
+      function place() {
+        if (saved && saved.w && saved.h && typeof saved.left === 'number') {
+          Object.assign(win.style, { left: saved.left + 'px', top: saved.top + 'px', right: 'auto', width: saved.w + 'px', height: saved.h + 'px' });
+          clampIntoView();
+        } else defaultPlace();
+      }
+
+      function isOpen() { return win.classList.contains('open'); }
+      function show() {
+        if (!isOpen()) { win.classList.add('open'); if (!(docked && canDock())) place(); relayoutStudio(); }
+        win.classList.toggle('docked', isDocked());
+        persist();
+        if (doc && !zoom) relayout();
+      }
+      function hide() { win.classList.remove('open'); persist(); relayoutStudio(); }
+      function dock() { docked = true; win.classList.add('docked'); relayoutStudio(); persist(); setTimeout(() => { if (doc && !zoom) relayout(); }, 60); }
+      function toggle() { isOpen() ? hide() : show(); }
+      function openFile() { show(); fileInput.click(); }
+
+      async function loadLib() {
+        if (pdfjsLib) return pdfjsLib;
+        const mod = await import(PDFJS_URL);
+        mod.GlobalWorkerOptions.workerSrc = WORKER_URL;
+        pdfjsLib = mod;
+        return mod;
+      }
+
+      function setStatus(html) {
+        scroll.innerHTML = '';
+        const d = document.createElement('div');
+        d.id = 'pdfEmpty';
+        d.innerHTML = html;
+        scroll.appendChild(d);
+      }
+      function updateBar() {
+        const n = doc ? doc.numPages : (pages.length || 0);
+        pageCount.textContent = '/ ' + n;
+        pageInput.value = n ? String(curPage) : '0';
+        zoomVal.textContent = zoom ? Math.round(zoom * 100) + '%' : 'Fit';
+        document.getElementById('pdfPrev').disabled = !n || curPage <= 1;
+        document.getElementById('pdfNext').disabled = !n || curPage >= n;
+      }
+
+      async function loadBytes(bytes, name) {
+        show();
+        titleEl.textContent = name || 'PDF Reader';
+        titleEl.title = name || '';
+        setStatus('<div>Loading ' + (name ? name.replace(/[<>&]/g, '') : 'PDF') + '...</div>');
+        renderToken++;
+        if (doc) { try { doc.destroy(); } catch (e) {} doc = null; }
+        pages = []; curPage = 1; zoom = 0;
+        try {
+          const lib = await loadLib();
+          doc = await lib.getDocument({ data: bytes.slice(0) }).promise;
+          const vps = [];
+          for (let i = 1; i <= doc.numPages; i++) {
+            const pg = await doc.getPage(i);
+            const vp = pg.getViewport({ scale: 1 });
+            vps.push({ w: vp.width, h: vp.height });
+          }
+          pages = vps;
+          relayout();
+          if (typeof showToast === 'function') showToast('PDF loaded: ' + doc.numPages + ' page' + (doc.numPages === 1 ? '' : 's'));
+        } catch (err) {
+          console.warn('PDF reader: pdf.js unavailable, falling back to text', err);
+          doc = null;
+          let text = '';
+          try { text = typeof extractTextFromPdfBytes === 'function' ? extractTextFromPdfBytes(bytes) : ''; } catch (e) { text = ''; }
+          scroll.innerHTML = '';
+          const t = document.createElement('div');
+          t.className = 'pdf-text';
+          t.textContent = text && text.trim()
+            ? text
+            : 'This PDF could not be displayed. The full page viewer needs an internet connection the first time it loads, and this file has no plain text to show offline.';
+          scroll.appendChild(t);
+          pages = [];
+          updateBar();
+        }
+      }
+
+      function fitScale(p) {
+        const avail = Math.max(120, scroll.clientWidth - 20);
+        return avail / p.w;
+      }
+      function relayout() {
+        if (!doc || !pages.length) { updateBar(); return; }
+        const token = ++renderToken;
+        const keepPage = curPage;
+        if (observer) observer.disconnect();
+        scroll.innerHTML = '';
+        pages.forEach((p, idx) => {
+          const s = zoom || fitScale(p);
+          const box = document.createElement('div');
+          box.className = 'pdf-page';
+          box.dataset.page = String(idx + 1);
+          box.style.width = Math.round(p.w * s) + 'px';
+          box.style.height = Math.round(p.h * s) + 'px';
+          const num = document.createElement('span');
+          num.className = 'pdf-num';
+          num.textContent = String(idx + 1);
+          box.appendChild(num);
+          scroll.appendChild(box);
+        });
+        observer = new IntersectionObserver(entries => {
+          entries.forEach(en => { if (en.isIntersecting) renderPage(en.target, token); });
+        }, { root: scroll, rootMargin: '300px 0px' });
+        scroll.querySelectorAll('.pdf-page').forEach(b => observer.observe(b));
+        goTo(keepPage, true);
+        updateBar();
+      }
+      async function renderPage(box, token) {
+        if (box.dataset.rendered === String(token) || !doc) return;
+        box.dataset.rendered = String(token);
+        const n = Number(box.dataset.page);
+        try {
+          const pg = await doc.getPage(n);
+          if (token !== renderToken) return;
+          const cssW = box.clientWidth;
+          const base = pg.getViewport({ scale: 1 });
+          const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+          const vp = pg.getViewport({ scale: (cssW / base.width) * dpr });
+          const c = document.createElement('canvas');
+          c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+          await pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+          if (token !== renderToken) return;
+          const old = box.querySelector('canvas');
+          if (old) old.remove();
+          box.insertBefore(c, box.firstChild);
+        } catch (e) {
+          box.dataset.rendered = '';
+          console.warn('PDF page render failed', n, e);
+        }
+      }
+      function goTo(n, instant) {
+        const total = doc ? doc.numPages : 0;
+        if (!total) return;
+        curPage = Math.max(1, Math.min(total, n | 0));
+        const box = scroll.querySelector(`.pdf-page[data-page="${curPage}"]`);
+        if (box) scroll.scrollTo({ top: box.offsetTop - 10, behavior: instant ? 'auto' : 'smooth' });
+        updateBar();
+      }
+      function setZoom(z) {
+        const first = pages[0];
+        const cur = zoom || (first ? fitScale(first) : 1);
+        zoom = z === 0 ? 0 : Math.max(0.25, Math.min(4, z === 'in' ? cur * 1.2 : z === 'out' ? cur / 1.2 : z));
+        relayout();
+      }
+
+      scroll.addEventListener('scroll', () => {
+        if (!doc) return;
+        const mid = scroll.scrollTop + scroll.clientHeight * 0.35;
+        let best = 1;
+        scroll.querySelectorAll('.pdf-page').forEach(b => { if (b.offsetTop <= mid) best = Number(b.dataset.page); });
+        if (best !== curPage) { curPage = best; updateBar(); }
+      }, { passive: true });
+      win.addEventListener('wheel', e => {
+        e.stopPropagation();
+        if ((e.ctrlKey || e.metaKey) && doc) { e.preventDefault(); setZoom(e.deltaY < 0 ? 'in' : 'out'); }
+      }, { passive: false });
+      ['pointerdown', 'keydown'].forEach(t => win.addEventListener(t, e => e.stopPropagation()));
+
+      // Drag by the header
+      const head = document.getElementById('pdfHead');
+      head.addEventListener('pointerdown', e => {
+        if (e.target.closest('button')) return;
+        e.preventDefault();
+        const r = win.getBoundingClientRect();
+        const ox = e.clientX - r.left, oy = e.clientY - r.top;
+        const sx0 = e.clientX, sy0 = e.clientY;
+        let undocked = false;
+        head.setPointerCapture(e.pointerId);
+        const mv = ev => {
+          if (docked && canDock() && !undocked) {
+            if (Math.hypot(ev.clientX - sx0, ev.clientY - sy0) < 12) return;
+            undocked = true; docked = false; win.classList.remove('docked');
+            Object.assign(win.style, { height: Math.min(r.height, window.innerHeight * 0.75) + 'px' });
+            relayoutStudio();
+          }
+          const left = Math.max(-r.width + 80, Math.min(window.innerWidth - 80, ev.clientX - ox));
+          const top = Math.max(0, Math.min(window.innerHeight - 40, ev.clientY - oy));
+          Object.assign(win.style, { left: left + 'px', top: top + 'px', right: 'auto' });
+        };
+        const up = () => { head.removeEventListener('pointermove', mv); head.removeEventListener('pointerup', up); head.removeEventListener('pointercancel', up); persist(); };
+        head.addEventListener('pointermove', mv);
+        head.addEventListener('pointerup', up);
+        head.addEventListener('pointercancel', up);
+      });
+      // Resize from either bottom corner
+      function wireResize(el, fromLeft) {
+        el.addEventListener('pointerdown', e => {
+          e.preventDefault(); e.stopPropagation();
+          const r = win.getBoundingClientRect();
+          const sx = e.clientX, sy = e.clientY;
+          el.setPointerCapture(e.pointerId);
+          const mv = ev => {
+            const dx = ev.clientX - sx, dy = ev.clientY - sy;
+            const w = Math.max(240, fromLeft ? r.width - dx : r.width + dx);
+            const h = Math.max(220, r.height + dy);
+            const st = { width: w + 'px', height: h + 'px' };
+            if (isDocked()) { dockW = w; Object.assign(win.style, { width: w + 'px' }); return; }
+            if (fromLeft) { st.left = (r.right - w) + 'px'; st.right = 'auto'; }
+            Object.assign(win.style, st);
+          };
+          const up = () => { if (isDocked()) relayoutStudio(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); persist(); if (doc && !zoom) relayout(); };
+          el.addEventListener('pointermove', mv);
+          el.addEventListener('pointerup', up);
+          el.addEventListener('pointercancel', up);
+        });
+      }
+      wireResize(document.getElementById('pdfResize'), true);
+      wireResize(document.getElementById('pdfResizeR'), false);
+
+      // Drop a PDF onto the window
+      win.addEventListener('dragover', e => { e.preventDefault(); e.stopPropagation(); win.classList.add('dragover'); });
+      win.addEventListener('dragleave', () => win.classList.remove('dragover'));
+      win.addEventListener('drop', async e => {
+        e.preventDefault(); e.stopPropagation(); win.classList.remove('dragover');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f && (/\.pdf$/i.test(f.name) || f.type === 'application/pdf')) loadBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+      });
+
+      fileInput.addEventListener('change', async e => {
+        const f = e.target.files && e.target.files[0];
+        if (f) await loadBytes(new Uint8Array(await f.arrayBuffer()), f.name);
+        e.target.value = '';
+      });
+      document.getElementById('pdfOpenBtn').onclick = () => fileInput.click();
+      win.addEventListener('click', e => { if (e.target && e.target.id === 'pdfEmptyOpen') fileInput.click(); });
+      document.getElementById('pdfCloseBtn').onclick = hide;
+      document.getElementById('pdfDockBtn').onclick = () => { if (isDocked()) { docked = false; win.classList.remove('docked'); place(); relayoutStudio(); persist(); } else dock(); };
+      document.getElementById('pdfPrev').onclick = () => goTo(curPage - 1);
+      document.getElementById('pdfNext').onclick = () => goTo(curPage + 1);
+      document.getElementById('pdfZoomIn').onclick = () => setZoom('in');
+      document.getElementById('pdfZoomOut').onclick = () => setZoom('out');
+      document.getElementById('pdfFit').onclick = () => setZoom(0);
+      pageInput.addEventListener('change', () => goTo(parseInt(pageInput.value, 10) || 1));
+      pageInput.addEventListener('keydown', e => { if (e.key === 'Enter') { goTo(parseInt(pageInput.value, 10) || 1); pageInput.blur(); } });
+      let rzT = 0;
+      window.addEventListener('resize', () => {
+        if (!isOpen()) return;
+        win.classList.toggle('docked', isDocked());
+        if (!isDocked()) clampIntoView();
+        clearTimeout(rzT);
+        rzT = setTimeout(() => { if (doc && !zoom) relayout(); }, 150);
+      });
+
+      state.ebook.active = false;
+      if (saved.open) setTimeout(show, 0);
+      updateBar();
+      return { show, hide, toggle, isOpen, openFile, loadBytes, goTo, setZoom, get numPages() { return doc ? doc.numPages : 0; }, get page() { return curPage; } };
+    })();
   </script>
 </body>
 </html>

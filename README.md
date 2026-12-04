@@ -4,7 +4,21 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.42
+## What's new in v2.43
+
+- **New PDF Reader.** Open it from **Window > PDF Reader** (or **Window > Open PDF...**).
+  - It shows the real PDF pages (pictures, layouts and text), not just extracted text.
+  - It sits in its own column to the right of the comic page, beside the palettes. The page moves over to make room, so the reader never covers your drawing.
+  - Scroll through pages, or use **◀ ▶** and type a page number to jump.
+  - **− / +** zoom, and **Fit** fits the page width to the reader. Ctrl or Cmd plus the mouse wheel also zooms.
+  - Drag the left edge to make the reader wider or narrower.
+  - Drag the reader by its title bar to float it anywhere. Press **⇥** to dock it back beside the page.
+  - Drop a PDF file onto the reader to open it.
+  - The reader remembers whether it was open and where it was.
+- The old reader that drew text over the drawing area has been removed.
+- The page viewer loads its PDF library from the internet the first time. Offline, the reader shows any plain text it can find in the file instead.
+
+## Also new in v2.42
 
 - **New Sketchwerx Studio layout.** Comicwerx now uses the same workspace as Sketchwerx Studio v2.6:
   - **Slim 38 px top bar:** File, Edit, View and Window menus, Undo, Redo, Full Canvas, page size, Hide Blue and Export PNG, then the saved indicator and zoom on the right.

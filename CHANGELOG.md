@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.43 (2026-12-03)
+- Floating PDF Reader window using pdf.js (pdfjs-dist 4.10.38 from jsDelivr), lazy page rendering
+- Docks in its own column right of the page; studio layout reserves the space and refits the page
+- Drag to float, resize, zoom, fit width, page jump, drag and drop, state saved
+- Removed the canvas-drawn eBook reader and its palette; text fallback when pdf.js can't load
+
 ## v2.42 (2026-12-03)
 - Sketchwerx Studio v2.6 layout: 38px top bar, edge-docking tools rack, full-bleed viewport
 - Right column of floating palettes with fair height sharing, drag-to-dock tabs, tear-off and undock
