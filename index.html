@@ -1355,7 +1355,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.43</span>
+        Comicwerx <span>v2.44</span>
       </div>
 
       <!-- FILE MENU -->
@@ -2036,6 +2036,30 @@
       position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #777;
       background: rgba(255,255,255,0.8); padding: 0 4px; border-radius: 3px;
     }
+    #pdfWin .pdf-seg { display: inline-flex; }
+    #pdfWin .pdf-seg button { border-radius: 0; }
+    #pdfWin .pdf-seg button:first-child { border-radius: 5px 0 0 5px; }
+    #pdfWin .pdf-seg button:last-child { border-radius: 0 5px 5px 0; border-left: none; }
+    #pdfWin .pdf-seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    #pdfScroll, #pdfScroll * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+    #pdfScroll .pdf-num { -webkit-user-select: none; user-select: none; }
+    #pdfScroll .pdf-reflow {
+      background: #fbf8f1; color: #1d1d1d; padding: 18px 20px 30px; border-radius: 4px; max-width: 100%;
+      font-family: Georgia, "Times New Roman", serif; line-height: 1.55;
+      overflow-wrap: anywhere; word-break: normal;
+    }
+    #pdfScroll .pdf-reflow p { margin: 0 0 0.8em; }
+    #pdfScroll .pdf-reflow .pdf-pgmark {
+      font: 600 10px/1 -apple-system, sans-serif; color: #8a8478; letter-spacing: 0.08em; text-transform: uppercase;
+      border-top: 1px solid #e2dccd; padding-top: 8px; margin: 18px 0 10px; -webkit-user-select: none; user-select: none;
+    }
+    #pdfScroll .pdf-reflow .pdf-pgmark:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+    #pdfScroll .pdf-reflow .pdf-noText { color: #8a8478; font-style: italic; }
+    #pdfScroll .textLayer { position: absolute; text-align: initial; inset: 0; overflow: clip; opacity: 1; line-height: 1; text-size-adjust: none; -webkit-text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; z-index: 1; }
+    #pdfScroll .textLayer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+    #pdfScroll .textLayer span.markedContent { top: 0; height: 0; }
+    #pdfScroll .textLayer ::selection { background: rgba(0, 90, 255, 0.3); }
+    #pdfScroll .textLayer br::selection { background: transparent; }
     #pdfScroll .pdf-text {
       background: #fff; color: #222; padding: 18px; border-radius: 4px;
       font: 14px/1.55 Georgia, serif; white-space: pre-wrap; word-wrap: break-word;
@@ -2063,15 +2087,24 @@
       <button type="button" id="pdfCloseBtn" title="Close the reader">✕</button>
     </div>
     <div class="pdf-bar">
+      <div class="pdf-seg">
+        <button type="button" id="pdfModeText" class="on" title="Text view: words re-flow to fit the reader, like an eBook">Text</button>
+        <button type="button" id="pdfModePages" title="Page view: the original PDF pages">Pages</button>
+      </div>
+      <span class="grow"></span>
+      <button type="button" id="pdfToBalloon" title="Put the selected text into the selected balloon, or a new balloon">💬 To Balloon</button>
+      <button type="button" id="pdfCopy" title="Copy the selected text">Copy</button>
+    </div>
+    <div class="pdf-bar">
       <button type="button" id="pdfPrev" title="Previous page">◀</button>
       <input id="pdfPageInput" type="text" inputmode="numeric" value="0" title="Go to page" />
       <span id="pdfPageCount">/ 0</span>
       <button type="button" id="pdfNext" title="Next page">▶</button>
       <span class="grow"></span>
-      <button type="button" id="pdfZoomOut" title="Zoom out">−</button>
-      <span id="pdfZoomVal" style="min-width:38px;text-align:center;">Fit</span>
-      <button type="button" id="pdfZoomIn" title="Zoom in">+</button>
-      <button type="button" id="pdfFit" title="Fit page width to the window">Fit</button>
+      <button type="button" id="pdfZoomOut" title="Smaller">−</button>
+      <span id="pdfZoomVal" style="min-width:42px;text-align:center;">Fit</span>
+      <button type="button" id="pdfZoomIn" title="Bigger">+</button>
+      <button type="button" id="pdfFit" title="Reset size">Fit</button>
     </div>
     <div id="pdfScroll">
       <div id="pdfEmpty">
@@ -11158,15 +11191,18 @@
       const zoomVal = document.getElementById('pdfZoomVal');
       const fileInput = document.getElementById('pdfFileInput');
       let pdfjsLib = null, doc = null, pages = [], zoom = 0, curPage = 1, renderToken = 0, observer = null;
+      let textPages = [], plainFallback = '';
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { saved = {}; }
 
       let docked = saved.docked !== false;
+      let mode = saved.mode === 'pages' ? 'pages' : 'text';
+      let fontPx = saved.fontPx || 16;
       let dockW = saved.dockW || 360;
       function persist() {
         try {
           const r = win.getBoundingClientRect();
-          saved = { open: win.classList.contains('open'), docked, dockW, left: r.left, top: r.top, w: r.width, h: r.height };
+          saved = { open: win.classList.contains('open'), docked, dockW, mode, fontPx, left: r.left, top: r.top, w: r.width, h: r.height };
           localStorage.setItem(STORE, JSON.stringify(saved));
         } catch (e) {}
       }
@@ -11218,10 +11254,10 @@
         if (!isOpen()) { win.classList.add('open'); if (!(docked && canDock())) place(); relayoutStudio(); }
         win.classList.toggle('docked', isDocked());
         persist();
-        if (doc && !zoom) relayout();
+        if (doc && !zoom && mode === 'pages') relayout();
       }
       function hide() { win.classList.remove('open'); persist(); relayoutStudio(); }
-      function dock() { docked = true; win.classList.add('docked'); relayoutStudio(); persist(); setTimeout(() => { if (doc && !zoom) relayout(); }, 60); }
+      function dock() { docked = true; win.classList.add('docked'); relayoutStudio(); persist(); setTimeout(() => { if (doc && !zoom && mode === 'pages') relayout(); }, 60); }
       function toggle() { isOpen() ? hide() : show(); }
       function openFile() { show(); fileInput.click(); }
 
@@ -11244,7 +11280,9 @@
         const n = doc ? doc.numPages : (pages.length || 0);
         pageCount.textContent = '/ ' + n;
         pageInput.value = n ? String(curPage) : '0';
-        zoomVal.textContent = zoom ? Math.round(zoom * 100) + '%' : 'Fit';
+        zoomVal.textContent = mode === 'text' ? fontPx + 'px' : (zoom ? Math.round(zoom * 100) + '%' : 'Fit');
+        document.getElementById('pdfModeText').classList.toggle('on', mode === 'text');
+        document.getElementById('pdfModePages').classList.toggle('on', mode === 'pages');
         document.getElementById('pdfPrev').disabled = !n || curPage <= 1;
         document.getElementById('pdfNext').disabled = !n || curPage >= n;
       }
@@ -11256,7 +11294,7 @@
         setStatus('<div>Loading ' + (name ? name.replace(/[<>&]/g, '') : 'PDF') + '...</div>');
         renderToken++;
         if (doc) { try { doc.destroy(); } catch (e) {} doc = null; }
-        pages = []; curPage = 1; zoom = 0;
+        pages = []; textPages = []; curPage = 1; zoom = 0;
         try {
           const lib = await loadLib();
           doc = await lib.getDocument({ data: bytes.slice(0) }).promise;
@@ -11267,6 +11305,10 @@
             vps.push({ w: vp.width, h: vp.height });
           }
           pages = vps;
+          textPages = [];
+          for (let i = 1; i <= doc.numPages; i++) {
+            try { textPages.push(paragraphsFromContent(await (await doc.getPage(i)).getTextContent())); } catch (e) { textPages.push([]); }
+          }
           relayout();
           if (typeof showToast === 'function') showToast('PDF loaded: ' + doc.numPages + ' page' + (doc.numPages === 1 ? '' : 's'));
         } catch (err) {
@@ -11286,12 +11328,132 @@
         }
       }
 
+      // Turn positioned PDF text into flowing paragraphs
+      function paragraphsFromContent(tc) {
+        const lines = [];
+        let cur = null;
+        (tc.items || []).forEach(it => {
+          if (typeof it.str !== 'string') return;
+          const x = it.transform[4], y = it.transform[5];
+          const h = Math.abs(it.height || it.transform[3] || 10) || 10;
+          if (!cur || Math.abs(y - cur.y) > h * 0.5) {
+            if (cur && cur.text.trim()) lines.push(cur);
+            cur = { text: '', x, y, h, right: x };
+          } else if (it.str && cur.text && x - cur.right > h * 0.15 && !/\s$/.test(cur.text) && !/^\s/.test(it.str)) {
+            cur.text += ' ';
+          }
+          cur.text += it.str;
+          cur.right = Math.max(cur.right, x + (it.width || 0));
+          cur.h = Math.max(cur.h, h);
+          if (it.hasEOL) { if (cur.text.trim()) lines.push(cur); cur = null; }
+        });
+        if (cur && cur.text.trim()) lines.push(cur);
+        if (!lines.length) return [];
+        const maxRight = Math.max(...lines.map(l => l.right));
+        const minX = Math.min(...lines.map(l => l.x));
+        const paras = [];
+        let para = '';
+        lines.forEach((ln, i) => {
+          const t = ln.text.replace(/\s+/g, ' ').trim();
+          const prev = lines[i - 1];
+          let brk = false;
+          if (prev) {
+            const gap = prev.y - ln.y;
+            const short = prev.right < minX + (maxRight - minX) * 0.72;
+            if (gap > prev.h * 1.75 || gap < -prev.h * 0.5) brk = true;
+            else if (short && /[.!?:"')\]]$/.test(para)) brk = true;
+            else if (Math.abs(ln.h - prev.h) > prev.h * 0.35) brk = true;
+            else if (/^[A-Z0-9 .,'!?:-]{2,}$/.test(t) !== /^[A-Z0-9 .,'!?:-]{2,}$/.test(prev.text.trim()) && short) brk = true;
+          }
+          if (brk && para) { paras.push(para); para = ''; }
+          if (!para) para = t;
+          else if (/[a-z]-$/.test(para) && /^[a-z]/.test(t)) para = para.slice(0, -1) + t;
+          else para += ' ' + t;
+        });
+        if (para) paras.push(para);
+        return paras;
+      }
+      function renderReflow() {
+        if (observer) observer.disconnect();
+        renderToken++;
+        scroll.innerHTML = '';
+        const box = document.createElement('div');
+        box.className = 'pdf-reflow';
+        box.style.fontSize = fontPx + 'px';
+        const n = doc ? doc.numPages : 0;
+        let anyText = false;
+        for (let i = 0; i < n; i++) {
+          const mk = document.createElement('div');
+          mk.className = 'pdf-pgmark';
+          mk.dataset.page = String(i + 1);
+          mk.textContent = 'Page ' + (i + 1);
+          box.appendChild(mk);
+          const paras = textPages[i] || [];
+          if (!paras.length) {
+            const pe = document.createElement('p');
+            pe.className = 'pdf-noText';
+            pe.textContent = '(No text on this page. It may be a picture. Switch to Pages to see it.)';
+            box.appendChild(pe);
+          }
+          paras.forEach(t => { anyText = true; const pe = document.createElement('p'); pe.textContent = t; box.appendChild(pe); });
+        }
+        scroll.appendChild(box);
+        if (!anyText && n) {
+          const pe = document.createElement('p');
+          pe.className = 'pdf-noText';
+          pe.style.marginBottom = '12px';
+          pe.textContent = 'This PDF has no selectable text (it is probably scanned pictures). Use Pages to read it.';
+          box.insertBefore(pe, box.firstChild);
+        }
+      }
+      function pageMarks() {
+        return mode === 'text' ? scroll.querySelectorAll('.pdf-pgmark') : scroll.querySelectorAll('.pdf-page');
+      }
+      function setMode(m) {
+        if (m === mode) return;
+        mode = m;
+        persist();
+        relayout();
+      }
+      function selectedReaderText() {
+        const sel = window.getSelection ? window.getSelection() : null;
+        if (!sel || sel.isCollapsed || !sel.rangeCount) return '';
+        const r = sel.getRangeAt(0);
+        if (!scroll.contains(r.commonAncestorContainer)) return '';
+        return sel.toString().replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+      }
+      function copySelection() {
+        const t = selectedReaderText();
+        if (!t) { if (typeof showToast === 'function') showToast('Select some text in the reader first'); return; }
+        const done = () => { if (typeof showToast === 'function') showToast('Copied'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, () => { document.execCommand('copy'); done(); });
+        else { document.execCommand('copy'); done(); }
+      }
+      function toBalloon() {
+        const t = selectedReaderText().replace(/\s*\n\s*/g, ' ').trim();
+        if (!t) { if (typeof showToast === 'function') showToast('Select some text in the reader first'); return; }
+        let b = state.balloons.find(x => x.id === state.selectedBalloonId);
+        if (b) { pushHistory(); b.text = t; }
+        else { addBalloon('speech'); b = state.balloons.find(x => x.id === state.selectedBalloonId); if (b) b.text = t; }
+        if (b) {
+          // Grow the balloon so longer lines fit
+          const chars = t.length;
+          if (chars > 40) { b.w = Math.max(b.w, Math.min(320, 120 + chars * 1.6)); b.h = Math.max(b.h, Math.min(260, 60 + chars * 0.9)); }
+        }
+        const ta = document.getElementById('balloonText');
+        if (ta && b) ta.value = b.text;
+        if (typeof saveCurrentPageToTimeline === 'function') saveCurrentPageToTimeline();
+        syncUI();
+        render();
+        if (typeof showToast === 'function') showToast('Text placed in balloon');
+      }
       function fitScale(p) {
         const avail = Math.max(120, scroll.clientWidth - 20);
         return avail / p.w;
       }
       function relayout() {
         if (!doc || !pages.length) { updateBar(); return; }
+        if (mode === 'text') { const kp = curPage; renderReflow(); goTo(kp, true); updateBar(); return; }
         const token = ++renderToken;
         const keepPage = curPage;
         if (observer) observer.disconnect();
@@ -11334,6 +11496,17 @@
           const old = box.querySelector('canvas');
           if (old) old.remove();
           box.insertBefore(c, box.firstChild);
+          const oldTl = box.querySelector('.textLayer');
+          if (oldTl) oldTl.remove();
+          try {
+            const cssScale = cssW / base.width;
+            const tl = document.createElement('div');
+            tl.className = 'textLayer';
+            tl.style.setProperty('--scale-factor', String(cssScale));
+            box.appendChild(tl);
+            const layer = new pdfjsLib.TextLayer({ textContentSource: await pg.getTextContent(), container: tl, viewport: pg.getViewport({ scale: cssScale }) });
+            await layer.render();
+          } catch (e) { console.warn('PDF text layer failed', e); }
         } catch (e) {
           box.dataset.rendered = '';
           console.warn('PDF page render failed', n, e);
@@ -11343,11 +11516,24 @@
         const total = doc ? doc.numPages : 0;
         if (!total) return;
         curPage = Math.max(1, Math.min(total, n | 0));
-        const box = scroll.querySelector(`.pdf-page[data-page="${curPage}"]`);
-        if (box) scroll.scrollTo({ top: box.offsetTop - 10, behavior: instant ? 'auto' : 'smooth' });
+        const box = (mode === 'text' ? scroll.querySelector(`.pdf-pgmark[data-page="${curPage}"]`) : scroll.querySelector(`.pdf-page[data-page="${curPage}"]`));
+        if (box) {
+          const top = mode === 'text' ? box.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - 10 : box.offsetTop - 10;
+          scroll.scrollTo({ top: curPage === 1 ? 0 : top, behavior: instant ? 'auto' : 'smooth' });
+        }
         updateBar();
       }
       function setZoom(z) {
+        if (mode === 'text') {
+          const kp = curPage;
+          fontPx = z === 0 ? 16 : Math.max(11, Math.min(32, fontPx + (z === 'in' ? 2 : z === 'out' ? -2 : 0)));
+          persist();
+          const box = scroll.querySelector('.pdf-reflow');
+          if (box) box.style.fontSize = fontPx + 'px';
+          goTo(kp, true);
+          updateBar();
+          return;
+        }
         const first = pages[0];
         const cur = zoom || (first ? fitScale(first) : 1);
         zoom = z === 0 ? 0 : Math.max(0.25, Math.min(4, z === 'in' ? cur * 1.2 : z === 'out' ? cur / 1.2 : z));
@@ -11358,7 +11544,8 @@
         if (!doc) return;
         const mid = scroll.scrollTop + scroll.clientHeight * 0.35;
         let best = 1;
-        scroll.querySelectorAll('.pdf-page').forEach(b => { if (b.offsetTop <= mid) best = Number(b.dataset.page); });
+        const st = scroll.getBoundingClientRect().top - scroll.scrollTop;
+        pageMarks().forEach(b => { if (b.getBoundingClientRect().top - st <= mid) best = Number(b.dataset.page); });
         if (best !== curPage) { curPage = best; updateBar(); }
       }, { passive: true });
       win.addEventListener('wheel', e => {
@@ -11409,7 +11596,7 @@
             if (fromLeft) { st.left = (r.right - w) + 'px'; st.right = 'auto'; }
             Object.assign(win.style, st);
           };
-          const up = () => { if (isDocked()) relayoutStudio(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); persist(); if (doc && !zoom) relayout(); };
+          const up = () => { if (isDocked()) relayoutStudio(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); persist(); if (doc && !zoom && mode === 'pages') relayout(); };
           el.addEventListener('pointermove', mv);
           el.addEventListener('pointerup', up);
           el.addEventListener('pointercancel', up);
@@ -11441,6 +11628,26 @@
       document.getElementById('pdfZoomIn').onclick = () => setZoom('in');
       document.getElementById('pdfZoomOut').onclick = () => setZoom('out');
       document.getElementById('pdfFit').onclick = () => setZoom(0);
+      document.getElementById('pdfModeText').onclick = () => setMode('text');
+      document.getElementById('pdfModePages').onclick = () => setMode('pages');
+      document.getElementById('pdfCopy').onclick = copySelection;
+      document.getElementById('pdfToBalloon').onclick = toBalloon;
+      // Keep the buttons from clearing the text selection
+      ['pdfCopy', 'pdfToBalloon'].forEach(id => document.getElementById(id).addEventListener('pointerdown', e => e.preventDefault()));
+      document.getElementById('pdfToBalloon').addEventListener('mousedown', e => e.preventDefault());
+      document.getElementById('pdfCopy').addEventListener('mousedown', e => e.preventDefault());
+      // Let normal copy / select-all work inside the reader instead of the drawing shortcuts
+      window.addEventListener('keydown', e => {
+        if (!(e.ctrlKey || e.metaKey) || !isOpen()) return;
+        const k = e.key.toLowerCase();
+        if (k === 'c' && selectedReaderText()) { e.stopImmediatePropagation(); }
+        else if (k === 'a' && win.contains(document.activeElement) && document.activeElement !== pageInput) {
+          e.stopImmediatePropagation(); e.preventDefault();
+          const r = document.createRange(); r.selectNodeContents(scroll);
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        }
+      }, true);
+      window.addEventListener('copy', e => { if (selectedReaderText()) e.stopImmediatePropagation(); }, true);
       pageInput.addEventListener('change', () => goTo(parseInt(pageInput.value, 10) || 1));
       pageInput.addEventListener('keydown', e => { if (e.key === 'Enter') { goTo(parseInt(pageInput.value, 10) || 1); pageInput.blur(); } });
       let rzT = 0;
@@ -11449,7 +11656,7 @@
         win.classList.toggle('docked', isDocked());
         if (!isDocked()) clampIntoView();
         clearTimeout(rzT);
-        rzT = setTimeout(() => { if (doc && !zoom) relayout(); }, 150);
+        rzT = setTimeout(() => { if (doc && !zoom && mode === 'pages') relayout(); }, 150);
       });
 
       state.ebook.active = false;

@@ -4,7 +4,17 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.43
+## What's new in v2.44
+
+- **PDF Reader now reads like an eBook.** The new **Text** view (the default) re-flows the words to fit the reader, so lines always wrap and you never scroll sideways.
+  - **− / +** make the text smaller or bigger, and it re-wraps as you go. **Fit** goes back to normal size.
+  - Make the reader wider or narrower and the text re-wraps to match.
+  - **Pages** switches back to the original PDF pages, for pictures and layouts.
+- **Copy text from PDFs.** Select text in either view, then press **Copy** (or Ctrl/Cmd+C). On iPad, press and hold to select, then use Copy.
+- **💬 To Balloon:** select a line of dialogue and press it. If a balloon is selected, its text is replaced. If not, a new speech balloon is made with that text.
+- Scanned PDFs (pages that are only pictures) have no text to re-flow. The reader tells you so, and **Pages** still shows them.
+
+## Also new in v2.43
 
 - **New PDF Reader.** Open it from **Window > PDF Reader** (or **Window > Open PDF...**).
   - It shows the real PDF pages (pictures, layouts and text), not just extracted text.

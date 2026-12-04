@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.44 (2026-12-04)
+- PDF Reader Text view: pdf.js text content rebuilt into paragraphs and re-flowed to the reader width
+- Text size controls re-wrap; Pages view keeps the original pages
+- Selectable text layer in Pages view; Copy button and normal copy shortcuts work in the reader
+- To Balloon puts selected text into the selected balloon or a new speech balloon
+
 ## v2.43 (2026-12-03)
 - Floating PDF Reader window using pdf.js (pdfjs-dist 4.10.38 from jsDelivr), lazy page rendering
 - Docks in its own column right of the page; studio layout reserves the space and refits the page
