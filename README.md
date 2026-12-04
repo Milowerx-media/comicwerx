@@ -4,7 +4,18 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.40
+## What's new in v2.41
+
+- **New brush engine: the Sketchwerx engine** (`sketchwerx-brush-engine.js`, shared with Sketchwerx). Smooth spline strokes, even spacing with no beading, a soft bell-curve edge, opacity capped per stroke so overlaps inside one stroke don't go blotchy, and a fine paper grain.
+- **Sketchwerx presets** are the new default, in the **Sketchwerx** tab of the brush palette and at the top of the brush list on the bar above the page: Brush 1, Texture 1 to 14, Solid Brush 1, 2B Pencil, Velvet Mist (airbrush) and Soft Kneaded (eraser).
+- Size, Hardness, Opacity, Flow, Grain and Smooth all adjust the Sketchwerx brushes.
+- Strokes stay editable: lasso, cutter, edit points, undo and saving redraw them with the same engine, so they look the same after editing.
+- Apple Pencil and pen pressure control size and opacity.
+- The **Classic** brushes and imported Photoshop and Krita brushes still use the previous engine, since they need picture tips and dynamics.
+
+To update the engine later, replace `sketchwerx-brush-engine.js` in this repository with a newer copy.
+
+## Also new in v2.40
 
 - **Panel editing is one click away.** Open **Window > Panels** (or the **Panels** shelf button, or the Panels tool on the left strip) and every panel gets resize squares on its corners and edges.
   - **Resize:** drag any white square. The selected panel's squares are blue.

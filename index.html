@@ -1111,7 +1111,7 @@
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.40</span>
+        Comicwerx <span>v2.41</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1488,6 +1488,7 @@
         <input type="file" id="fileImportBrushes" accept=".abr,.kpp,.gbr,.png,.bundle,.tbr,.xml,.zip" multiple style="display:none" />
         <div class="control-group" id="brushPaletteDropzone" style="transition:border-color 0.12s, background 0.12s;">
           <div class="brush-tabs-bar" id="brushSourceTabs">
+            <button type="button" class="brush-tab-btn" data-btab="sw">Sketchwerx</button>
             <button type="button" class="brush-tab-btn active" data-btab="sbp">SBP</button>
             <button type="button" class="brush-tab-btn" data-btab="psd">PSD</button>
             <button type="button" class="brush-tab-btn" data-btab="krita">Krita</button>
@@ -1776,6 +1777,7 @@
     </div>
   </div>
 
+  <script src="sketchwerx-brush-engine.js"></script>
   <script>
     function __el(id) { return document.getElementById(id) || document.createElement('div'); }
     const isMobileScreen = window.innerWidth <= 768;
@@ -3450,6 +3452,7 @@
     }
 
     const BRUSH_TAB_LABELS = {
+      sw: 'Sketchwerx engine presets (smooth, Storyboard Pro style).',
       sbp: 'Storyboard Pro (.tbr / .xml) size presets.',
       psd: 'Photoshop PSD (.abr) brush presets.',
       krita: 'Krita (.kpp / .gbr / .bundle) brush presets.',
@@ -3492,6 +3495,9 @@
     }
 
     function applyBrushPreset(bp) {
+      if (bp.sw && typeof applySwPreset === 'function' && swAvailable()) { applySwPreset(bp.sw); return; }
+      state.swPreset = null;
+      try { localStorage.setItem('comicwerx_sw_preset', 'none'); } catch (e) {}
       state.brushType = bp.brushType || (bp.hardness !== undefined && bp.hardness < 25 ? 'soft' : 'pencil');
       state.brushSize = bp.size;
       state.brushHardness = bp.hardness !== undefined ? bp.hardness : Math.max(0, 100 - (bp.softness || 0));
@@ -4174,6 +4180,10 @@
         return;
       }
       if (!isBitmapLayer && state.hideNonPhotoBlue && st.color.toLowerCase() === '#4da6ff') return;
+      if (st.engine === 'sw' && st.swBrush && Array.isArray(st.points) && st.points.length && swAvailable()) {
+        drawSwStroke(st, targetCtx, offsetX, offsetY, isBitmapLayer);
+        return;
+      }
       const strokeColor = st.tool === 'eraser' ? '#ffffff' : st.color;
       const opacity = (st.opacity !== undefined ? st.opacity : 100) / 100;
       const flow = (st.flow !== undefined ? st.flow : 85) / 100;
@@ -5840,6 +5850,7 @@
           x2: pos.x,
           y2: pos.y
         };
+        prepSwStroke(activeStroke, e);
         render();
       } else {
         state.selectedBalloonId = null;
@@ -5894,6 +5905,7 @@
             x2: pos.x,
             y2: pos.y
           };
+          prepSwStroke(activeStroke, e);
           render();
           return;
         }
@@ -6139,6 +6151,10 @@
             const evs = (typeof e.getCoalescedEvents === 'function' && e.getCoalescedEvents().length) ? e.getCoalescedEvents() : [e];
             evs.forEach(ev => {
               const p = getMousePos(ev);
+              if (activeStroke.engine === 'sw') {
+                swAddSample(activeStroke, p.x, p.y, swPressureFrom(ev));
+                return;
+              }
               const pr = (typeof ev.pressure === 'number' && ev.pointerType === 'pen') ? ev.pressure : 0.5;
               addStrokeSample(activeStroke, p.x, p.y, pr, ev.timeStamp);
             });
@@ -6238,6 +6254,7 @@
         render();
       }
       if (activeStroke) {
+        if (activeStroke.engine === 'sw') swEndStroke(activeStroke);
         if (activeStroke.rawEnd && Array.isArray(activeStroke.points) && activeStroke.points.length) {
           const re = activeStroke.rawEnd;
           const lp = activeStroke.points[activeStroke.points.length - 1];
@@ -8208,6 +8225,207 @@
       entry.ctx.drawImage(snap, Math.round(orig.x - p.x), Math.round(orig.y - p.y));
     }
 
+    // ===== Sketchwerx brush engine (sketchwerx-brush-engine.js) =====
+    // Live strokes are painted incrementally by one engine; finished strokes are replayed from their
+    // stored points by a second engine (renderStrokePoints), so lasso, cutter, edit points and undo keep working.
+    var swLive = null, swReplay = null, swLiveCanvas = null, swLiveStroke = null;
+    var swRasterCache = new WeakMap();
+    function swAvailable() {
+      if (typeof window.SketchwerxBrushEngine !== 'function') return false;
+      if (!swLive) {
+        swLive = new window.SketchwerxBrushEngine(64, 64);
+        swReplay = new window.SketchwerxBrushEngine(64, 64);
+        swLiveCanvas = document.createElement('canvas');
+      }
+      return true;
+    }
+    function swPresets() { return swAvailable() ? window.SketchwerxBrushEngine.PRESETS : {}; }
+
+    state.swPreset = null;
+
+    function buildSwBrush() {
+      const pr = swPresets()[state.swPreset] || swPresets().texture8;
+      return {
+        ...pr,
+        size: state.brushSize,
+        core: Math.max(0, Math.min(1, state.brushHardness / 100)),
+        strokeOpacity: Math.max(0.05, Math.min(1, state.brushOpacity / 100)),
+        flow: Math.max(0.02, Math.min(1, state.brushFlow / 100)),
+        paperGrain: Math.max(0, Math.min(1, state.brushGrain / 100)),
+        smooth: Math.max(0, Math.min(1, state.brushSmoothing / 100))
+      };
+    }
+
+    function swPressureFrom(ev) {
+      return (ev && ev.pointerType === 'pen' && typeof ev.pressure === 'number' && ev.pressure > 0) ? Math.min(1, ev.pressure) : 0.72;
+    }
+
+    function prepSwStroke(st, e) {
+      if (!st || !swAvailable() || !state.swPreset || state.brushDyn || state.brushTipId || state.brushTipDataUrl) return;
+      if (st.tool !== 'pencil' && st.tool !== 'eraser') return;
+      st.engine = 'sw';
+      st.swBrush = buildSwBrush();
+      st.taper = 0;
+      const p = swPressureFrom(e);
+      const p0 = st.points[0];
+      st.points = [{ x: p0.x, y: p0.y, pressure: p }];
+      const m = getMetrics();
+      if (swLiveCanvas.width !== m.fullW || swLiveCanvas.height !== m.fullH) {
+        swLiveCanvas.width = m.fullW;
+        swLiveCanvas.height = m.fullH;
+      } else {
+        swLiveCanvas.getContext('2d').clearRect(0, 0, m.fullW, m.fullH);
+      }
+      swLive.setBrush({ ...st.swBrush, smooth: 0.000001 });
+      swLive.setColor(st.tool === 'eraser' ? '#ffffff' : st.color);
+      swLive.beginStroke(swLiveCanvas, p0.x, p0.y, p, {});
+      swLiveStroke = st;
+    }
+
+    function swAddSample(st, x, y, p) {
+      const pts = st.points;
+      const last = pts[pts.length - 1];
+      const sm = Math.min(0.68, (st.swBrush.smooth || 0.2) * 0.62);
+      const tx = last.x * sm + x * (1 - sm);
+      const ty = last.y * sm + y * (1 - sm);
+      if (Math.hypot(tx - last.x, ty - last.y) < 0.35) return;
+      pts.push({ x: tx, y: ty, pressure: p });
+      if (swLiveStroke === st) swLive.moveStroke(swLiveCanvas, tx, ty, p);
+    }
+
+    function swEndStroke(st) {
+      if (swLiveStroke === st) {
+        swLive.endStroke(swLiveCanvas);
+        swLiveStroke = null;
+      }
+    }
+
+    function drawSwStroke(st, targetCtx, offsetX, offsetY, isBitmapLayer) {
+      targetCtx.save();
+      if (isBitmapLayer && st.tool === 'eraser') targetCtx.globalCompositeOperation = 'destination-out';
+      if (swLiveStroke === st && st === activeStroke) {
+        targetCtx.drawImage(swLiveCanvas, offsetX, offsetY);
+        targetCtx.restore();
+        return;
+      }
+      const sig = strokeSignature(st) + JSON.stringify(st.swBrush);
+      let r = swRasterCache.get(st);
+      if (!r || r.sig !== sig) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        st.points.forEach(p => {
+          if (p.x < minX) minX = p.x;
+          if (p.y < minY) minY = p.y;
+          if (p.x > maxX) maxX = p.x;
+          if (p.y > maxY) maxY = p.y;
+        });
+        const pad = Math.ceil((st.swBrush.size || 5) * 1.6 + 6);
+        // Align to the 256px paper-grain tile so the grain matches the live stroke exactly
+        const left = Math.floor((minX - pad) / 256) * 256;
+        const top = Math.floor((minY - pad) / 256) * 256;
+        const w = Math.max(1, Math.ceil(maxX + pad - left));
+        const h = Math.max(1, Math.ceil(maxY + pad - top));
+        if (w * h > 40000000) { targetCtx.restore(); return; }
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const pts = st.points.map(p => ({ x: p.x - left, y: p.y - top, p: (p.pressure > 0 && p.pressure <= 1) ? p.pressure : 0.72 }));
+        swReplay.renderStrokePoints(c, pts, st.swBrush, st.tool === 'eraser' ? '#ffffff' : st.color, {});
+        r = { canvas: c, left, top, sig };
+        swRasterCache.set(st, r);
+      }
+      targetCtx.drawImage(r.canvas, r.left + offsetX, r.top + offsetY);
+      targetCtx.restore();
+    }
+
+    function applySwPreset(key) {
+      const pr = swPresets()[key];
+      if (!pr) return;
+      state.swPreset = key;
+      state.brushDyn = null;
+      state.brushTipId = null;
+      state.brushTipDataUrl = null;
+      state.brushType = pr.core < 0.2 ? 'soft' : 'round';
+      state.brushSize = pr.size;
+      state.brushHardness = Math.round((pr.core || 0) * 100);
+      state.brushSoftness = 100 - state.brushHardness;
+      state.brushOpacity = Math.round((pr.strokeOpacity || 1) * 100);
+      state.brushFlow = Math.round((pr.flow || 1) * 100);
+      state.brushGrain = Math.round((pr.paperGrain || 0) * 100);
+      state.brushTaper = 0;
+      state.brushSmoothing = Math.round((pr.smooth || 0.2) * 100);
+      const smEl = document.getElementById('optSmooth');
+      if (smEl) { smEl.value = String(state.brushSmoothing); document.getElementById('optSmoothVal').textContent = String(state.brushSmoothing); }
+      try { localStorage.setItem('comicwerx_sw_preset', key); } catch (e) {}
+      if (typeof setStripTool === 'function') {
+        const want = key === 'softEraser' ? 'eraser' : (state.tool === 'eraser' && state.mode === 'sketch' ? 'eraser' : 'brush');
+        if (state.mode !== 'sketch' || !['pencil', 'eraser'].includes(state.tool) || key === 'softEraser') setStripTool(want);
+      }
+      syncBrushSliders();
+      renderBrushPalette();
+      setInteractionMode('sketch');
+    }
+
+    function initSketchwerxEngine() {
+      const sel = document.getElementById('brushPresetType');
+      if (!swAvailable()) {
+        console.warn('sketchwerx-brush-engine.js not found: using the classic brush engine.');
+        return;
+      }
+      const P = swPresets();
+      // Brush medium list: Sketchwerx presets first, classic media after
+      if (sel) {
+        const classic = [...sel.options].map(o => ({ v: o.value, t: o.textContent }));
+        sel.innerHTML = '';
+        const g1 = document.createElement('optgroup');
+        g1.label = 'Sketchwerx';
+        Object.keys(P).forEach(k => {
+          const o = document.createElement('option');
+          o.value = 'sw:' + k;
+          o.textContent = P[k].name;
+          g1.appendChild(o);
+        });
+        sel.appendChild(g1);
+        const g2 = document.createElement('optgroup');
+        g2.label = 'Classic';
+        classic.forEach(c => {
+          const o = document.createElement('option');
+          o.value = c.v;
+          o.textContent = c.t;
+          g2.appendChild(o);
+        });
+        sel.appendChild(g2);
+        const oldHandler = sel.onchange;
+        sel.onchange = e => {
+          const v = e.target.value;
+          if (v.startsWith('sw:')) { applySwPreset(v.slice(3)); return; }
+          state.swPreset = null;
+          state.brushDyn = null;
+          state.brushTipId = null;
+          state.brushTipDataUrl = null;
+          try { localStorage.setItem('comicwerx_sw_preset', 'none'); } catch (err) {}
+          if (oldHandler) oldHandler.call(sel, e);
+        };
+      }
+      // Sketchwerx presets in the brush palette (own tab)
+      const have = new Set(state.savedBrushes.filter(b => b.sw).map(b => b.sw));
+      let added = false;
+      Object.keys(P).forEach(k => {
+        if (have.has(k)) return;
+        const pr = P[k];
+        state.savedBrushes.push({
+          id: 'sw_' + k, name: pr.name, size: pr.size, hardness: Math.round(pr.core * 100), softness: 100 - Math.round(pr.core * 100),
+          opacity: Math.round(pr.strokeOpacity * 100), flow: Math.round(pr.flow * 100), grain: Math.round((pr.paperGrain || 0) * 100),
+          taper: 0, spacing: pr.spacing, brushType: pr.core < 0.2 ? 'soft' : 'round', sw: k, source: 'sw'
+        });
+        added = true;
+      });
+      if (added) persistPalettes();
+      let saved = null;
+      try { saved = localStorage.getItem('comicwerx_sw_preset'); } catch (e) {}
+      if (saved !== 'none') applySwPreset(P[saved] ? saved : 'texture8');
+      setBrushTab(state.swPreset ? 'sw' : state.brushTab);
+    }
+
     // Left Tool Strip: lasso, colour select, edit points, cutter, bucket, gradient/texture, shapes, stamp, balloon
     var TOOL_DEFS = {
       lasso: { mode: 'transformArt', sub: 'lasso', name: 'Lasso Select', hint: 'Draw a loop around art on the active layer to select it. Drag inside the box to move it, drag handles to resize. Delete removes it.' },
@@ -8281,6 +8499,8 @@
 
     function syncToolStrip() {
       const active = getActiveStripTool();
+      const mSel = document.getElementById('brushPresetType');
+      if (mSel && state.swPreset && mSel.value !== 'sw:' + state.swPreset) mSel.value = 'sw:' + state.swPreset;
       document.querySelectorAll('.ts-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === active));
       document.querySelectorAll('.opt-group').forEach(g => {
         g.classList.toggle('show', (g.dataset.for || '').split(' ').includes(active));
@@ -9966,6 +10186,7 @@
     syncMarginCheckboxes();
     renderLayerList();
     initStamps();
+    initSketchwerxEngine();
     initBalloonFonts();
     initToolStrip();
     initSidebarResizers();

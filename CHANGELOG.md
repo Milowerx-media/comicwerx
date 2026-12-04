@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.41 (2026-12-03)
+- Sketchwerx brush engine (sketchwerx-brush-engine.js) is the default engine
+- Live strokes painted incrementally; saved strokes replayed with renderStrokePoints, cached per stroke
+- Sketchwerx presets in the brush palette and brush list; sliders map to engine settings
+- Classic and imported brushes keep the previous engine
+
 ## v2.40 (2026-12-03)
 - Opening the Panels palette switches to panel editing
 - Resize squares on every panel; any panel can be resized directly
