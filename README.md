@@ -4,7 +4,22 @@ A browser app for comic book rough layouts, thumbnails, drawing and lettering. I
 
 **Live site:** https://milowerx-media.github.io/comicwerx/
 
-## What's new in v2.41
+## What's new in v2.42
+
+- **New Sketchwerx Studio layout.** Comicwerx now uses the same workspace as Sketchwerx Studio v2.6:
+  - **Slim 38 px top bar:** File, Edit, View and Window menus, Undo, Redo, Full Canvas, page size, Hide Blue and Export PNG, then the saved indicator and zoom on the right.
+  - **Tools rack:** grab **⋮⋮ TOOLS** and drag it to the left, right, top or bottom edge. A dashed preview shows where it will dock, or drop it anywhere to leave it floating.
+  - **Full-bleed canvas:** the page is centred in the space between the tools rack and the palettes.
+  - **Right palette column:** Layers, Tool Properties and Color Editor stack down the right side and share the height. Big palettes scroll.
+  - **Tab docking:** drag a palette by its header onto another to dock it as a tab (**⊕ Drop to Dock as Tab**). Click tabs to switch. Drag a tab out, or press **↗**, to undock it. Drag a palette back to the right edge to rejoin the column.
+  - **Collapse and close:** **–** collapses a palette, and **×** closes it. Reopen palettes from the **Window** menu.
+  - **Layers:** **▾** in the header has Duplicate, Clear Layer Art and Delete. **+ Layer** sits at the bottom.
+  - **Tool Properties:** the options for the active tool (brush, size, hardness, smoothing, fills, stamps, balloons) plus the brush settings.
+  - **Brush size puck** (bottom left): shows the brush size at the current zoom. Drag up or down on it to change the size.
+- The palette layout and the tools rack position are remembered.
+- **Tab** still hides all palettes for a clear canvas; the tools rack stays.
+
+## Also new in v2.41
 
 - **New brush engine: the Sketchwerx engine** (`sketchwerx-brush-engine.js`, shared with Sketchwerx). Smooth spline strokes, even spacing with no beading, a soft bell-curve edge, opacity capped per stroke so overlaps inside one stroke don't go blotchy, and a fine paper grain.
 - **Sketchwerx presets** are the new default, in the **Sketchwerx** tab of the brush palette and at the top of the brush list on the bar above the page: Brush 1, Texture 1 to 14, Solid Brush 1, 2B Pencil, Velvet Mist (airbrush) and Soft Kneaded (eraser).

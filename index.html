@@ -1105,13 +1105,257 @@
     .single-toolbar select { padding: 2px 4px; font-size: 11px; flex-shrink: 0; }
     @media (max-width: 768px) { aside:not(.right) { left: 44px; } }
     .shelf-label { font-size: 10px; color: var(--text-muted); flex-shrink: 0; }
+    /* ===================== Sketchwerx Studio Layout (v2.6 kit) ===================== */
+    body.studio {
+      --bg-app: #191c21;
+      --bg-panel: #252930;
+      --bg-panel-alt: #2e333c;
+      --bg-header: #1f2329;
+      --border: #3b414d;
+      --text: #e6e9ef;
+      --text-dim: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-warm: #f59e0b;
+      --danger: #ef4444;
+      --bottom-bar-h: 46px;
+      --studio-lpad: 98px;
+      --studio-rpad: 276px;
+      --studio-tpad: 14px;
+      --studio-bpad: 14px;
+      background: var(--bg-app);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 12px;
+      overflow: hidden;
+    }
+
+    /* 1. Slim single-row top bar (38px) */
+    body.studio header#topbar {
+      position: fixed; top: 0; left: 0; right: 0; height: 38px; min-height: 38px;
+      background: var(--bg-header); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; padding: 0 7px; gap: 3px;
+      z-index: 2100; overflow-x: auto; overflow-y: visible; scrollbar-width: none; flex-wrap: nowrap;
+    }
+    body.studio header#topbar::-webkit-scrollbar { display: none; }
+    body.studio #topbar .menubar { display: flex; align-items: center; gap: 1px; flex-shrink: 0; }
+    body.studio #topbar .brand {
+      font-weight: 800; font-size: 11px; letter-spacing: 0.5px; color: #fff;
+      padding: 3px 7px; border-radius: 5px; background: linear-gradient(135deg, #2d3440, #1f242d);
+      border: 1px solid #454d5c; margin-right: 4px; display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+    }
+    body.studio .brand-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 6px #38bdf8; }
+    body.studio .brand-ver {
+      font-size: 9.5px; font-weight: 700; color: #38bdf8;
+      background: #0f172a; padding: 1px 4px; border-radius: 4px; border: 1px solid #334155;
+    }
+    body.studio #topbar .menu-trigger, body.studio #topbar .top-btn, body.studio #topbar .studio-actions button {
+      background: transparent; color: var(--text); border: 1px solid transparent;
+      border-radius: 5px; padding: 4px 6px; cursor: pointer; font-size: 11px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 3px; flex-shrink: 0; white-space: nowrap; height: auto;
+    }
+    body.studio #topbar .menu-trigger::after { content: ' ▾'; font-size: 9px; color: var(--text-dim); }
+    body.studio #topbar .menu-trigger:hover, body.studio #topbar .studio-actions button:hover { background: var(--bg-panel-alt); border-color: var(--border); }
+    body.studio #topbar .studio-actions button.primary { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+    body.studio #topbar .studio-actions button.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+    body.studio #topbar .menu-dropdown {
+      position: fixed; top: 38px; min-width: 220px; background: #23272f; border: 1px solid #4b5362;
+      border-radius: 7px; box-shadow: 0 12px 28px rgba(0,0,0,0.65); padding: 5px; z-index: 3200;
+    }
+    body.studio #topbar .menu-entry { border-radius: 5px; padding: 7px 10px; font-size: 12px; }
+    body.studio #topbar .menu-entry:hover { background: #333a47; }
+    body.studio .studio-actions { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
+    body.studio .studio-actions label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; margin: 0 4px; cursor: pointer; white-space: nowrap; }
+    body.studio .sep-v { width: 1px; height: 20px; background: var(--border); margin: 0 3px; flex-shrink: 0; }
+    body.studio .spacer { flex: 1; min-width: 8px; }
+    body.studio #autosaveBadge {
+      font-size: 10px; color: #4ade80 !important; padding: 2px 6px !important; border-radius: 5px;
+      background: rgba(20, 83, 45, 0.25); border: 1px solid rgba(74, 222, 128, 0.35);
+      white-space: nowrap; flex-shrink: 0; display: inline-flex !important;
+    }
+    body.studio #autosaveBadge::before { content: '● '; }
+    body.studio #zoomSelect {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: 5px; padding: 2px 4px;
+      font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--text-dim); width: 64px !important; height: 22px;
+    }
+    body.studio #btnPageSetup strong { font-weight: 600; color: var(--text-dim); }
+
+    /* Hide the old docked chrome */
+    body.studio .single-toolbar .shelf-btn, body.studio .single-toolbar .shelf-label { display: none !important; }
+    body.studio #leftSidebar, body.studio #rightSidebar, body.studio .sidebar-resizer, body.studio .edge-tab { display: none !important; }
+    body.studio #menuToggleLeftBar, body.studio #menuToggleRightBar { display: none !important; }
+    body.studio .island [data-palette] > .section-title { font-size: 0; margin: 0 0 4px; padding: 0; min-height: 0; border: none; justify-content: flex-end; }
+    body.studio .island [data-palette] > .section-title:not(:has(button, select)) { display: none; }
+    body.studio .island [data-palette] > .section-title button, body.studio .island [data-palette] > .section-title select { font-size: 10px; }
+    body.studio .island .pal-close { display: none !important; }
+    body.studio .island [data-palette] { margin: 0; padding: 0; border: none; }
+    body.studio .island .control-group { margin: 0; }
+
+    /* 2. Drag-only edge-docking Tools Rack (exact-fit width) */
+    #toolsRack {
+      position: fixed; background: rgba(33, 37, 45, 0.97);
+      border: 1px solid #4b5362; border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6); z-index: 2050;
+      backdrop-filter: blur(8px); display: flex; flex-direction: column;
+      width: fit-content;
+    }
+    #toolsRack.dock-left { left: 8px; top: 46px; }
+    #toolsRack.dock-right { right: 8px; top: 46px; }
+    #toolsRack.dock-top { left: 50%; top: 44px; transform: translateX(-50%); }
+    #toolsRack.dock-bottom { left: 50%; bottom: calc(10px + var(--bottom-bar-h)); transform: translateX(-50%); }
+    #toolsRack.floating { transform: none; }
+    .rack-head {
+      height: 22px; background: #1c2026; border-bottom: 1px solid var(--border);
+      border-radius: 8px 8px 0 0; padding: 0 6px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
+      cursor: grab; font-size: 9.5px; font-weight: 700; color: #9aa3b2; letter-spacing: 0.5px;
+      white-space: nowrap; touch-action: none;
+    }
+    .rack-head:hover { background: #262c36; color: #e2e8f0; }
+    .rack-head:active { cursor: grabbing; }
+    #toolsGrid { padding: 5px; gap: 4px; }
+    #toolsRack.orient-v #toolsGrid { display: grid; grid-template-columns: repeat(2, 34px); align-items: center; justify-items: center; }
+    #toolsRack.orient-h #toolsGrid { display: flex; flex-direction: row; flex-wrap: wrap; max-width: calc(100vw - 24px); }
+    #toolsGrid .ts-sep { background: #464e5d; flex-shrink: 0; }
+    #toolsRack.orient-v #toolsGrid .ts-sep { grid-column: 1 / -1; width: 100%; height: 1px; margin: 1px 0; }
+    #toolsRack.orient-h #toolsGrid .ts-sep { width: 1px; height: 32px; margin: auto 2px; }
+    #toolsGrid .ts-btn {
+      width: 34px; height: 34px; flex-shrink: 0; border-radius: 7px;
+      background: #2c323d; border: 1.5px solid #4a5364;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+      cursor: pointer; position: relative; transition: transform 0.06s, border-color 0.1s, background 0.1s;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    #toolsGrid .ts-btn:hover { border-color: #7dd3fc; background: #363e4d; transform: translateY(-1px); }
+    #toolsGrid .ts-btn.active {
+      background: #1e3a5f; border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56,189,248,0.45), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    #toolsGrid .ts-btn svg { width: 22px; height: 22px; pointer-events: none; }
+    #dockPreview {
+      display: none; position: fixed; border: 2px dashed #38bdf8;
+      background: rgba(56, 189, 248, 0.12); border-radius: 10px;
+      z-index: 2040; pointer-events: none;
+    }
+
+    /* 3. Full-bleed studio viewport, page centred between the rack and the palette column */
+    body.studio .workspace { display: block; }
+    body.studio .viewport-wrap { position: fixed; top: 38px; left: 0; right: 0; bottom: var(--bottom-bar-h); }
+    body.studio .viewport {
+      background: radial-gradient(circle at center, #22262e 0%, #16181d 100%);
+      padding: var(--studio-tpad) var(--studio-rpad) var(--studio-bpad) var(--studio-lpad);
+    }
+    body.studio canvas#stage { box-shadow: 0 18px 50px rgba(0,0,0,0.75), 0 0 0 1px #475569; }
+    body.studio .page-timeline-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; height: var(--bottom-bar-h); min-height: var(--bottom-bar-h);
+      background: var(--bg-header); border-top: 1px solid var(--border); padding: 3px 10px; z-index: 2000;
+    }
+
+    /* 4. Slim aligned right palette column + tab-dockable islands (256px) */
+    .island {
+      position: fixed; width: 256px; right: 10px;
+      background: rgba(37, 41, 48, 0.96);
+      border: 1px solid #464e5d; border-radius: 9px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.55); z-index: 1200;
+      backdrop-filter: blur(8px);
+      transition: box-shadow 0.12s, border-color 0.12s;
+      display: none;
+    }
+    .island.drop-dock-target { border-color: #38bdf8 !important; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.45), 0 14px 36px rgba(0,0,0,0.75) !important; }
+    .island.drop-dock-target::after {
+      content: "⊕ Drop to Dock as Tab";
+      position: absolute; top: 32px; left: 50%; transform: translateX(-50%);
+      background: rgba(2, 132, 199, 0.96); color: #fff; border: 1px solid #bae6fd;
+      font-size: 10.5px; font-weight: 700; padding: 3px 10px; border-radius: 12px;
+      pointer-events: none; z-index: 50; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.6);
+    }
+    .island-head {
+      height: 28px; background: #1e2228; border-bottom: 1px solid var(--border);
+      border-radius: 8px 8px 0 0; padding: 0 6px 0 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      cursor: grab; font-weight: 600; font-size: 11px; color: #cbd5e1; touch-action: none;
+    }
+    .island-head:active { cursor: grabbing; }
+    .island-head .island-solo-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .island-head.has-tabs { padding: 0 4px 0 3px; background: #171a20; }
+    .island-tabbar { display: none; flex: 1; align-items: stretch; gap: 2px; height: 100%; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+    .island-tabbar::-webkit-scrollbar { display: none; }
+    .island-head.has-tabs .island-tabbar { display: flex; }
+    .island-head.has-tabs > .island-solo-title { display: none; }
+    .island-drag-grip { display: none; color: #64748b; font-size: 11px; padding: 0 3px; cursor: grab; flex-shrink: 0; }
+    .island-head.has-tabs > .island-drag-grip { display: inline-flex; align-items: center; }
+    .island-tab {
+      display: inline-flex; align-items: center; gap: 4px; padding: 0 8px;
+      height: 25px; margin-top: 3px; border-radius: 5px 5px 0 0;
+      background: #222731; border: 1px solid #353c4a; border-bottom: none;
+      color: #94a3b8; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .island-tab:hover { background: #2c3340; color: #e2e8f0; }
+    .island-tab.active { background: #2f3644; color: #ffffff; border-color: #4f596d; border-top: 2px solid #38bdf8; }
+    .island-tab-undock { background: transparent; border: none; color: #7dd3fc; font-size: 10px; line-height: 1; padding: 1px 2px; border-radius: 3px; cursor: pointer; opacity: 0.75; }
+    .island-tab-undock:hover { background: rgba(56,189,248,0.22); color: #fff; opacity: 1; }
+    .island-body { max-height: calc(100vh - 82px - var(--bottom-bar-h)); overflow-y: auto; padding: 8px; }
+    .island-toggle { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 12px; padding: 2px 5px; border-radius: 4px; flex-shrink: 0; }
+    .island-toggle:hover { background: #333945; color: #fff; }
+    .island.collapsed .island-body { display: none !important; }
+    .island.collapsed { width: auto !important; min-width: 160px; }
+    body.studio-hide-islands .island { display: none !important; }
+
+    /* Slim Layers pull-down menu & bottom add bar */
+    .layer-menu-btn { background: #272d38; border: 1px solid #454e5e; color: #cbd5e1; border-radius: 4px; padding: 1px 5px; font-size: 10px; font-weight: 700; cursor: pointer; line-height: 1.3; flex-shrink: 0; }
+    .layer-menu-btn:hover, .layer-menu-btn.open { background: #0284c7; border-color: #7dd3fc; color: #fff; }
+    #layerActionMenu { display: none; position: fixed; min-width: 170px; background: #23272f; border: 1px solid #4b5362; border-radius: 7px; box-shadow: 0 12px 28px rgba(0,0,0,0.72); padding: 4px; z-index: 3400; }
+    #layerActionMenu.open { display: block; }
+    #layerActionMenu .drop-item { width: 100%; text-align: left; background: transparent; border: none; color: var(--text); padding: 7px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; display: flex; }
+    #layerActionMenu .drop-item:hover { background: #333a47; }
+    #layerActionMenu .drop-item.danger { color: #fca5a5; }
+    .layers-footer { display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-top: 1px solid var(--border); background: #1e2228; border-radius: 0 0 8px 8px; }
+    .mini-btn { flex: 1; background: #2f3540; border: 1px solid #454d5c; color: var(--text); border-radius: 5px; padding: 3px 5px; font-size: 10px; font-weight: 600; cursor: pointer; }
+    .mini-btn:hover { background: #3b4250; border-color: #7dd3fc; }
+
+    /* Tool Properties island: the tool options bar becomes a wrapped property sheet */
+    .island .single-toolbar {
+      position: static; display: flex; flex-wrap: wrap; height: auto; min-height: 0; overflow: visible;
+      border: none; background: transparent; padding: 0 0 6px; gap: 6px 8px; white-space: normal;
+      border-bottom: 1px solid var(--border); margin-bottom: 8px;
+    }
+    .island .single-toolbar .tb-divider { display: none; }
+    .island .single-toolbar .opt-tool-name { width: 100%; font-size: 12px; color: #fff; }
+    .island .single-toolbar .opt-group.show { display: flex; flex-wrap: wrap; width: 100%; gap: 6px; align-items: center; }
+    .island .single-toolbar .opt-group input[type="range"] { flex: 1; min-width: 70px; width: auto; }
+    .island .single-toolbar #optHint { width: 100%; line-height: 1.35; }
+    .island .single-toolbar select { max-width: 100%; }
+
+    /* Palettes fit their 256px width */
+    .island .row { flex-wrap: wrap; gap: 8px; }
+    .island .row > * { min-width: 0; flex: 1 1 100px; }
+    .island .row > label { flex: 1 1 100%; }
+    .island input[type="range"] { width: 100%; min-width: 0; }
+    .island .control-group { padding: 6px; }
+    .island .studio-dup { display: none !important; }
+
+    /* 5. Floating 1" brush size puck (bottom-left, clear of the rack) */
+    #sizePuck {
+      position: fixed; left: 12px; bottom: calc(var(--bottom-bar-h) + 26px); width: 96px; height: 96px;
+      border-radius: 50%; background: radial-gradient(circle at 35% 30%, #2f3540, #1b1f26);
+      border: 1px solid #4b5362; box-shadow: 0 10px 26px rgba(0,0,0,0.55); z-index: 1150;
+      display: flex; align-items: center; justify-content: center; cursor: ns-resize; touch-action: none;
+    }
+    #sizePuck .puck-dot { border-radius: 50%; background: #e6e9ef; max-width: 76px; max-height: 76px; }
+    #sizePuck .puck-label { position: absolute; bottom: -18px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--text-dim); font-variant-numeric: tabular-nums; }
+    body.studio-hide-islands #sizePuck { display: none; }
+
+    @media (max-width: 768px) {
+      body.studio { --studio-rpad: 14px; }
+      .island { width: min(256px, calc(100vw - 20px)); }
+      #sizePuck { display: none; }
+    }
   </style>
 </head>
 <body>
   <header>
     <div class="menubar" id="menubar">
       <div class="brand">
-        Comicwerx <span>v2.41</span>
+        Comicwerx <span>v2.42</span>
       </div>
 
       <!-- FILE MENU -->
@@ -1880,6 +2124,8 @@
       btnFocus.classList.toggle('active', bothCollapsed);
       btnFocus.textContent = bothCollapsed ? 'Show Panels' : 'Full Canvas';
       floatBar.classList.toggle('visible', state.leftCollapsed && window.innerWidth <= 768);
+      document.body.classList.toggle('studio-hide-islands', document.body.classList.contains('studio') && state.leftCollapsed && state.rightCollapsed);
+      if (typeof studio !== 'undefined' && studio) studio.syncPads();
       if (typeof syncPaletteUI === 'function') { try { syncPaletteUI(); } catch (e) {} }
     }
 
@@ -3688,9 +3934,9 @@
 
     function fitPageToWindow() {
       const m = getMetrics();
-      const isNarrow = window.innerWidth <= 768;
-      const padW = isNarrow ? 28 : 48;
-      const padH = isNarrow ? 96 : 48;
+      const cs = getComputedStyle(viewport);
+      const padW = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) + 8;
+      const padH = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) + 8;
       const availW = Math.max(120, viewport.clientWidth - padW);
       const availH = Math.max(120, viewport.clientHeight - padH);
       const fitZ = Math.min(availW / m.fullW, availH / m.fullH);
@@ -8499,6 +8745,7 @@
 
     function syncToolStrip() {
       const active = getActiveStripTool();
+      if (typeof studio !== 'undefined' && studio) studio.syncPuck();
       const mSel = document.getElementById('brushPresetType');
       if (mSel && state.swPreset && mSel.value !== 'sw:' + state.swPreset) mSel.value = 'sw:' + state.swPreset;
       document.querySelectorAll('.ts-btn').forEach(b => b.classList.toggle('active', b.dataset.tool === active));
@@ -9169,7 +9416,7 @@
             const r = btn.getBoundingClientRect();
             tip.classList.add('visible');
             const top = Math.min(window.innerHeight - tip.offsetHeight - 8, Math.max(8, r.top + r.height / 2 - tip.offsetHeight / 2));
-            tip.style.left = (r.right + 8) + 'px';
+            tip.style.left = (r.right + 8 + tip.offsetWidth > window.innerWidth ? Math.max(8, r.left - tip.offsetWidth - 8) : r.right + 8) + 'px';
             tip.style.top = top + 'px';
           }, 120);
         });
@@ -9875,6 +10122,606 @@
       });
     }
 
+    // ===================== Sketchwerx Studio Layout Controller (adapted from the v2.6 kit) =====================
+    // 1. Drag-to-dock Tools Rack (left / right / top / bottom)  2. Right column of floating palettes
+    // 3. Drag a palette onto another to dock as tabs; drag a tab out or press ↗ to undock  4. Page centred between them
+    var studio = null;
+    const STUDIO_STORE_KEY = 'comicwerx_studio_layout_v1';
+    const STUDIO_ORDER = ['layers', 'brush', 'color', 'presets', 'stamps', 'balloons', 'panels', 'notes', 'mode', 'ebook'];
+    const STUDIO_LABELS = {
+      layers: 'Layers', brush: 'Tool Properties', color: 'Color Editor', presets: 'Brushes', stamps: 'Stamps',
+      balloons: 'Balloons', panels: 'Panels', notes: 'Panel Notes', mode: 'Selection', ebook: 'PDF Reader'
+    };
+
+    function initStudioLayout() {
+      document.body.classList.add('studio');
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STUDIO_STORE_KEY) || '{}') || {}; } catch (e) { saved = {}; }
+
+      // ---------- Top bar ----------
+      const header = document.querySelector('header');
+      header.id = 'topbar';
+      const brand = header.querySelector('.brand');
+      const ver = (brand.querySelector('span') || {}).textContent || '';
+      brand.innerHTML = `<span class="brand-dot"></span>Comicwerx <span class="brand-ver">${ver}</span>`;
+      const actions = document.createElement('div');
+      actions.className = 'studio-actions';
+      const move = (id) => { const el = document.getElementById(id); if (el) actions.appendChild(el); return el; };
+      const sep = () => { const s = document.createElement('span'); s.className = 'sep-v'; actions.appendChild(s); };
+      sep();
+      move('srUndo'); move('srRedo');
+      sep();
+      move('btnFocusCanvas');
+      move('btnPageSetup');
+      const hideBlue = document.getElementById('chkHideBlue');
+      if (hideBlue && hideBlue.closest('label')) actions.appendChild(hideBlue.closest('label'));
+      move('btnExportPng');
+      const spacer = document.createElement('div');
+      spacer.className = 'spacer';
+      const right = document.createElement('div');
+      right.className = 'studio-actions';
+      ['autosaveBadge', 'btnZoomOut', 'zoomSelect', 'btnZoomIn', 'btnFit'].forEach(id => { const el = document.getElementById(id); if (el) right.appendChild(el); });
+      header.querySelectorAll('.header-actions').forEach(h => h.remove());
+      header.appendChild(actions);
+      header.appendChild(spacer);
+      header.appendChild(right);
+      document.querySelectorAll('#autosaveBadge, #btnPageSetup, #chkHideBlue').forEach(el => el.classList.remove('hide-mobile'));
+
+      // ---------- Tools rack ----------
+      const strip = document.getElementById('toolStrip');
+      const rack = document.createElement('div');
+      rack.id = 'toolsRack';
+      rack.innerHTML = '<div class="rack-head" id="toolsRackHead" title="Drag to any edge to dock">⋮⋮ TOOLS</div><div id="toolsGrid"></div>';
+      const grid = rack.querySelector('#toolsGrid');
+      [...strip.children].forEach(ch => grid.appendChild(ch));
+      strip.remove();
+      document.body.appendChild(rack);
+      const dockPreview = document.createElement('div');
+      dockPreview.id = 'dockPreview';
+      document.body.appendChild(dockPreview);
+
+      // ---------- Islands (one per palette) ----------
+      const islands = {};
+      const bodies = {};
+      STUDIO_ORDER.forEach(key => {
+        const isl = document.createElement('div');
+        isl.className = 'island';
+        isl.id = 'isl_' + key;
+        isl.innerHTML = `<div class="island-head"><span>${STUDIO_LABELS[key]}</span><button type="button" class="island-toggle" data-collapse="isl_${key}" title="Collapse">–</button><button type="button" class="island-toggle island-close" title="Close (reopen from the Window menu)">×</button></div>`;
+        const body = document.createElement('div');
+        body.className = 'island-body';
+        body.dataset.pal = key;
+        if (key === 'brush') {
+          const bar = document.getElementById('singleRowToolbar');
+          if (bar) body.appendChild(bar);
+          // Size and Hardness already sit at the top of Tool Properties
+          ['brushSize', 'brushHardness'].forEach(id => { const el = document.getElementById(id); if (el && el.parentElement) el.parentElement.classList.add('studio-dup'); });
+        }
+        document.querySelectorAll(`[data-palette="${key}"]`).forEach(el => body.appendChild(el));
+        if (key === 'mode') {
+          const hint = document.createElement('div');
+          hint.className = 'hint';
+          hint.id = 'selectionIslandHint';
+          hint.textContent = 'Select art with the Lasso or Select by Colour tool to flip, warp, flatten or delete it here.';
+          body.insertBefore(hint, body.firstChild);
+        }
+        isl.appendChild(body);
+        document.body.appendChild(isl);
+        islands[key] = isl;
+        bodies[key] = body;
+      });
+
+      // Layers: ▾ actions menu in the header, + Layer in a slim footer
+      (function layersExtras() {
+        const isl = islands.layers;
+        const head = isl.querySelector('.island-head');
+        const menuBtn = document.createElement('button');
+        menuBtn.type = 'button';
+        menuBtn.className = 'layer-menu-btn';
+        menuBtn.textContent = '▾';
+        menuBtn.title = 'Layer actions';
+        head.insertBefore(menuBtn, head.querySelector('.island-toggle'));
+        const menu = document.createElement('div');
+        menu.id = 'layerActionMenu';
+        menu.innerHTML = '<button type="button" class="drop-item" data-act="btnDupLayer">Duplicate Layer</button><button type="button" class="drop-item" data-act="clear">Clear Layer Art (this page)</button><button type="button" class="drop-item danger" data-act="btnDelLayer">Delete Layer</button>';
+        document.body.appendChild(menu);
+        menuBtn.addEventListener('pointerdown', e => e.stopPropagation());
+        menuBtn.onclick = e => {
+          e.stopPropagation();
+          const r = menuBtn.getBoundingClientRect();
+          menu.style.left = Math.max(8, Math.min(window.innerWidth - 180, r.right - 170)) + 'px';
+          menu.style.top = (r.bottom + 4) + 'px';
+          menu.classList.toggle('open');
+          menuBtn.classList.toggle('open', menu.classList.contains('open'));
+        };
+        menu.onclick = e => {
+          const act = e.target.closest('.drop-item');
+          if (!act) return;
+          menu.classList.remove('open');
+          menuBtn.classList.remove('open');
+          if (act.dataset.act === 'clear') {
+            pushHistory();
+            state.panels.forEach(p => { p.strokes = p.strokes.filter(st => (st.layerId || state.layers[0].id) !== state.activeLayerId); });
+            if (Array.isArray(state.marginStrokes)) state.marginStrokes = state.marginStrokes.filter(st => (st.layerId || state.layers[0].id) !== state.activeLayerId);
+            state.selectedStrokeIndices = [];
+            saveCurrentPageToTimeline();
+            syncUI();
+            render();
+          } else {
+            const b = document.getElementById(act.dataset.act);
+            if (b) b.click();
+          }
+        };
+        document.addEventListener('pointerdown', e => {
+          if (!menu.contains(e.target) && e.target !== menuBtn) { menu.classList.remove('open'); menuBtn.classList.remove('open'); }
+        });
+        const footer = document.createElement('div');
+        footer.className = 'layers-footer';
+        const add = document.getElementById('btnAddLayer');
+        if (add) { add.className = 'mini-btn'; add.textContent = '+ Layer'; add.removeAttribute('style'); footer.appendChild(add); }
+        isl.appendChild(footer);
+        ['btnDupLayer', 'btnDelLayer'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
+      })();
+
+      // ---------- Dock groups (tabs), positions, collapse ----------
+      const groups = {};
+      STUDIO_ORDER.forEach(k => { groups[k] = { tabs: [], active: null }; });
+      const placed = new Set();
+      if (saved.groups) {
+        Object.keys(saved.groups).forEach(host => {
+          if (!groups[host]) return;
+          (saved.groups[host].tabs || []).forEach(k => {
+            if (groups[k] && !placed.has(k)) { groups[host].tabs.push(k); placed.add(k); }
+          });
+          groups[host].active = saved.groups[host].active;
+        });
+      } else {
+        groups.color.tabs = ['color', 'presets', 'stamps'];
+        ['color', 'presets', 'stamps'].forEach(k => placed.add(k));
+        groups.color.active = 'color';
+      }
+      STUDIO_ORDER.forEach(k => { if (!placed.has(k)) groups[k].tabs.push(k); });
+      const manual = saved.manual || {};
+      const collapsed = new Set(saved.collapsed || []);
+      let topZ = 1220;
+
+      function hostOf(key) { return STUDIO_ORDER.find(h => groups[h].tabs.includes(key)); }
+      function save() {
+        const g = {};
+        STUDIO_ORDER.forEach(h => { g[h] = { tabs: groups[h].tabs.slice(), active: groups[h].active }; });
+        try {
+          localStorage.setItem(STUDIO_STORE_KEY, JSON.stringify({ groups: g, manual, collapsed: [...collapsed], rack: rackState }));
+        } catch (e) {}
+      }
+      function raise(el) { el.style.zIndex = ++topZ; }
+      function clearHighlights() { document.querySelectorAll('.island.drop-dock-target').forEach(el => el.classList.remove('drop-dock-target')); }
+      function visibleTabs(host) { return groups[host].tabs.filter(k => openPalettes.has(k)); }
+
+      function renderHost(host) {
+        const isl = islands[host];
+        const tabs = visibleTabs(host);
+        if (!tabs.length) { isl.style.display = 'none'; return; }
+        isl.style.display = 'block';
+        isl.classList.toggle('collapsed', collapsed.has(host));
+        const ct = isl.querySelector('[data-collapse]');
+        if (ct) { ct.textContent = collapsed.has(host) ? '+' : '–'; ct.title = collapsed.has(host) ? 'Expand' : 'Collapse'; }
+        if (!tabs.includes(groups[host].active)) groups[host].active = tabs[0];
+        const footer = isl.querySelector('.layers-footer');
+        groups[host].tabs.forEach(k => {
+          const b = bodies[k];
+          if (b.parentNode !== isl) isl.insertBefore(b, footer && footer.parentNode === isl ? footer : null);
+          b.style.display = k === groups[host].active ? '' : 'none';
+        });
+        // The Layers footer travels with the Layers body
+        const lf = islands.layers.querySelector('.layers-footer') || document.querySelector('.layers-footer');
+        if (lf) {
+          const layersHost = hostOf('layers');
+          const want = islands[layersHost];
+          if (lf.parentNode !== want) want.appendChild(lf);
+          lf.style.display = groups[layersHost].active === 'layers' ? '' : 'none';
+        }
+        const head = isl.querySelector('.island-head');
+        const tabbar = head.querySelector('.island-tabbar');
+        const multi = tabs.length > 1;
+        head.classList.toggle('has-tabs', multi);
+        const solo = head.querySelector('.island-solo-title');
+        if (solo) solo.textContent = STUDIO_LABELS[groups[host].active];
+        tabbar.innerHTML = '';
+        if (multi) {
+          tabs.forEach(k => {
+            const tab = document.createElement('div');
+            tab.className = 'island-tab' + (k === groups[host].active ? ' active' : '');
+            const lbl = document.createElement('span');
+            lbl.textContent = STUDIO_LABELS[k];
+            tab.appendChild(lbl);
+            const und = document.createElement('button');
+            und.type = 'button';
+            und.className = 'island-tab-undock';
+            und.textContent = '↗';
+            und.title = `Undock ${STUDIO_LABELS[k]}`;
+            und.addEventListener('pointerdown', e => e.stopPropagation());
+            und.addEventListener('click', e => {
+              e.stopPropagation();
+              const r = isl.getBoundingClientRect();
+              const popX = r.left > window.innerWidth / 2 ? Math.max(12, r.left - 256 - 12) : Math.min(window.innerWidth - 268, r.right + 12);
+              undockTab(host, k, popX, Math.max(46, Math.min(window.innerHeight - 160, r.top)));
+            });
+            tab.appendChild(und);
+            tab.addEventListener('pointerdown', e => {
+              if (e.target === und) return;
+              e.stopPropagation();
+              raise(isl);
+              tab.setPointerCapture(e.pointerId);
+              const sx = e.clientX, sy = e.clientY;
+              let tearing = false, hovered = null;
+              const onMove = ev => {
+                if (!tearing && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 24) { tearing = true; tab.style.opacity = '0.5'; }
+                if (tearing) {
+                  clearHighlights();
+                  hovered = findDockTargetAt(ev.clientX, ev.clientY, host);
+                  if (hovered) islands[hovered].classList.add('drop-dock-target');
+                }
+              };
+              const onUp = ev => {
+                tab.style.opacity = '';
+                clearHighlights();
+                tab.removeEventListener('pointermove', onMove);
+                tab.removeEventListener('pointerup', onUp);
+                tab.removeEventListener('pointercancel', onUp);
+                if (!tearing) {
+                  groups[host].active = k;
+                  collapsed.delete(host);
+                } else if (hovered && hovered !== host) {
+                  groups[host].tabs = groups[host].tabs.filter(x => x !== k);
+                  groups[hovered].tabs.push(k);
+                  groups[hovered].active = k;
+                } else {
+                  undockTab(host, k, ev.clientX - 80, ev.clientY - 14);
+                  return;
+                }
+                syncAll();
+              };
+              tab.addEventListener('pointermove', onMove);
+              tab.addEventListener('pointerup', onUp);
+              tab.addEventListener('pointercancel', onUp);
+            });
+            tabbar.appendChild(tab);
+          });
+        }
+      }
+
+      function findDockTargetAt(x, y, excludeHost) {
+        let best = null, bestZ = -1;
+        STUDIO_ORDER.forEach(h => {
+          if (h === excludeHost) return;
+          const el = islands[h];
+          if (el.style.display === 'none' || document.body.classList.contains('studio-hide-islands')) return;
+          const r = el.getBoundingClientRect();
+          if (x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10) {
+            const z = Number(el.style.zIndex) || 1200;
+            if (z >= bestZ) { bestZ = z; best = h; }
+          }
+        });
+        return best;
+      }
+
+      function mergeInto(src, dst) {
+        if (src === dst) return;
+        const moving = groups[src].tabs.slice();
+        if (!moving.length) return;
+        const act = groups[src].active || moving[0];
+        moving.forEach(k => { if (!groups[dst].tabs.includes(k)) groups[dst].tabs.push(k); });
+        groups[src].tabs = [];
+        groups[dst].active = act;
+        collapsed.delete(dst);
+        delete manual[src];
+        raise(islands[dst]);
+        syncAll();
+      }
+
+      function undockTab(src, k, x, y) {
+        if (groups[src].tabs.length <= 1) return;
+        const dst = (k !== src && groups[k].tabs.length === 0) ? k : STUDIO_ORDER.find(h => h !== src && groups[h].tabs.length === 0);
+        if (!dst) return;
+        groups[src].tabs = groups[src].tabs.filter(t => t !== k);
+        groups[dst].tabs = [k];
+        groups[dst].active = k;
+        manual[dst] = {
+          left: Math.max(8, Math.min(window.innerWidth - 264, Math.round(x))),
+          top: Math.max(44, Math.min(window.innerHeight - 120, Math.round(y)))
+        };
+        raise(islands[dst]);
+        syncAll();
+      }
+
+      // ---------- Right-column stacking ----------
+      function bottomBarH() {
+        const v = getComputedStyle(document.body).getPropertyValue('--bottom-bar-h');
+        return parseFloat(v) || 0;
+      }
+      function syncRightPaletteStack() {
+        const botLimit = window.innerHeight - bottomBarH() - 10;
+        const stacked = STUDIO_ORDER.filter(h => islands[h].style.display !== 'none' && !manual[h]);
+        // Measure natural sizes, then share the column height fairly (small palettes keep their size, big ones scroll)
+        stacked.forEach(h => islands[h].querySelectorAll('.island-body').forEach(b => { b.style.maxHeight = 'none'; }));
+        const info = stacked.map(h => {
+          const el = islands[h];
+          const total = el.getBoundingClientRect().height || 40;
+          const vis = [...el.querySelectorAll('.island-body')].find(b => b.style.display !== 'none');
+          const bodyH = vis && !el.classList.contains('collapsed') ? vis.getBoundingClientRect().height : 0;
+          return { h, fixed: total - bodyH, bodyH };
+        });
+        const avail = botLimit - 46 - 8 * Math.max(0, stacked.length - 1);
+        let cap = Infinity;
+        if (info.reduce((a, x) => a + x.fixed + x.bodyH, 0) > avail) {
+          let remaining = avail - info.reduce((a, x) => a + x.fixed, 0);
+          const sorted = info.map(x => x.bodyH).sort((a, b) => a - b);
+          for (let i = 0; i < sorted.length; i++) {
+            const share = remaining / (sorted.length - i);
+            if (sorted[i] <= share) remaining -= sorted[i];
+            else { cap = share; break; }
+          }
+          cap = Math.max(80, cap);
+        }
+        let curTop = 46;
+        info.forEach(x => {
+          const el = islands[x.h];
+          el.style.right = '10px';
+          el.style.left = 'auto';
+          el.style.top = curTop + 'px';
+          el.querySelectorAll('.island-body').forEach(b => { b.style.maxHeight = cap === Infinity ? 'none' : Math.floor(cap) + 'px'; });
+          curTop += Math.round(el.getBoundingClientRect().height || 40) + 8;
+        });
+        STUDIO_ORDER.forEach(h => {
+          if (!manual[h]) return;
+          const el = islands[h];
+          el.style.right = 'auto';
+          el.style.left = Math.max(0, Math.min(window.innerWidth - 60, manual[h].left)) + 'px';
+          el.style.top = Math.max(40, Math.min(window.innerHeight - 40, manual[h].top)) + 'px';
+          el.querySelectorAll('.island-body').forEach(b => { b.style.maxHeight = Math.max(90, botLimit - manual[h].top - 30) + 'px'; });
+        });
+      }
+
+      // ---------- Canvas padding: centre the page between the rack and the palette column ----------
+      function syncPads() {
+        const st = document.body.style;
+        const rr = rack.getBoundingClientRect();
+        const hidden = document.body.classList.contains('studio-hide-islands');
+        const anyColumn = !hidden && STUDIO_ORDER.some(h => islands[h].style.display !== 'none' && !manual[h]);
+        const narrow = window.innerWidth <= 768;
+        let l = 14, r = 14, t = 14, b = 14;
+        if (rack.classList.contains('dock-left')) l = Math.round(rr.width + 16);
+        if (rack.classList.contains('dock-right')) r = Math.round(rr.width + 16);
+        if (rack.classList.contains('dock-top')) t = Math.round(rr.height + 12);
+        if (rack.classList.contains('dock-bottom')) b = Math.round(rr.height + 18);
+        if (anyColumn && !narrow) r = Math.max(r, 276) + (rack.classList.contains('dock-right') ? rr.width + 8 : 0);
+        st.setProperty('--studio-lpad', l + 'px');
+        st.setProperty('--studio-rpad', r + 'px');
+        st.setProperty('--studio-tpad', t + 'px');
+        st.setProperty('--studio-bpad', b + 'px');
+        // Keep the right column clear of a right-docked rack
+        STUDIO_ORDER.forEach(h => { if (!manual[h]) islands[h].style.right = (rack.classList.contains('dock-right') ? Math.round(rr.width + 18) : 10) + 'px'; });
+        const puck = document.getElementById('sizePuck');
+        if (puck) {
+          puck.style.left = (rack.classList.contains('dock-left') && rr.bottom > window.innerHeight - bottomBarH() - 130 ? rr.right + 12 : 12) + 'px';
+        }
+      }
+
+      let lastPads = '';
+      function syncAll() {
+        const wasFit = typeof pageFitsViewport === 'function' && pageFitsViewport();
+        STUDIO_ORDER.forEach(renderHost);
+        syncRightPaletteStack();
+        syncPads();
+        const st = document.body.style;
+        const pads = ['--studio-lpad', '--studio-rpad', '--studio-tpad', '--studio-bpad'].map(v => st.getPropertyValue(v)).join(',');
+        if (lastPads && pads !== lastPads && wasFit) setTimeout(fitPageToWindow, 180);
+        lastPads = pads;
+        save();
+      }
+
+      // ---------- Island dragging, merge, collapse, close ----------
+      STUDIO_ORDER.forEach(host => {
+        const isl = islands[host];
+        const head = isl.querySelector('.island-head');
+        const titleSpan = head.querySelector('span');
+        if (titleSpan) titleSpan.classList.add('island-solo-title');
+        const grip = document.createElement('span');
+        grip.className = 'island-drag-grip';
+        grip.textContent = '⋮⋮';
+        const tabbar = document.createElement('div');
+        tabbar.className = 'island-tabbar';
+        head.insertBefore(grip, head.firstChild);
+        head.insertBefore(tabbar, titleSpan.nextSibling);
+        isl.addEventListener('pointerdown', () => raise(isl));
+        let drag = false, ox = 0, oy = 0, hovered = null, moved = false;
+        head.addEventListener('pointerdown', e => {
+          if (e.target.closest('button') || e.target.closest('.island-tab')) return;
+          drag = true; moved = false; hovered = null;
+          raise(isl);
+          head.setPointerCapture(e.pointerId);
+          const r = isl.getBoundingClientRect();
+          ox = e.clientX - r.left;
+          oy = e.clientY - r.top;
+        });
+        head.addEventListener('pointermove', e => {
+          if (!drag) return;
+          moved = true;
+          const left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox));
+          const top = Math.max(40, Math.min(window.innerHeight - 40, e.clientY - oy));
+          manual[host] = { left, top };
+          isl.style.left = left + 'px';
+          isl.style.top = top + 'px';
+          isl.style.right = 'auto';
+          clearHighlights();
+          hovered = findDockTargetAt(e.clientX, e.clientY, host);
+          if (hovered) islands[hovered].classList.add('drop-dock-target');
+        });
+        const finish = () => {
+          if (!drag) return;
+          drag = false;
+          clearHighlights();
+          if (hovered && hovered !== host) mergeInto(host, hovered);
+          else if (moved) {
+            // Dropped back near the right edge: rejoin the column
+            const r = isl.getBoundingClientRect();
+            if (r.right > window.innerWidth - 40) delete manual[host];
+            syncAll();
+          }
+          hovered = null;
+        };
+        head.addEventListener('pointerup', finish);
+        head.addEventListener('pointercancel', finish);
+        head.querySelector('[data-collapse]').addEventListener('click', () => {
+          if (collapsed.has(host)) collapsed.delete(host); else collapsed.add(host);
+          syncAll();
+        });
+        head.querySelector('.island-close').addEventListener('click', () => {
+          togglePalette(groups[host].active, false);
+        });
+      });
+
+      // ---------- Tools rack: exact-fit layout & edge drag-to-dock (kit) ----------
+      const toolsRackHead = rack.querySelector('#toolsRackHead');
+      let rackState = saved.rack || 'left';
+      function syncToolsRackLayout() {
+        if (rack.classList.contains('orient-v')) {
+          const availH = Math.max(220, window.innerHeight - 172 - bottomBarH());
+          const toolCount = grid.querySelectorAll('.ts-btn').length;
+          const sepCount = grid.querySelectorAll('.ts-sep').length;
+          const rowsPerCol = Math.max(4, Math.floor((availH - 32 - sepCount * 7) / 38));
+          const cols = Math.max(1, Math.min(4, Math.ceil(toolCount / rowsPerCol)));
+          grid.style.gridTemplateColumns = `repeat(${cols}, 34px)`;
+        } else {
+          grid.style.gridTemplateColumns = '';
+        }
+        syncRightPaletteStack();
+        syncPads();
+      }
+      function setRackDock(side, customX, customY) {
+        rack.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-bottom', 'floating', 'orient-v', 'orient-h');
+        rack.style.left = ''; rack.style.right = ''; rack.style.top = ''; rack.style.bottom = '';
+        if (side === 'left') rack.classList.add('dock-left', 'orient-v');
+        else if (side === 'right') rack.classList.add('dock-right', 'orient-v');
+        else if (side === 'top') rack.classList.add('dock-top', 'orient-h');
+        else if (side === 'bottom') rack.classList.add('dock-bottom', 'orient-h');
+        else {
+          rack.classList.add('floating', 'orient-v');
+          rack.style.left = customX + 'px';
+          rack.style.top = customY + 'px';
+        }
+        rackState = side === 'floating' ? { x: customX, y: customY } : side;
+        syncToolsRackLayout();
+        save();
+      }
+      {
+        let dragging = false, ox = 0, oy = 0, snapTarget = null;
+        toolsRackHead.addEventListener('pointerdown', e => {
+          dragging = true;
+          toolsRackHead.setPointerCapture(e.pointerId);
+          const r = rack.getBoundingClientRect();
+          const wasHoriz = rack.classList.contains('orient-h');
+          rack.classList.remove('dock-left', 'dock-right', 'dock-top', 'dock-bottom', 'orient-h');
+          rack.classList.add('floating', 'orient-v');
+          syncToolsRackLayout();
+          const newR = rack.getBoundingClientRect();
+          ox = wasHoriz ? Math.min(newR.width / 2, Math.max(14, e.clientX - r.left)) : (e.clientX - r.left);
+          oy = Math.min(18, Math.max(4, e.clientY - r.top));
+          rack.style.left = Math.max(0, e.clientX - ox) + 'px';
+          rack.style.top = Math.max(38, e.clientY - oy) + 'px';
+        });
+        toolsRackHead.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          const botH = bottomBarH();
+          const effBottom = window.innerHeight - botH;
+          rack.style.left = Math.max(0, Math.min(window.innerWidth - 60, e.clientX - ox)) + 'px';
+          rack.style.top = Math.max(38, Math.min(effBottom - 40, e.clientY - oy)) + 'px';
+          snapTarget = null;
+          dockPreview.style.display = 'none';
+          const edgeX = 78, edgeTop = 86, edgeBot = 76;
+          if (e.clientX < edgeX) {
+            snapTarget = 'left';
+            Object.assign(dockPreview.style, { display: 'block', left: '8px', top: '46px', right: 'auto', bottom: 'auto', width: '84px', height: (effBottom - 160) + 'px' });
+          } else if (e.clientX > window.innerWidth - edgeX) {
+            snapTarget = 'right';
+            Object.assign(dockPreview.style, { display: 'block', right: '8px', top: '46px', left: 'auto', bottom: 'auto', width: '84px', height: (effBottom - 160) + 'px' });
+          } else if (e.clientY < edgeTop) {
+            snapTarget = 'top';
+            Object.assign(dockPreview.style, { display: 'block', left: '90px', top: '44px', right: 'auto', bottom: 'auto', width: (window.innerWidth - 180) + 'px', height: '64px' });
+          } else if (e.clientY > effBottom - edgeBot) {
+            snapTarget = 'bottom';
+            Object.assign(dockPreview.style, { display: 'block', left: '90px', bottom: (10 + botH) + 'px', right: 'auto', top: 'auto', width: (window.innerWidth - 180) + 'px', height: '64px' });
+          }
+        });
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          dockPreview.style.display = 'none';
+          if (snapTarget) setRackDock(snapTarget);
+          else {
+            const r = rack.getBoundingClientRect();
+            setRackDock('floating', Math.round(r.left), Math.round(r.top));
+          }
+          snapTarget = null;
+        };
+        toolsRackHead.addEventListener('pointerup', endDrag);
+        toolsRackHead.addEventListener('pointercancel', endDrag);
+      }
+
+      // ---------- Floating 1" brush size puck ----------
+      const puck = document.createElement('div');
+      puck.id = 'sizePuck';
+      puck.title = 'Brush size: drag up or down to change';
+      puck.innerHTML = '<div class="puck-dot"></div><div class="puck-label"></div>';
+      document.body.appendChild(puck);
+      function syncPuck() {
+        const dot = puck.querySelector('.puck-dot');
+        const d = Math.max(2, Math.min(76, state.brushSize * state.zoom));
+        dot.style.width = d + 'px';
+        dot.style.height = d + 'px';
+        dot.style.opacity = String(Math.max(0.3, (state.brushOpacity || 100) / 100));
+        puck.querySelector('.puck-label').textContent = `${Math.round(state.brushSize * 10) / 10} px`;
+      }
+      {
+        let start = null;
+        puck.addEventListener('pointerdown', e => { start = { y: e.clientY, s: state.brushSize }; puck.setPointerCapture(e.pointerId); });
+        puck.addEventListener('pointermove', e => {
+          if (!start) return;
+          const ns = Math.max(1, Math.min(300, Math.round(start.s * Math.pow(1.02, start.y - e.clientY))));
+          if (ns !== state.brushSize) {
+            state.brushSize = ns;
+            syncBrushSliders();
+            syncPuck();
+          }
+        });
+        const end = () => { start = null; };
+        puck.addEventListener('pointerup', end);
+        puck.addEventListener('pointercancel', end);
+      }
+
+      // ---------- Initial state ----------
+      state.leftCollapsed = false;
+      state.rightCollapsed = false;
+      if (window.innerWidth <= 768) { state.leftCollapsed = true; state.rightCollapsed = true; }
+      if (!saved.groups) openPalettes.add('brush');
+      if (typeof rackState === 'object' && rackState) setRackDock('floating', rackState.x, rackState.y);
+      else setRackDock(['left', 'right', 'top', 'bottom'].includes(rackState) ? rackState : 'left');
+      window.addEventListener('resize', () => { syncToolsRackLayout(); });
+
+      studio = {
+        sync: syncAll,
+        syncPads,
+        syncPuck,
+        showPalette(key) {
+          const h = hostOf(key);
+          if (h) { groups[h].active = key; collapsed.delete(h); raise(islands[h]); }
+        }
+      };
+      applySidebarState();
+      applyPaletteClasses();
+      syncAll();
+    }
+
     // Window Menu, Palette Shelf & Workspaces
     const PALETTES = [
       { key: 'mode', label: 'Selection Actions', side: 'left' },
@@ -9919,6 +10766,7 @@
     }
 
     function isPaletteVisible(key) {
+      if (document.body.classList.contains('studio')) return openPalettes.has(key) && !document.body.classList.contains('studio-hide-islands');
       const side = paletteSide(key);
       const collapsed = side === 'left' ? state.leftCollapsed : state.rightCollapsed;
       return openPalettes.has(key) && !collapsed;
@@ -9929,6 +10777,13 @@
     }
 
     function applyPaletteClasses() {
+      if (document.body.classList.contains('studio')) {
+        document.querySelectorAll('.palette-hidden').forEach(el => el.classList.remove('palette-hidden'));
+        savePaletteLayout();
+        if (studio) studio.sync();
+        syncPaletteUI();
+        return;
+      }
       document.querySelectorAll('[data-palette]').forEach(el => {
         el.classList.toggle('palette-hidden', !openPalettes.has(el.dataset.palette));
       });
@@ -9938,6 +10793,7 @@
 
     // Opens or closes sidebars to match which palettes are open (only for the given sides)
     function applyPalettes(sides = ['left', 'right']) {
+      if (document.body.classList.contains('studio')) { applyPaletteClasses(); return; }
       const wasFit = pageFitsViewport();
       const prevL = state.leftCollapsed;
       const prevR = state.rightCollapsed;
@@ -9951,6 +10807,7 @@
     }
 
     function ensureSideHasPalettes(side) {
+      if (document.body.classList.contains('studio')) return;
       if (sideHasOpenPalette(side)) return;
       SIDE_DEFAULTS[side].forEach(k => openPalettes.add(k));
       applyPaletteClasses();
@@ -9964,8 +10821,13 @@
       const side = paletteSide(key);
       if (willOpen) openPalettes.add(key);
       else openPalettes.delete(key);
+      const studioOn = document.body.classList.contains('studio');
+      if (studioOn && willOpen) {
+        if (studio) studio.showPalette(key);
+        if (state.leftCollapsed && state.rightCollapsed) { state.leftCollapsed = false; state.rightCollapsed = false; applySidebarState(); }
+      }
       applyPalettes([side]);
-      if (willOpen && window.innerWidth <= 768) {
+      if (willOpen && window.innerWidth <= 768 && !studioOn) {
         // Phones: only one slide-over drawer at a time
         state.leftCollapsed = side !== 'left';
         state.rightCollapsed = side !== 'right';
@@ -9981,8 +10843,9 @@
       const ws = WORKSPACES.find(w => w.key === key);
       if (!ws) return;
       openPalettes = new Set(ws.palettes);
+      if (document.body.classList.contains('studio') && ws.palettes.length) openPalettes.add('brush');
       applyPalettes(['left', 'right']);
-      if (window.innerWidth <= 768) {
+      if (window.innerWidth <= 768 && !document.body.classList.contains('studio')) {
         state.leftCollapsed = true;
         state.rightCollapsed = true;
         applySidebarState();
@@ -10042,7 +10905,8 @@
       sep.className = 'menu-sep';
       dd.appendChild(sep);
       addHeader('Palettes');
-      PALETTES.forEach(p => addEntry(p.label, p.side === 'left' ? 'Left' : 'Right', () => togglePalette(p.key), isPaletteVisible(p.key)));
+      const studioOn = document.body.classList.contains('studio');
+      PALETTES.forEach(p => addEntry(studioOn && STUDIO_LABELS[p.key] ? STUDIO_LABELS[p.key] : p.label, studioOn ? '' : (p.side === 'left' ? 'Left' : 'Right'), () => togglePalette(p.key), isPaletteVisible(p.key)));
     }
 
     function initPalettes() {
@@ -10191,6 +11055,7 @@
     initToolStrip();
     initSidebarResizers();
     initPalettes();
+    initStudioLayout();
     updateCanvasSize();
     const restoredAutosave = restoreProjectAutosave();
     if (!restoredAutosave || !Array.isArray(state.panels) || state.panels.length === 0) {

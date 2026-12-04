@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.42 (2026-12-03)
+- Sketchwerx Studio v2.6 layout: 38px top bar, edge-docking tools rack, full-bleed viewport
+- Right column of floating palettes with fair height sharing, drag-to-dock tabs, tear-off and undock
+- Layers actions menu and footer; Tool Properties palette holds the tool options
+- Floating brush size puck; layout and rack position saved
+
 ## v2.41 (2026-12-03)
 - Sketchwerx brush engine (sketchwerx-brush-engine.js) is the default engine
 - Live strokes painted incrementally; saved strokes replayed with renderStrokePoints, cached per stroke
